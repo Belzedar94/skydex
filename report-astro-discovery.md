@@ -247,7 +247,7 @@ Every entry renders as the same unified two-panel editorial plate at `skydex.org
 
 ### 2. Bring in a detection cutout (`images.cutout`) — compressed for repo scale
 We strongly encourage attaching a real detection cutout (when the survey's data-release rules permit showing images). To keep this public Git repo fast and lightweight at thousands of entries **without hurting visual fidelity**:
-- Save cutouts at `findings/assets/<id>/cutout.webp` (or `.jpg`), **`512×512` px**, **North up, East left**, centered on the target, with `images.cutout_label` (survey + epoch/band) and `images.fov_arcsec` / `images.scale_label`.
+- Save cutouts at `findings/assets/<id>/cutout.webp` (or a multi-epoch sequence `images.cutouts: [{ src: "findings/assets/<id>/epoch1.webp", label: "2025-07-02 · r" }, ...]`, which cycles automatically on the page), **`512×512` px**, **North up, East left**, centered on the target, with `images.cutout_label` (survey + epoch/band) and `images.fov_arcsec` / `images.scale_label`.
 - **Compress to `<= 150 KB`** (enforced by `scripts/check_finding.py`; a `512×512` WebP at quality 82 is typically `30–70 KB` and visually indistinguishable from lossless):
   ```bash
   # Using cwebp (preferred):

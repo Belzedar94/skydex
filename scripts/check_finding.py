@@ -598,17 +598,31 @@ def main() -> int:
         images = meta.get("images") if isinstance(meta.get("images"), dict) else {}
 
         # Validate any committed local cutout/figure assets referenced by the finding
+        img_refs: list[tuple[str, str]] = []
         for img_field in ("cutout", "figure"):
-            img_ref = str(images.get(img_field) or vdata.get(f"{img_field}_image") or "").strip()
-            if img_ref and not img_ref.startswith(("http://", "https://")):
+            ref = str(images.get(img_field) or vdata.get(f"{img_field}_image") or "").strip()
+            if ref:
+                img_refs.append((f"images.{img_field}", ref))
+        raw_seq = images.get("cutouts") or vdata.get("cutout_images") or []
+        if isinstance(raw_seq, list):
+            for idx, item in enumerate(raw_seq):
+                if isinstance(item, str) and item.strip():
+                    img_refs.append((f"images.cutouts[{idx}]", item.strip()))
+                elif isinstance(item, dict):
+                    ref = str(item.get("src") or item.get("url") or item.get("path") or "").strip()
+                    if ref:
+                        img_refs.append((f"images.cutouts[{idx}]", ref))
+
+        for img_label, img_ref in img_refs:
+            if not img_ref.startswith(("http://", "https://")):
                 img_path = (REPO_ROOT / img_ref.lstrip("./")).resolve()
                 if not img_path.exists():
-                    hard_errors.append(f"`{rel}`: referenced `images.{img_field}` file `{img_ref}` not found in repo")
+                    hard_errors.append(f"`{rel}`: referenced `{img_label}` file `{img_ref}` not found in repo")
                 elif img_path.suffix.lower() not in ALLOWED_IMAGE_EXTS:
-                    hard_errors.append(f"`{rel}`: `images.{img_field}` (`{img_ref}`) must be WebP, JPEG, PNG, or SVG")
+                    hard_errors.append(f"`{rel}`: `{img_label}` (`{img_ref}`) must be WebP, JPEG, PNG, or SVG")
                 elif img_path.stat().st_size > MAX_IMAGE_BYTES:
                     hard_errors.append(
-                        f"`{rel}`: `images.{img_field}` (`{img_ref}`, {img_path.stat().st_size/1024:.0f} KB) exceeds 150 KB — "
+                        f"`{rel}`: `{img_label}` (`{img_ref}`, {img_path.stat().st_size/1024:.0f} KB) exceeds 150 KB — "
                         f"compress to 512x512 WebP q=82 or JPEG q=85"
                     )
 
