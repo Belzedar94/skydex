@@ -32,25 +32,25 @@ viewer_data:
     y_label: Velocity Boost Factor Γ = v_obs / v_Newton
     x_log: true
     x_min: 0.5
-    x_max: 22.0
-    y_min: 0.72
-    y_max: 1.66
+    x_max: 28.0
+    y_min: 0.68
+    y_max: 1.74
     y_ref: 1.0
-    legend_pos: top-left
+    legend_pos: bottom-left
     highlight_x:
     - 5.0
     - 20.0
-    highlight_label: MOND WEAK-GRAVITY ZONE
+    highlight_label: MOND WEAK-GRAVITY ZONE (5–20 kAU)
     annotations:
-    - x: 14.2
+    - x: 14.5
       y: 1.19
       text: QUMOND (+19%)
-      align: right
+      align: left
       color: '#6d28d9'
-    - x: 14.2
+    - x: 14.5
       y: 1.0
-      text: Newton / GR (Γ = 1.00)
-      align: right
+      text: Newton / GR
+      align: left
       color: '#475569'
     series:
     - label: QUMOND Simple
