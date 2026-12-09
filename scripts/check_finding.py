@@ -968,6 +968,33 @@ def main() -> int:
                     f"`{rel}`: follow-up has insufficient substantive content ({substantive_len} chars; minimum 60)"
                 )
 
+            # Validate optional attached reproduction files under findings/followups/<parent>/code/<slug>/
+            fup_repro = meta.get("reproduce") if isinstance(meta.get("reproduce"), dict) else {}
+            fup_repro_files = fup_repro.get("files") if isinstance(fup_repro.get("files"), list) else []
+            fup_local_paths: list[pathlib.Path] = []
+            for idx, item in enumerate(fup_repro_files):
+                ref = ""
+                if isinstance(item, str):
+                    ref = item.strip()
+                elif isinstance(item, dict):
+                    ref = str(item.get("path") or item.get("file") or item.get("url") or "").strip()
+                if not ref or ref.startswith(("http://", "https://")):
+                    continue
+                code_path = (REPO_ROOT / ref.lstrip("./")).resolve()
+                if not code_path.is_relative_to(REPO_ROOT):
+                    hard_errors.append(f"`{rel}`: `reproduce.files[{idx}]` (`{ref}`) escapes repository root")
+                    continue
+                if not code_path.exists() or not code_path.is_file():
+                    hard_errors.append(f"`{rel}`: referenced `reproduce.files[{idx}]` (`{ref}`) not found in repo")
+                    continue
+                fup_local_paths.append(code_path)
+            fup_repro_detail = ""
+            if fup_local_paths:
+                fup_hyg = check_hygiene(fup_local_paths)
+                hard_errors.extend(fup_hyg)
+                tot_kb = sum(cp.stat().st_size for cp in fup_local_paths) / 1024.0
+                fup_repro_detail = f"{len(fup_local_paths)} file(s) attached ({tot_kb:.0f} KB total)"
+
             md_lines.append(
                 f"### Follow-up `{rel}` (`parent: {parent_id}`, `kind: {fkind}`, `sha256:{sha}…`)"
             )
@@ -976,6 +1003,8 @@ def main() -> int:
             md_lines.append("| --- | --- | --- |")
             md_lines.append(f"| Parent finding | **CLEAR** | `findings/{parent_id}.md` verified |")
             md_lines.append(f"| Follow-up schema | **CLEAR** | `{fkind}` by `{author}` ({len(ev_rows)} evidence row(s)) |")
+            if fup_repro_detail:
+                md_lines.append(f"| Code & calculations | **CLEAR** | {fup_repro_detail} |")
             md_lines.append("")
             continue
 

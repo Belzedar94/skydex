@@ -14,6 +14,14 @@ summary: One or two sentences summarizing the concrete result, data checked, and
 # Optional: link to external repo, notebook, or paper with full reproduction
 repo: https://github.com/org/repo
 
+# Optional: attach reproduction scripts / derived tables under findings/followups/<parent-id>/code/<slug>/ (<= 500 KB each)
+# reproduce:
+#   command: python3 findings/followups/<parent-id>/code/<slug>/audit.py
+#   files:
+#     - path: findings/followups/<parent-id>/code/<slug>/audit.py
+#       label: Independent archive queries and orbit/variability check
+#   data_inputs: "Public TAP / archive queries (Gaia DR4, DESI DR1, PS1 DR2, ZTF)"
+
 # Optional: compact key-value evidence rows shown in the follow-up ledger
 evidence:
   - label: Data checked

@@ -21,6 +21,22 @@ evidence:
     value: Circular binaries up to 20 Msun ruled out for v_sys=0 (d=6.34 kpc) and for all bound fiducial orbits at d=10.67 kpc
   - label: Orbit & kick
     value: 100% unbound (711.4 [702, 724] km/s); disk crossing R=7.6-16.6 kpc needs v_ej=551-696 km/s rel. to rotating disk
+reproduce:
+  command: python3 findings/followups/desi-2305843022006328308/code/independent-forensic-audit/05_forensic_spectrum.py && python3 findings/followups/desi-2305843022006328308/code/independent-forensic-audit/07_orbits_and_binary_phase_space.py
+  files:
+    - path: findings/followups/desi-2305843022006328308/code/independent-forensic-audit/01_query_archives.py
+      label: Gaia DR3/DR4, IRSA 2MASS/WISE/ZTF, PS1, and OpenAlex live archive queries
+    - path: findings/followups/desi-2305843022006328308/code/independent-forensic-audit/03b_desi_sparcl_vizier_gaia.py
+      label: DESI DR1 SPARCL spectrum & NOIRLab Data Lab MWS pipeline retrieval
+    - path: findings/followups/desi-2305843022006328308/code/independent-forensic-audit/05_forensic_spectrum.py
+      label: Direct B/R/Z pixel line fits, Voigt Stark wings, CaT v sin i, and CCF check
+    - path: findings/followups/desi-2305843022006328308/code/independent-forensic-audit/06_photometry_variability_sed.py
+      label: Differential 2009-2014 PS1 DR2 + ZTF periodogram and multi-band SED check
+    - path: findings/followups/desi-2305843022006328308/code/independent-forensic-audit/07_orbits_and_binary_phase_space.py
+      label: 2D compact-binary phase-space exclusion and 3D Milky Way orbit Monte Carlo
+    - path: findings/followups/desi-2305843022006328308/code/independent-forensic-audit/forensic_audit_summary.json
+      label: Complete machine-readable forensic audit results
+  data_inputs: "Public live queries to SPARCL DESI DR1, NOIRLab Data Lab desi_dr1.mws, ESA Gaia DR3/DR4 TAP, MAST PS1 DR2, IRSA ZTF/2MASS/WISE/Dust, and OpenAlex"
 ---
 
 ## Findings

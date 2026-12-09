@@ -337,7 +337,7 @@ Put attached files under **`findings/code/<id>/`** (each file `<= 500 KB`, no ra
 
 Anyone can post an independent follow-up on any existing Skydex page without touching the original finding:
 1. Copy `findings/followups/_template.md` to **`findings/followups/<parent-id>/<your-slug>.md`** (where `<parent-id>` matches an existing `findings/<parent-id>.md`).
-2. Fill in `parent`, `id` (matching `<your-slug>`), `title`, `kind` (`follow-up | recovery | precovery | refinement | audit | refutation | note`), `author` (with `@your-github-handle`), `date` (`YYYY-MM-DD`), a concrete `summary` (24-280 chars), optional `repo:` URL, optional `evidence:` key-value rows, and concise markdown findings.
+2. Fill in `parent`, `id` (matching `<your-slug>`), `title`, `kind` (`follow-up | recovery | precovery | refinement | audit | refutation | note`), `author` (with `@your-github-handle`), `date` (`YYYY-MM-DD`), a concrete `summary` (24-280 chars), optional `repo:` URL, optional `evidence:` key-value rows, optional `reproduce:` (with scripts/derived tables under `findings/followups/<parent-id>/code/<your-slug>/`, `<= 500 KB` each, no local paths or secrets), and concise markdown findings.
 3. Validate locally (`python3 scripts/check_finding.py findings/followups/<parent-id>/<your-slug>.md`) and open a PR against `macrogrants/skydex`. Verified follow-ups auto-merge to **`https://skydex.org/<parent-id>#followup-<your-slug>`** in the page's quiet Follow-ups ledger, and only you can edit or withdraw (`withdrawn: true`) your follow-up later.
 
 
