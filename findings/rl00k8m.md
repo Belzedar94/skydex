@@ -5,7 +5,7 @@ short_description: "~310 km detached TNO candidate beyond the Kuiper cliff (q = 
 subtitle: "Detached TNO · ~310 km candidate · q = 48.80 AU · a = 76.40 AU"
 claim: "Detached trans-Neptunian object candidate RL00k8M (a = 76.40 AU, q = 48.80 AU, i = 28.79°) linked from Rubin X05 ITF tracklet across 8 archival DECam (W84) detections over 10.93 years (2014–2025)."
 claim_type: link
-status: candidate
+status: withdrawn
 kind: detached-tno-candidate
 moving: true
 discoverer: "Advait Paliwal (@advaitpaliwal)"
@@ -204,3 +204,4 @@ python3 findings/code/rl00k8m/analyze_rl00k8m.py
 
 ## Corrections
 - `2026-12-09`: Initial Skydex submission; refined `H_r = 5.44` (`~310 km`, range `193–483 km`) from the 5 `r`-band detections rather than an earlier `H ≈ 5.0` rough estimate.
+- `2026-12-09`: Marked `status: withdrawn` by author to hold public release until NOIRLab DECam (`W84`) SARC archival astrometry clearance and official IAU Minor Planet Center MPEC designation.
