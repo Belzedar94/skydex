@@ -307,6 +307,19 @@ Whenever a finding depends on scripts, orbital/model fitting, statistical tests,
    ```
 4. Open a pull request against `https://github.com/macrogrants/skydex`. The GitHub Action runs repo hygiene, internal duplicate checks, and live external catalog lookups automatically. Once open, preview the rendered page at `https://skydex.org/pr/<number>`; once merged, it publishes live at `https://skydex.org/<your-id>`.
 
+### 4b. After posting to Skydex: optional clearing-house follow-up
+
+**Only after** the Skydex PR is open, if `reported_to` is still `"not yet"` and the finding fits an official authority, ask the user a brief follow-up: *"Now that this is live/open on Skydex, would you also like help preparing a submission to the official clearing house?"*
+
+- **Solar System objects (asteroids, comets, TNOs, dwarf planets -> Minor Planet Center):**
+  - Offer to build a valid **ADES PSV/XML** file (`https://minorplanetcenter.net/iau/info/ADES.html`) with exact unrounded astrometry, observatory codes, catalogue code (`Gaia3` / `Gaia2`), and RMS uncertainties, checked against MPChecker and the MPC ITF.
+  - Submit in small clean batches first (a handful to a dozen objects, not hundreds at once; MPC expects ~1e-4 mislinkage rates) via `https://minorplanetcenter.net/submit_psv` or `https://minorplanetcenter.net/submit_xml`.
+  - If the link uses Rubin (`X05`) observations, mention that Rubin-only links can be pre-checked with `https://lsst-ssp.github.io/sarc-guidance/` (`https://github.com/lsst-ssp/sarc-guidance`), while keeping expectations realistic that SARC review can be slow.
+- **Transients / supernovae -> Transient Name Server (TNS)** (`https://www.wis-tns.org/`).
+- **Variable stars / dippers / eclipsers -> AAVSO VSX** (`https://www.aavso.org/vsx/`).
+- **TESS exoplanet candidates -> ExoFOP-TESS** (`https://exofop.ipac.caltech.edu/tess/`).
+- Always get the user's explicit go-ahead before sending anything to an external authority, and if submitted, update `reported_to:` on their Skydex entry with the date and submission receipt.
+
 ### 5. Updating or withdrawing your own finding
 
 - **You can edit your own entry** at any time by opening a PR from the same GitHub account (`@handle` listed in `discoverer:` on `main`) to update `findings/<your-id>.md`, `findings/assets/<your-id>/`, or `findings/code/<your-id>/`. Append a dated line under `## Corrections` describing what changed.
