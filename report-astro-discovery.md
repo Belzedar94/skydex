@@ -269,3 +269,14 @@ We strongly encourage attaching a real detection cutout (when the survey's data-
 | `sky-cutout` | `coords` or `images.cutout` | Detection cutout / survey plate | Second archival epoch (if `blink_surveys`) or single plate |
 | `sky-map` | `viewer_data.sky_map` | Optional cutout if `coords` set | Mollweide all-sky footprints & points |
 | `figure` | `images.figure` (`<= 150 KB`) | Detection cutout (or live sky plate) | Author's compressed figure |
+
+### 3. Submit to Skydex (`macrogrants/skydex`)
+
+1. Clone or fork `https://github.com/macrogrants/skydex` and copy `findings/_template.md` (raw: `https://raw.githubusercontent.com/macrogrants/skydex/main/findings/_template.md`) to `findings/<your-id>.md`.
+2. Fill in the frontmatter (`id`, `name`, `short_description`, `claim`, `kind`, `discoverer`, `viewer`, `coords`, `identifiers`, `images`, `viewer_data`, `known_check`) and body sections (`Evidence`, `Measured`, `Inferred`, `Open questions`).
+3. Validate locally before opening the PR:
+   ```bash
+   python3 scripts/check_finding.py findings/<your-id>.md
+   ```
+4. Open a pull request against `https://github.com/macrogrants/skydex`. The GitHub Action runs repo hygiene, internal duplicate checks, and live external catalog lookups automatically. Once open, preview the rendered page at `https://skydex.org/pr/<number>`; once merged, it publishes live at `https://skydex.org/<your-id>`.
+
