@@ -1,6 +1,7 @@
 ---
 id: example-finding-001
 name: Example Object Name
+batch_count: null          # Optional integer >= 2 for catalog/batch submissions (renders e.g. "Lead Object + 999")
 short_description: "Plain-English one-liner shown under the title (e.g. '600 km dwarf planet twice as far as Pluto')"
 claim: One-sentence statement of the finding
 claim_type: new discovery  # e.g. new discovery, link, recovery, precovery, confirmation, null-result
@@ -13,7 +14,7 @@ discoverer: "Your Name (@github-handle)"
 discovered_date: "YYYY-MM-DD"
 
 # Declare the right-hand panel for skydex.org/<id> (cutout goes on the left automatically):
-#   solar-orbit  -> 3D Keplerian orbit (supply viewer_data.el + viewer_data.obs_jd)
+#   solar-orbit  -> 3D Solar System view: fitted orbit (viewer_data.el + obs_jd), unlinked dots (viewer_data.dots), or both
 #   data-plot    -> real measured graph: light curve, SED, spectrum, residuals (supply viewer_data.plot.series)
 #   sky-cutout   -> real telescope plate(s) only (auto-fetches PS1 / Legacy DR10 / DSS2 / unWISE from coords)
 #   sky-map      -> Mollweide all-sky footprints & points (supply viewer_data.sky_map)

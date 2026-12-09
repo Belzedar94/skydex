@@ -84,7 +84,7 @@ UA = {"User-Agent": "skydex-checker/1.0"}
 # Unified real-data-only viewers for skydex.org/<id> (never synthetic filler)
 VALID_VIEWERS = {"solar-orbit", "data-plot", "graph", "sky-cutout", "sky-map", "figure"}
 VIEWER_REQUIRED_FIELDS: dict[str, list[str]] = {
-    "solar-orbit": ["el", "obs_jd"],
+    "solar-orbit": [],
     "data-plot": ["plot"],
     "graph": ["plot"],
     "sky-cutout": [],
@@ -998,10 +998,26 @@ def main() -> int:
                 missing = [k for k in VIEWER_REQUIRED_FIELDS[viewer] if vdata.get(k) is None and meta.get(k) is None]
                 if viewer == "figure" and not (images.get("figure") or vdata.get("figure_image")):
                     missing.append("images.figure")
+                if viewer == "solar-orbit":
+                    has_el = isinstance(vdata.get("el"), dict) and vdata.get("obs_jd") is not None
+                    raw_dots = vdata.get("dots")
+                    has_dots = isinstance(raw_dots, list) and len(raw_dots) > 0
+                    if not has_el and not has_dots:
+                        missing.append("viewer_data.el + obs_jd OR viewer_data.dots")
                 if missing:
                     hard_errors.append(
                         f"`{rel}`: `viewer: {viewer}` requires field(s): {', '.join(missing)}"
                     )
+                elif viewer == "solar-orbit":
+                    has_el = isinstance(vdata.get("el"), dict) and vdata.get("obs_jd") is not None
+                    raw_dots = vdata.get("dots")
+                    n_dots = len(raw_dots) if isinstance(raw_dots, list) else 0
+                    mode_desc = (
+                        f"orbit + {n_dots} dot(s)" if (has_el and n_dots)
+                        else f"{n_dots} unlinked dot(s)" if n_dots
+                        else "fitted Keplerian orbit"
+                    )
+                    viewer_check = ("Viewer schema", "CLEAR", f"`viewer: solar-orbit` ({mode_desc})")
                 elif viewer in ("data-plot", "graph"):
                     plot_obj = vdata.get("plot") or meta.get("plot")
                     series = plot_obj.get("series") if isinstance(plot_obj, dict) else None
@@ -1017,6 +1033,11 @@ def main() -> int:
                         viewer_check = ("Viewer schema", "CLEAR", f"`viewer: {viewer}` ({len(series)} series, {n_pts} real points)")
                 else:
                     viewer_check = ("Viewer schema", "CLEAR", f"`viewer: {viewer}` validated for `skydex.org/{meta.get('id')}`")
+
+        bc = meta.get("batch_count")
+        if bc is not None:
+            if not isinstance(bc, int) or isinstance(bc, bool) or bc < 2:
+                hard_errors.append(f"`{rel}`: `batch_count` must be an integer >= 2 (omit for single-object findings)")
 
         kc = meta.get("known_check") if isinstance(meta.get("known_check"), dict) else {}
         kc_date = str(kc.get("date") or "").strip()

@@ -242,11 +242,19 @@ Every entry renders on the Skydex homescreen grid and as a unified two-panel edi
 - **Always include `short_description:`** — a plain-English one-liner (~5–14 words, `<= 120` chars) written for a human reader, displayed under the title on the homescreen (e.g. *"~600 km dwarf planet candidate twice as far as Pluto"* or *"Star that lost 94% of its light for 135 days"*), not raw orbital parameters or catalog jargon.
 
 ### 1. Choose the right-hand panel (`viewer:`)
-- **If the object is on a Solar System orbit:** set `viewer: solar-orbit` and include the fitted Keplerian elements (`viewer_data.el`: `a, e, i, node, peri, M0, n, epoch`) and sighting times (`viewer_data.obs_jd`). The right panel renders the interactive 3D orbit.
+- **Solar System object or detection batch:** set `viewer: solar-orbit`.
+  - With a fitted orbit: include `viewer_data.el` (`a, e, i, node, peri, M0, n, epoch`) and `viewer_data.obs_jd`.
+  - Without a fitted orbit (e.g. unlinked detections / tracklets): include `viewer_data.dots` as a list of `[ra_deg, dec_deg, r_au]`, `[ra_deg, dec_deg]` (uses `viewer_data.default_r_au`, default `45` AU), or `{ x, y, z }` heliocentric ecliptic AU. You can also supply both a flagship `el` and `dots` together.
 - **Otherwise, provide real measured data for a graph:** set `viewer: data-plot` (alias: `graph`) and populate `viewer_data.plot` (`mode`: `timeseries | phase | spectrum | scatter`, `x_label`, `y_label`, optional `invert_y`, `x_log`, `y_ref`, `highlight_x`, and `series[*].points` as real `[x, y]` or `[x, y, yerr]` rows).
 - **Extended sky regions / coverage nulls:** set `viewer: sky-map` with `viewer_data.sky_map` (`footprints` and/or `points`).
 - **Pre-rendered custom figure:** if you already have a publication plot (e.g. FRB waterfall, MCMC corner plot, JWST stamp), set `viewer: figure` and attach it under `images.figure` (`<= 150 KB`).
 - **Omit `viewer:` (or set `sky-cutout`)** if you only have coordinates/cutouts — Skydex still renders the live plate cleanly.
+
+### 1b. Batch / catalog submissions (one page, never spam PRs)
+If a search produces a sample of multiple candidates or unlinked detections (whether 20 objects or 10,000), publish them as **one batch finding** instead of opening separate PRs per object:
+- Set **`batch_count: <N>`** (integer `>= 2`). If `name:` names a flagship object (e.g. `name: 2017 HT119`, `batch_count: 1000`), Skydex renders **`2017 HT119 + 999`** cleanly on the card and homescreen; if `name:` already describes the sample (e.g. `20 Lensed Quasar Candidates`), it displays as-is with the object count in the ledger.
+- Pair it with any viewer: cycling cutouts (`images.cutouts`), `viewer: solar-orbit` with `viewer_data.dots`, `viewer: sky-map`, or `viewer: data-plot` for population distributions.
+- Attach the complete machine-readable catalog (`findings/code/<id>/catalog.csv` or `.json`, `<= 500 KB`) under `reproduce.files`. Individual flagship objects can still be given their own standalone page later when confirmed or promoted.
 
 ### 2. Bring in a detection cutout (`images.cutout`) — compressed for repo scale
 We strongly encourage attaching a real detection cutout (when the survey's data-release rules permit showing images). To keep this public Git repo fast and lightweight at thousands of entries **without hurting visual fidelity**:
@@ -264,7 +272,7 @@ We strongly encourage attaching a real detection cutout (when the survey's data-
 
 | `viewer:` | Required fields | Left panel | Right panel |
 |---|---|---|---|
-| `solar-orbit` | `viewer_data.el`, `viewer_data.obs_jd` | Detection cutout (or live sky plate) | Interactive 3D Keplerian orbit |
+| `solar-orbit` | `viewer_data.el` + `obs_jd` or `viewer_data.dots` | Detection cutout (or live sky plate) | Interactive 3D orbit and/or Solar System dots |
 | `data-plot` (`graph`) | `viewer_data.plot.series[*].points` | Detection cutout (or live sky plate) | Real-data plot (light curve / SED / spectrum / scatter) |
 | `sky-cutout` | `coords` or `images.cutout` | Detection cutout / survey plate | Second archival epoch (if `blink_surveys`) or single plate |
 | `sky-map` | `viewer_data.sky_map` | Optional cutout if `coords` set | Mollweide all-sky footprints & points |
