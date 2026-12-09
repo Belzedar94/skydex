@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "findings/**"
+      - "report-astro-discovery.md"
 
 concurrency:
   group: check-finding-${{ github.actor }}-${{ github.event.pull_request.number || github.ref }}
@@ -67,3 +68,22 @@ jobs:
           else
             python3 scripts/check_finding.py --offline --summary "$GITHUB_STEP_SUMMARY"
           fi
+
+  revalidate:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Refresh skydex.org cache immediately
+        env:
+          REVALIDATE_SECRET: ${{ secrets.SKYDEX_REVALIDATE_SECRET }}
+        run: |
+          if [ -z "$REVALIDATE_SECRET" ]; then
+            echo "SKYDEX_REVALIDATE_SECRET not set; skipping."
+            exit 0
+          fi
+          curl -fsS -X POST "https://skydex.org/api/revalidate" \
+            -H "Authorization: Bearer ${REVALIDATE_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
+          echo ""
