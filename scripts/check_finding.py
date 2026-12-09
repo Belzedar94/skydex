@@ -58,6 +58,7 @@ FINDINGS_DIR = REPO_ROOT / "findings"
 FORBIDDEN_EXTS = {
     ".fits", ".fit", ".fz", ".fts", ".npz", ".npy", ".h5", ".hdf5",
     ".tar", ".gz", ".zip", ".parquet", ".pkl", ".bin",
+    ".so", ".dylib", ".dll", ".exe", ".o", ".a", ".pyc",
 }
 ALLOWED_IMAGE_EXTS = {".webp", ".jpg", ".jpeg", ".png", ".svg"}
 MAX_FILE_BYTES = 500 * 1024  # 500 KB for text/markdown/small tables
@@ -573,8 +574,13 @@ def main() -> int:
         rel = p.relative_to(REPO_ROOT) if p.is_relative_to(REPO_ROOT) else p
         sha = hashlib.sha256(p.read_bytes()).hexdigest()[:16]
 
-        if p.suffix.lower() != ".md" or p.name.startswith("_"):
-            md_lines.append(f"- **Data receipt** `{rel}` — `sha256:{sha}…`")
+        is_finding_md = (
+            p.suffix.lower() == ".md"
+            and not p.name.startswith("_")
+            and p.resolve().parent == FINDINGS_DIR.resolve()
+        )
+        if not is_finding_md:
+            md_lines.append(f"- **Data / code receipt** `{rel}` — `sha256:{sha}…`")
             continue
 
         meta, _, err = parse_frontmatter(p)
@@ -632,6 +638,40 @@ def main() -> int:
                         f"compress to 512x512 WebP q=82 or JPEG q=85"
                     )
 
+        # Validate any attached code / calculation / derived-table files under `reproduce.files`
+        repro = meta.get("reproduce") if isinstance(meta.get("reproduce"), dict) else {}
+        repro_check: tuple[str, str, str] | None = None
+        raw_repro_files = repro.get("files") if isinstance(repro.get("files"), list) else []
+        local_repro_paths: list[pathlib.Path] = []
+        for idx, item in enumerate(raw_repro_files):
+            ref = ""
+            if isinstance(item, str):
+                ref = item.strip()
+            elif isinstance(item, dict):
+                ref = str(item.get("path") or item.get("file") or item.get("url") or "").strip()
+            if not ref or ref.startswith(("http://", "https://")):
+                continue
+            code_path = (REPO_ROOT / ref.lstrip("./")).resolve()
+            if not code_path.is_relative_to(REPO_ROOT):
+                hard_errors.append(f"`{rel}`: `reproduce.files[{idx}]` (`{ref}`) escapes repository root")
+                continue
+            if not code_path.exists() or not code_path.is_file():
+                hard_errors.append(f"`{rel}`: referenced `reproduce.files[{idx}]` (`{ref}`) not found in repo")
+                continue
+            local_repro_paths.append(code_path)
+        if local_repro_paths:
+            repro_hygiene = check_hygiene(local_repro_paths)
+            hard_errors.extend(repro_hygiene)
+            total_kb = sum(cp.stat().st_size for cp in local_repro_paths) / 1024.0
+            repro_check = (
+                "Code & calculations",
+                "FAIL" if repro_hygiene else "CLEAR",
+                f"{len(local_repro_paths)} file(s) attached ({total_kb:.0f} KB total)",
+            )
+        elif repro.get("repo") or repro.get("external_repo"):
+            repo_url = str(repro.get("repo") or repro.get("external_repo")).strip()
+            repro_check = ("Code & calculations", "CLEAR", f"external repo linked (`{repo_url}`)")
+
         if viewer:
             if viewer not in VIEWER_REQUIRED_FIELDS:
                 hard_errors.append(
@@ -684,6 +724,8 @@ def main() -> int:
         ]
         if viewer_check is not None:
             rows.append(viewer_check)
+        if repro_check is not None:
+            rows.append(repro_check)
 
         sources_txt = " ".join(str(x).lower() for x in (kc.get("sources") or []))
         if dec is not None and dec < -30.0 and ("pan-starrs" in sources_txt or "ps1" in sources_txt) and "gaia" not in sources_txt:

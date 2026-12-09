@@ -51,6 +51,18 @@ summary_rows: []
 # Optional — structured viewer payload (see report-astro-discovery.md for fields per viewer)
 viewer_data: {}
 
+# Optional — attach reproducible scripts, notebooks, and derived result tables under findings/code/<id>/
+# Keep each file <= 500 KB (no raw FITS/Parquet/NPZ or compiled binaries; scrub hardcoded local paths).
+reproduce:
+  command: null            # e.g. "python3 findings/code/example-finding-001/analyze.py"
+  files: []
+  #  - path: findings/code/example-finding-001/analyze.py
+  #    label: Core calculation & control checks
+  #  - path: findings/code/example-finding-001/results.json
+  #    label: Derived summary table
+  repo: null               # Optional external repo URL pinned to a commit/tag
+  data_inputs: null        # Public archive query or dataset reference for large raw inputs
+
 credit:
   observed_by: ""
   measured_by: ""

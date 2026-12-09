@@ -143,6 +143,30 @@ viewer_data:
       - - 14.227
         - 0.8709
         - 0.1146
+reproduce:
+  command: cc -O3 -shared -fPIC pair_engine.c -lm -o libpair_engine.so && cc -O3 -shared -fPIC mond_engine.c -lm -o libmond_engine.so && python3 step5_analyze_gr_vs_mond.py
+  data_inputs: ESA Gaia DR4 public archive (~200 MB intermediate Parquet/NPZ cache fetched via step1-step4)
+  files:
+  - path: findings/code/gaia-mond-wide-binaries/README.md
+    label: Build & run guide
+  - path: findings/code/gaia-mond-wide-binaries/step5_analyze_gr_vs_mond.py
+    label: Main 7-table veto, GR vs QUMOND chi2 & bootstrap analysis
+  - path: findings/code/gaia-mond-wide-binaries/mond_engine.c
+    label: C Monte Carlo engine (1M orbits, QUMOND Simple & MLS with Galactic EFE)
+  - path: findings/code/gaia-mond-wide-binaries/pair_engine.c
+    label: C wide-binary pair finder with exact 3D spherical perspective correction
+  - path: findings/code/gaia-mond-wide-binaries/results.json
+    label: Complete derived results JSON (all bins, veto cuts & robustness checks)
+  - path: findings/code/gaia-mond-wide-binaries/step1_fetch_gbms_multiples.py
+    label: Step 1 fetch Gaia DR4 GbmsMultiples
+  - path: findings/code/gaia-mond-wide-binaries/step2_stream_rv_regions.py
+    label: Step 2 stream 300 GaiaSourceWithRv regions
+  - path: findings/code/gaia-mond-wide-binaries/step3_fetch_nss_veto.py
+    label: Step 3 fetch 7-table DR4 NSS/ResolvedPair/EB veto sets
+  - path: findings/code/gaia-mond-wide-binaries/step4_stream_allg_regions.py
+    label: Step 4 stream 24 all-G regions (RV-bias cross-check)
+  - path: findings/code/gaia-mond-wide-binaries/selected_300_regions.json
+    label: Exact 300 Gaia DR4 HEALPix regions streamed
 credit:
   observed_by: ESA Gaia DR4
   measured_by: Joshua Wolk

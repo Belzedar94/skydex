@@ -270,10 +270,28 @@ We strongly encourage attaching a real detection cutout (when the survey's data-
 | `sky-map` | `viewer_data.sky_map` | Optional cutout if `coords` set | Mollweide all-sky footprints & points |
 | `figure` | `images.figure` (`<= 150 KB`) | Detection cutout (or live sky plate) | Author's compressed figure |
 
-### 3. Submit to Skydex (`macrogrants/skydex`)
+### 3. Attach code, calculations, and derived tables (`findings/code/<id>/`)
+
+Whenever a finding depends on scripts, orbital/model fitting, statistical tests, or catalog selection cuts, attach the reproducible code and compact derived tables right in the PR so anyone can audit and re-run the calculation:
+- Put scripts (`.py`, `.c`, `.R`, `.jl`, `.sh`, `.ipynb`), small derived tables (`.json`, `.csv`, `.tsv`), and an optional `README.md` under **`findings/code/<id>/`** (each file `<= 500 KB`, no raw FITS/Parquet/NPZ caches, no compiled `.so`/`.o` binaries, and no hardcoded `/Users/...` or `/home/...` paths).
+- Declare them in the finding's frontmatter under `reproduce:` so `skydex.org/<id>` renders direct clickable links and the reproduction command in the ledger table:
+  ```yaml
+  reproduce:
+    command: python3 findings/code/<id>/analyze.py
+    files:
+      - path: findings/code/<id>/analyze.py
+        label: Selection cuts, model fit, and control tests
+      - path: findings/code/<id>/results.json
+        label: Binned results table (<= 500 KB)
+    repo: null          # Optional external repo URL pinned to a specific commit
+    data_inputs: "Public archive / TAP query description for large raw inputs"
+  ```
+- Keep raw multi-MB/GB survey caches out of git; include the fetch script or exact public archive query instead. `scripts/check_finding.py` validates every file listed under `reproduce.files` automatically.
+
+### 4. Submit to Skydex (`macrogrants/skydex`)
 
 1. Clone or fork `https://github.com/macrogrants/skydex` and copy `findings/_template.md` (raw: `https://raw.githubusercontent.com/macrogrants/skydex/main/findings/_template.md`) to `findings/<your-id>.md`.
-2. Fill in the frontmatter (`id`, `name`, `short_description`, `claim`, `kind`, `discoverer`, `viewer`, `coords`, `identifiers`, `images`, `viewer_data`, `known_check`) and body sections (`Evidence`, `Measured`, `Inferred`, `Open questions`).
+2. Fill in the frontmatter (`id`, `name`, `short_description`, `claim`, `kind`, `discoverer`, `viewer`, `coords`, `identifiers`, `images`, `viewer_data`, `reproduce`, `known_check`) and body sections (`Evidence`, `Measured`, `Inferred`, `Open questions`).
 3. Validate locally before opening the PR:
    ```bash
    python3 scripts/check_finding.py findings/<your-id>.md
