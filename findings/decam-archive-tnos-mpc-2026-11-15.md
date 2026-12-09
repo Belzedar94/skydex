@@ -3,7 +3,7 @@ id: decam-archive-tnos-mpc-2026-11-15
 name: PBFP08
 batch_count: 11
 short_description: "Eleven distant TNO candidates found in archival DECam data, one on a 310 AU orbit"
-claim: "Eleven trans-Neptunian object candidates linked over 4–6 oppositions (2013–2019) in NOIRLab Source Catalog DR2 DECam detections, with orbit fits at 0.07–0.14″ rms, no identification in the sources checked on 2026-11-12/13, submitted to the MPC on 2026-11-15."
+claim: "Eleven trans-Neptunian object candidates linked over 4–6 oppositions (2013–2019) in NOIRLab Source Catalog DR2 DECam detections, with orbit fits at 0.07–0.14″ rms, no identification in the sources checked on 2026-12-09, submitted to the MPC on 2026-11-15."
 claim_type: new discovery
 status: candidate
 kind: trans-neptunian-object-candidates
@@ -57,7 +57,7 @@ summary_rows:
     value: "8–18 nights · 4–6 oppositions"
     dim: "rms 0.068–0.143″ · 2013–2019"
   - label: status
-    value: "held for SARC review"
+    value: "MPC processing, SARC review pending"
     dim: "archival W84 astrometry"
 viewer_data:
   export_pill: "11 TNO candidates · archival DECam · PBFP08 a ≈ 310 AU"
@@ -148,15 +148,16 @@ data:
   release: "NSC DR2; NOIRLab Astro Data Archive InstCal images for the image checks"
   usage_rules: "Public archive data. The MPC requires SARC review for archival W84 astrometry; these submissions are held for that review."
 known_check:
-  date: "2026-11-13"
+  date: "2026-12-09"
   sources:
-    - "JPL Small-Body Database, both directions: each candidate orbit against the catalogue, and each catalogued orbit propagated to its own observed dates (reverse test)"
-    - "IMCCE SkyBoT"
-    - "MPC isolated tracklet file of 2026-11-12, along each orbit (< 1″)"
-    - "arXiv:2611.14330 table of distant objects"
+    - "JPL list of 9,622 TNOs and Centaurs of 2026-12-09, both directions: nearest catalogued orbit to each object's predicted 2026-12-09 position, and each catalogued orbit at its own first and last observation dates against our orbits (reverse test, 120″)"
+    - "MPC isolated tracklet file of 2026-12-09, all stations: 8,588,045 tracklet lines near the 2000–2026 tracks tested along each orbit (20″)"
+    - "JPL Small-Body Identification at each predicted 2026-12-09 position (±0.1°)"
+    - "MPC WAMO status of each submission (2026-12-09)"
+    - "Earlier checks (2026-11-12/16): IMCCE SkyBoT, arXiv:2611.14330 table of distant objects"
     - "Not run: MPChecker"
-  result: "No match for any of the eleven; no isolated MPC tracklet lies on any of their orbits."
-reported_to: "MPC: 11 ADES files submitted 2026-11-15 (IDs listed in the table and in orbits.json), held for SARC review of archival W84 astrometry; SARC review requested by email"
+  result: "No match. Nearest catalogued TNO/Centaur to any predicted position: 486″; no catalogued orbit within 120″ in the reverse test; no isolated MPC tracklet within 20″ of any orbit; JPL identification finds only main-belt asteroids (≥ 33″ away, moving 15–85″/h), no TNO."
+reported_to: "MPC: 11 ADES files submitted 2026-11-15 (IDs listed in the table and in orbits.json). MPC WAMO on 2026-12-09: PBFP08: all positions flagged near-duplicate; PBFE49: all positions flagged near-duplicate; PBFE61: in the whatcode queue; PBFE14: in the whatcode queue; PBFE26: in the whatcode queue; PBFE27: in the whatcode queue; PBFE33: in the whatcode queue; PBFE34: all positions flagged near-duplicate; PBFE43: in the whatcode queue; PBFE46: 13 of 14 in the whatcode queue, 1 of 14 flagged near-duplicate; PBFP15: all positions flagged near-duplicate. The MPC asked for SARC review of archival W84 astrometry, still pending; no designation or identification yet."
 ---
 
 ## Evidence
@@ -184,6 +185,8 @@ These are candidates. None has been confirmed by an independent team, and the MP
 | PBFE46 | 2026-11-15T17:37:39.319_0000CKgL | 14 / 8 | 2014–2019 | 0.101 | 43.7 | 0.156 | 3.7 | 36.9 | 38.9 | 7.50 | 84–210 |
 | PBFP15 | 2026-11-15T17:37:40.572_0000CKgM | 19 / 12 | 2013–2019 | 0.088 | 53.7 | 0.267 | 7.3 | 39.4 | 39.5 | 7.35 | 90–225 |
 
+**MPC near-duplicate flags.** On 2026-12-09 the MPC's WAMO service flags all positions of PBFP08, PBFE49, PBFE34 and PBFP15, and one of the 14 positions of PBFE46, as near-duplicates: the MPC already holds nearly identical observations. WAMO does not say which submission they duplicate, and none of these objects matches a catalogued object or an isolated tracklet in the checks above. Until the MPC processes the batch, whether these detections were also reported by someone else is open.
+
 ## Measured
 - Positions: NOIRLab Source Catalog DR2 single-exposure detections (Gaia DR2 frame), one row per exposure, times at mid-exposure from the CCD headers (the catalogue gives exposure starts). Every row carries note Z and the exposure name in obsSubID.
 - Magnitudes as given by NSC DR2 (photCat ATLAS2 is the submitter's reading of the NSC DR2 photometric calibration).
@@ -194,7 +197,7 @@ These are candidates. None has been confirmed by an independent team, and the MP
 - Diameters from H_V for geometric albedos 0.25 to 0.04. None is a dwarf-planet candidate.
 
 ## Confidence
-Judgment call. Each object is a multi-opposition link with images showing a point source where predicted, and no identification in the sources checked on 2026-11-12/13. MPChecker was not run for these eleven.
+Judgment call. Each object is a multi-opposition link with images showing a point source where predicted, and no identification in the sources checked on 2026-12-09. MPChecker was not run for these eleven.
 
 ## Left out
 - PBFE03 was sent the same day as a new object by mistake; it is 2015 HN198, so its positions are precovery data. Not part of this entry.
