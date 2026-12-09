@@ -35,7 +35,7 @@ images:
   - src: findings/assets/spherex-cold-dwarf-candidates/J140138.51-200050.1.webp
     label: "CWISE J140138.51-200050.1 · T8 (firm dip) · Legacy Surveys DR10"
   - src: findings/assets/spherex-cold-dwarf-candidates/J013425.70p333752.4.webp
-    label: "CWISE J013425.70+333752.4 · T7 (likely dip) · Legacy Surveys DR10"
+    label: "CWISE J013425.70+333752.4 · T7 (likely dip) · unWISE W1/W2 (no Legacy Surveys coverage here)"
   - src: findings/assets/spherex-cold-dwarf-candidates/J234020.49-084813.3.webp
     label: "CWISE J234020.49-084813.3 · T7 (likely dip) · Legacy Surveys DR10"
   cutout_label: "Legacy Surveys DR10 colour · 67\" (N up, E left)"
@@ -156,3 +156,4 @@ Judgment call. The dip level is "firm" for 8 and "likely" for 4; the "likely" le
 `findings/code/spherex-cold-dwarf-candidates/candidates.csv` and `candidates_photometry.json` hold the values as published in the Blinking Sky / Project Atlas data file (`cold-dwarfs.json`, generated 2026-11-14). The browser tool that reads and stacks the SPHEREx images is at https://github.com/Paulhb7/blinking-sky (live demo: https://blinking-sky.vercel.app).
 
 ## Corrections
+- 2026-12-10: the cutout of CWISE J013425.70+333752.4 was blank (Legacy Surveys DR9/DR10 have no imaging at this position). Replaced with an unWISE W1/W2 cutout (CDS hips2fits, same 67″ field, contrast-stretched); label updated.
