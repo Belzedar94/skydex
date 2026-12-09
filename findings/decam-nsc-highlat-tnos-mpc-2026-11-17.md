@@ -3,7 +3,7 @@ id: decam-nsc-highlat-tnos-mpc-2026-11-17
 name: PBQ3P08
 batch_count: 2
 short_description: "Two TNO candidates at 30 and 38 AU from a high-latitude DECam archive search"
-claim: "Two trans-Neptunian object candidates linked over 6–7 nights (2015–2018) in NOIRLab Source Catalog DR2 DECam detections at high ecliptic latitude, seen on independent nights, with no identification in the sources checked on 2026-11-16, submitted to the MPC on 2026-11-17."
+claim: "Two trans-Neptunian object candidates linked over 6–7 nights (2015–2018) in NOIRLab Source Catalog DR2 DECam detections at high ecliptic latitude, seen on independent nights, with no identification in the sources checked on 2026-12-09, submitted to the MPC on 2026-11-17."
 claim_type: new discovery
 status: candidate
 kind: trans-neptunian-object-candidates
@@ -40,7 +40,7 @@ summary_rows:
     value: "10,902 deg², NSC DR2 high ecliptic latitude"
     dim: "no dwarf-planet candidate found"
   - label: status
-    value: "held for SARC review"
+    value: "MPC processing, SARC review pending"
     dim: "archival W84 astrometry"
 viewer_data:
   export_pill: "2 TNO candidates · archival DECam · high ecliptic latitude"
@@ -88,15 +88,16 @@ data:
   release: "NSC DR2; NOIRLab Astro Data Archive InstCal images for the image checks"
   usage_rules: "Public archive data. The MPC requires SARC review for archival W84 astrometry; these submissions are held for that review."
 known_check:
-  date: "2026-11-16"
+  date: "2026-12-09"
   sources:
-    - "JPL list of TNOs and Centaurs, both directions"
-    - "MPC isolated tracklet file of 2026-11-15, along each orbit"
-    - "arXiv:2611.14330 table of distant objects"
-    - "IMCCE SkyBoT (answered one query of two)"
+    - "JPL list of 9,622 TNOs and Centaurs of 2026-12-09, both directions: nearest catalogued orbit to each object's predicted 2026-12-09 position, and each catalogued orbit at its own first and last observation dates against our orbits (reverse test, 120″)"
+    - "MPC isolated tracklet file of 2026-12-09, all stations: 1,238,539 tracklet lines near the 2000–2026 tracks tested along each orbit (20″)"
+    - "JPL Small-Body Identification at each predicted 2026-12-09 position (±0.1°)"
+    - "MPC WAMO status of each submission (2026-12-09)"
+    - "Earlier checks (2026-11-12/16): IMCCE SkyBoT, arXiv:2611.14330 table of distant objects"
     - "Not run: MPChecker"
-  result: "No match for either object."
-reported_to: "MPC: 2 ADES files submitted 2026-11-17 (PBQ3P08 2026-11-17T08:50:44.174_0000CKxB, PBQ3P13 2026-11-17T08:50:45.511_0000CKxC), waiting for SARC review of archival W84 astrometry"
+  result: "No match. Nearest catalogued TNO/Centaur to any predicted position: 5544″; no catalogued orbit within 120″ in the reverse test; no isolated MPC tracklet within 20″ of any orbit; JPL identification finds only main-belt asteroids near PBQ3P08 (≥ 259″ away, moving 39–78″/h) and no object within 0.1° of PBQ3P13."
+reported_to: "MPC: 2 ADES files submitted 2026-11-17 (PBQ3P08 2026-11-17T08:50:44.174_0000CKxB, PBQ3P13 2026-11-17T08:50:45.511_0000CKxC). MPC WAMO on 2026-12-09: PBQ3P08: in the whatcode queue; PBQ3P13: in the whatcode queue. The MPC asked for SARC review of archival W84 astrometry, still pending; no designation or identification yet."
 ---
 
 ## Evidence
