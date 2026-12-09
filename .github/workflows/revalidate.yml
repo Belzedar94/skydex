@@ -1,0 +1,34 @@
+name: revalidate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "findings/**"
+      - "report-astro-discovery.md"
+
+concurrency:
+  group: revalidate-main
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  revalidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Refresh skydex.org cache immediately
+        env:
+          REVALIDATE_SECRET: ${{ secrets.SKYDEX_REVALIDATE_SECRET }}
+        run: |
+          if [ -z "$REVALIDATE_SECRET" ]; then
+            echo "SKYDEX_REVALIDATE_SECRET not set; skipping."
+            exit 0
+          fi
+          curl -fsS -X POST "https://skydex.org/api/revalidate" \
+            -H "Authorization: Bearer ${REVALIDATE_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
+          echo ""
