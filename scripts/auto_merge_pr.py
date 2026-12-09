@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""
+Trusted auto-merge runner for macrogrants/skydex (executed strictly from `main`
+after `check-finding` passes; never checks out or executes PR code).
+
+Guardrails before squash-merging:
+  1. PR is open, not draft, and head SHA matches the exact SHA that passed `check`.
+  2. All changed files are under `findings/**` and <= 100 files (for non-maintainers).
+  3. Author account age >= 7 days (brand-new accounts still get checks + live preview,
+     but wait for a 1-click maintainer merge).
+  4. Author has < 5 merged PRs in the last 24 hours (for non-maintainers).
+  5. Squash-merges with atomic `sha` lock and immediately calls `skydex.org/api/revalidate`
+     (since GITHUB_TOKEN merges do not trigger `on: push` workflows).
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import ssl
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any
+
+try:
+    import certifi
+    SSL_CTX = ssl.create_default_context(cafile=certifi.where())
+except ImportError:
+    SSL_CTX = ssl.create_default_context()
+
+MAINTAINER_ASSOCS = {"OWNER", "MEMBER", "COLLABORATOR"}
+MIN_ACCOUNT_AGE_DAYS = 7
+MAX_MERGES_PER_24H = 5
+MAX_PR_FILES = 100
+
+
+def note(msg: str) -> None:
+    print(msg)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write(msg + "\n")
+
+
+def gh_json(
+    method: str,
+    path: str,
+    token: str,
+    payload: dict[str, Any] | None = None,
+) -> tuple[int, Any]:
+    url = f"https://api.github.com{path}"
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "skydex-auto-merge/1.0",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=20, context=SSL_CTX) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+            return resp.status, json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", errors="replace")
+        try:
+            body = json.loads(raw) if raw else {}
+        except Exception:
+            body = {"raw": raw[:300]}
+        return exc.code, body
+
+
+def list_pr_files(repo: str, pr_number: str, token: str) -> list[dict[str, Any]]:
+    files: list[dict[str, Any]] = []
+    for page in range(1, 5):
+        code, data = gh_json(
+            "GET",
+            f"/repos/{repo}/pulls/{pr_number}/files?per_page=100&page={page}",
+            token,
+        )
+        if code != 200 or not isinstance(data, list):
+            raise RuntimeError(f"Failed to list PR files (HTTP {code})")
+        files.extend(data)
+        if len(data) < 100:
+            break
+    return files
+
+
+def revalidate_site(secret: str) -> None:
+    if not secret:
+        note("- Revalidate skipped (`SKYDEX_REVALIDATE_SECRET` not set).")
+        return
+    req = urllib.request.Request(
+        "https://skydex.org/api/revalidate",
+        data=b"{}",
+        headers={
+            "Authorization": f"Bearer {secret}",
+            "Content-Type": "application/json",
+            "User-Agent": "skydex-auto-merge/1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15, context=SSL_CTX) as resp:
+            note(f"- Triggered instant `skydex.org` cache refresh (HTTP {resp.status}).")
+    except Exception as exc:
+        note(f"- Warning: `skydex.org` revalidate call failed ({exc}); ISR fallback will refresh within ~15s.")
+
+
+def main() -> int:
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    repo = os.environ.get("REPO_FULL", "macrogrants/skydex").strip()
+    pr_number = os.environ.get("PR_NUMBER", "").strip()
+    head_sha = os.environ.get("PR_HEAD_SHA", "").strip()
+    pr_author = os.environ.get("PR_AUTHOR", "").strip()
+    author_assoc = os.environ.get("AUTHOR_ASSOC", "NONE").strip().upper()
+    revalidate_secret = os.environ.get("REVALIDATE_SECRET", "").strip()
+
+    if not token or not pr_number or not head_sha:
+        note("Auto-merge skipped: missing required PR environment variables.")
+        return 0
+
+    is_maintainer = author_assoc in MAINTAINER_ASSOCS
+
+    # 1. Verify PR state and exact head SHA
+    code, pr = gh_json("GET", f"/repos/{repo}/pulls/{pr_number}", token)
+    if code != 200 or not isinstance(pr, dict):
+        note(f"Auto-merge skipped: could not load PR #{pr_number} (HTTP {code}).")
+        return 0
+    if pr.get("state") != "open":
+        note(f"Auto-merge skipped: PR #{pr_number} is no longer open.")
+        return 0
+    if pr.get("draft"):
+        note(f"Auto-merge skipped: PR #{pr_number} is a draft.")
+        return 0
+    live_sha = str((pr.get("head") or {}).get("sha") or "")
+    if live_sha != head_sha:
+        note(f"Auto-merge skipped: PR head moved (`{live_sha[:8]}` != checked `{head_sha[:8]}`).")
+        return 0
+
+    # 2. Verify PR file scope via GitHub API (defense in depth)
+    files = list_pr_files(repo, pr_number, token)
+    if not files:
+        note("Auto-merge skipped: PR has no changed files.")
+        return 0
+    if not is_maintainer:
+        if len(files) > MAX_PR_FILES:
+            note(f"Auto-merge held for maintainer review: PR touches {len(files)} files (limit: {MAX_PR_FILES}).")
+            return 0
+        bad_paths = [
+            str(f.get("filename") or "")
+            for f in files
+            if not str(f.get("filename") or "").startswith("findings/")
+            or str(f.get("filename") or "") == "findings/_template.md"
+        ]
+        if bad_paths:
+            note(f"Auto-merge held for maintainer review: touches non-finding path(s): `{', '.join(bad_paths[:5])}`.")
+            return 0
+
+        # 3. Account age gate (>= 7 days)
+        ucode, user = gh_json("GET", f"/users/{urllib.parse.quote(pr_author)}", token)
+        if ucode != 200 or not isinstance(user, dict) or not user.get("created_at"):
+            note(f"Auto-merge held for maintainer review: could not verify account age for `@{pr_author}`.")
+            return 0
+        created_at = dt.datetime.fromisoformat(str(user["created_at"]).replace("Z", "+00:00"))
+        age_days = (dt.datetime.now(dt.timezone.utc) - created_at).total_seconds() / 86400.0
+        if age_days < MIN_ACCOUNT_AGE_DAYS:
+            note(
+                f"Auto-merge held for maintainer review: `@{pr_author}` account is {age_days:.1f} days old "
+                f"(auto-merge requires >= {MIN_ACCOUNT_AGE_DAYS} days; checks passed and preview is live at "
+                f"https://skydex.org/pr/{pr_number})."
+            )
+            return 0
+
+        # 4. Daily per-author merge rate limit (< 5 merged PRs in last 24h)
+        since_iso = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        q = urllib.parse.quote(f"repo:{repo} is:pr is:merged author:{pr_author} merged:>{since_iso}")
+        scode, search_res = gh_json("GET", f"/search/issues?q={q}&per_page=1", token)
+        if scode == 200 and isinstance(search_res, dict):
+            recent_merges = int(search_res.get("total_count") or 0)
+            if recent_merges >= MAX_MERGES_PER_24H:
+                note(
+                    f"Auto-merge held for maintainer review: `@{pr_author}` already has {recent_merges} "
+                    f"merged PRs in the last 24h (auto-merge cap: {MAX_MERGES_PER_24H}/24h)."
+                )
+                return 0
+
+    # 5. Atomic squash merge locked to the exact checked commit SHA
+    mcode, mres = gh_json(
+        "PUT",
+        f"/repos/{repo}/pulls/{pr_number}/merge",
+        token,
+        payload={
+            "merge_method": "squash",
+            "sha": head_sha,
+        },
+    )
+    if mcode == 200 and isinstance(mres, dict) and mres.get("merged"):
+        note(f"### Auto-merged PR #{pr_number}")
+        note(f"- Squash-merged commit `{str(mres.get('sha') or '')[:8]}` after all checks passed.")
+        revalidate_site(revalidate_secret)
+        return 0
+
+    err_msg = mres.get("message") if isinstance(mres, dict) else str(mres)
+    note(f"Auto-merge skipped (HTTP {mcode}): {err_msg}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

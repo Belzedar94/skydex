@@ -1056,6 +1056,12 @@ def main() -> int:
         ra, dec, mjd = extract_coords(meta)
         moving = is_moving_entry(meta)
         others = load_all_findings(exclude=p)
+        tid = str(meta.get("id") or "").strip().lower()
+        for op, ometa in others:
+            oid = str(ometa.get("id") or "").strip().lower()
+            if tid and oid and tid == oid:
+                orel = op.relative_to(REPO_ROOT) if op.is_relative_to(REPO_ROOT) else op
+                hard_errors.append(f"`{rel}`: duplicate `id: {meta.get('id')}` already exists in `{orel}`")
         dupes = check_internal_dupes(p, meta, others)
 
         rows: list[tuple[str, str, str]] = [

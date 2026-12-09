@@ -37,6 +37,8 @@ except ImportError:
 
 MAINTAINER_ASSOCS = {"OWNER", "MEMBER", "COLLABORATOR"}
 HANDLE_RE = re.compile(r"@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)")
+MAX_PR_FILES = 100
+MAX_PR_TOTAL_BYTES = 5 * 1024 * 1024  # 5 MB total per PR for non-maintainers
 
 
 def git_out(args: list[str], cwd: str) -> tuple[int, str]:
@@ -136,6 +138,7 @@ def main() -> int:
     errors: list[str] = []
     touched_existing_slugs: set[str] = set()
     non_finding_paths: list[str] = []
+    changed_paths: list[str] = []
 
     for line in diff_txt.splitlines():
         if not line.strip():
@@ -143,6 +146,7 @@ def main() -> int:
         parts = line.split("\t")
         status = parts[0]
         paths = parts[1:]
+        changed_paths.extend(paths)
         for p in paths:
             if not p.startswith("findings/"):
                 non_finding_paths.append(p)
@@ -160,6 +164,24 @@ def main() -> int:
                     touched_existing_slugs.add(slug)
             elif p == "findings/_template.md" and not is_maintainer:
                 errors.append("Only repository maintainers may modify `findings/_template.md`.")
+
+    if not is_maintainer:
+        unique_changed = sorted(set(changed_paths))
+        if len(unique_changed) > MAX_PR_FILES:
+            errors.append(
+                f"PR touches {len(unique_changed)} files (limit: {MAX_PR_FILES}). "
+                f"Keep raw data out of git or link an external repo under `reproduce.repo`."
+            )
+        total_bytes = 0
+        for rel_p in unique_changed:
+            fp = os.path.join(args.cwd, rel_p)
+            if os.path.isfile(fp):
+                total_bytes += os.path.getsize(fp)
+        if total_bytes > MAX_PR_TOTAL_BYTES:
+            errors.append(
+                f"Total PR payload is {total_bytes / (1024 * 1024):.2f} MB "
+                f"(limit: {MAX_PR_TOTAL_BYTES / (1024 * 1024):.0f} MB)."
+            )
 
     if non_finding_paths and not is_maintainer:
         sample = ", ".join(f"`{p}`" for p in non_finding_paths[:5])
