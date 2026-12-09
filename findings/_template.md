@@ -1,7 +1,7 @@
 ---
 id: example-finding-001
 name: Example Object Name
-subtitle: Short class or one-line summary shown in the viewer header
+short_description: "Plain-English one-liner shown under the title (e.g. '600 km dwarf planet twice as far as Pluto')"
 claim: One-sentence statement of the finding
 claim_type: new discovery  # e.g. new discovery, link, recovery, precovery, confirmation, null-result
 status: candidate          # e.g. candidate, reported, confirmed, withdrawn

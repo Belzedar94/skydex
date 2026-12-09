@@ -216,6 +216,7 @@ authority's own site.
 If the repo has its own template, use that. Otherwise include:
 
 ```
+Short desc:     plain-English one-liner shown under the title (e.g. "600 km dwarf planet twice as far as Pluto" — no raw parameter dumps)
 Claim:          one sentence, with "candidate" unless independently confirmed
 Claim type:     new discovery / link of existing observations / recovery / earlier sighting / confirmation
 Status:         candidate / reported / confirmed / withdrawn
@@ -236,7 +237,9 @@ Corrections:    dated log of anything changed after first posting
 
 ## Preparing the page and share graphic (`skydex.org/<id>`)
 
-Every entry renders as the same unified two-panel editorial plate at `skydex.org/<id>` (and exports directly as a 1080p PNG or 4s video): **cutout on the left, orbit or real-data graph on the right**. Every field overlaps directly with the measurements already gathered above — never invent or synthesize filler curves.
+Every entry renders on the Skydex homescreen grid and as a unified two-panel editorial plate at `skydex.org/<id>` (with one-click 1080p PNG share): **cutout on the left, orbit or real-data graph on the right**. Every field overlaps directly with the measurements already gathered above — never invent or synthesize filler curves.
+
+- **Always include `short_description:`** — a plain-English one-liner (~5–14 words, `<= 120` chars) written for a human reader, displayed under the title on the homescreen (e.g. *"~600 km dwarf planet candidate twice as far as Pluto"* or *"Star that lost 94% of its light for 135 days"*), not raw orbital parameters or catalog jargon.
 
 ### 1. Choose the right-hand panel (`viewer:`)
 - **If the object is on a Solar System orbit:** set `viewer: solar-orbit` and include the fitted Keplerian elements (`viewer_data.el`: `a, e, i, node, peri, M0, n, epoch`) and sighting times (`viewer_data.obs_jd`). The right panel renders the interactive 3D orbit.

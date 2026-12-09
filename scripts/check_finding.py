@@ -592,6 +592,12 @@ def main() -> int:
         if not disc or "Your Name" in disc:
             hard_errors.append(f"`{rel}`: missing or placeholder `discoverer` (displayed at the top of `skydex.org/<id>`)")
 
+        sdesc = str(meta.get("short_description") or "").strip()
+        if not sdesc or "Plain-English one-liner" in sdesc:
+            hard_errors.append(f"`{rel}`: missing `short_description` (plain-English one-liner shown under the title on the homescreen)")
+        elif len(sdesc) > 120:
+            hard_errors.append(f"`{rel}`: `short_description` is {len(sdesc)} chars (keep <= 120 chars)")
+
         viewer = str(meta.get("viewer") or "").strip()
         viewer_check: tuple[str, str, str] | None = None
         vdata = meta.get("viewer_data") if isinstance(meta.get("viewer_data"), dict) else {}

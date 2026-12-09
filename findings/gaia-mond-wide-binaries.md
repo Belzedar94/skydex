@@ -1,6 +1,7 @@
 ---
 id: gaia-mond-wide-binaries
 name: Gaia DR4 Wide-Binary Gravity Test (Newton/GR vs. MOND)
+short_description: 1,554 triple-cleaned wide binaries match Newton/GR over MOND
 subtitle: N = 1,554 triple-cleaned DR4 gold binaries vs 4,819 rejected triples · 0.5–20 kAU
 claim: After removing 4,819 hidden triple stars using Gaia DR4 7-table astrometry and IPD cuts, wide binaries at 5–20 kAU
   match Newtonian/GR gravity (Γ = 0.986 ± 0.045, -0.31σ from GR) and disfavor QUMOND by 3.9–4.4σ.

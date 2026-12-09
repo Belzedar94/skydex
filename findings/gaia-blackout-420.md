@@ -1,6 +1,7 @@
 ---
 id: gaia-blackout-420
 name: Gaia DR4 420785642573832576
+short_description: Star that lost 94% of its light for 135 days
 subtitle: 94% stellar blackout · 135 days · Gaia DR4 + ZTF DR23
 claim: Candidate 135-day 94% optical dimming event in Gaia DR4 420785642573832576 independently confirmed across Gaia DR4
   (space) and ZTF DR23 (ground).
