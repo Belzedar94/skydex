@@ -12,12 +12,26 @@ moving: false              # set true for Solar System bodies so dedup uses a wi
 discoverer: "Your Name (@github-handle)"
 discovered_date: "YYYY-MM-DD"
 
-# Optional — pick a viewer archetype for skydex.org/<id> (or omit for default sky-point card)
-# Options: solar-orbit | exoplanet-transit | variable-binary | transient-lightcurve |
-#          gravitational-lens | galactic-kinematics | stream-cluster | spectrum |
-#          pulsar-frb | sky-localization | null-limit | astrometric-wobble |
-#          multi-star-hierarchy | sed-ir-excess | microlensing | epoch-blink
-viewer: null
+# Declare the right-hand panel for skydex.org/<id> (cutout goes on the left automatically):
+#   solar-orbit  -> 3D Keplerian orbit (supply viewer_data.el + viewer_data.obs_jd)
+#   data-plot    -> real measured graph: light curve, SED, spectrum, residuals (supply viewer_data.plot.series)
+#   sky-cutout   -> real telescope plate(s) only (auto-fetches PS1 / Legacy DR10 / DSS2 / unWISE from coords)
+#   sky-map      -> Mollweide all-sky footprints & points (supply viewer_data.sky_map)
+#   figure       -> author-supplied compressed PNG/WebP/SVG figure (supply images.figure <= 150 KB)
+viewer: data-plot
+
+# Optional — detection cutout & figure images (strongly encouraged when survey rules allow!)
+# Compress to 512x512 WebP q=82 or JPEG q=85 (<= 150 KB) under findings/assets/<id>/
+# If cutout is omitted, skydex automatically fetches a live public cutout from coords.
+images:
+  cutout: null             # e.g. "findings/assets/example-finding-001/cutout.webp"
+  cutout_label: null       # e.g. "DECam r-band · 2025-07-02 (N up, E left)"
+  fov_arcsec: 36           # Angular width of cutout in arcseconds
+  survey: auto             # auto | ps1 | legacy | dss2 | unwise (used when cutout is null)
+  blink_surveys: []        # e.g. ["dss2", "ps1", "legacy", "unwise"]
+  scale_label: null        # e.g. '10" (~14,000 AU)'
+  figure: null             # Optional compressed figure for viewer: figure (<= 150 KB)
+  figure_caption: null
 
 # Optional — omit or leave null if the finding is not a single sky point (e.g. region null, GW event, catalog study)
 coords:

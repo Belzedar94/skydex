@@ -59,7 +59,9 @@ FORBIDDEN_EXTS = {
     ".fits", ".fit", ".fz", ".fts", ".npz", ".npy", ".h5", ".hdf5",
     ".tar", ".gz", ".zip", ".parquet", ".pkl", ".bin",
 }
-MAX_FILE_BYTES = 500 * 1024  # 500 KB
+ALLOWED_IMAGE_EXTS = {".webp", ".jpg", ".jpeg", ".png", ".svg"}
+MAX_FILE_BYTES = 500 * 1024  # 500 KB for text/markdown/small tables
+MAX_IMAGE_BYTES = 150 * 1024  # 150 KB per compressed cutout/figure (512x512 WebP q=82 is ~30-70 KB)
 
 SECRET_PATTERNS = [
     (re.compile(r"gh[pousr]_[A-Za-z0-9_]{20,}"), "GitHub token"),
@@ -78,24 +80,15 @@ LOCAL_PATH_PATTERNS = [
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 UA = {"User-Agent": "skydex-checker/1.0"}
 
-# Viewer-specific required keys under `viewer_data` (only enforced when `viewer:` is explicitly set)
+# Unified real-data-only viewers for skydex.org/<id> (never synthetic filler)
+VALID_VIEWERS = {"solar-orbit", "data-plot", "graph", "sky-cutout", "sky-map", "figure"}
 VIEWER_REQUIRED_FIELDS: dict[str, list[str]] = {
     "solar-orbit": ["el", "obs_jd"],
-    "exoplanet-transit": ["period_d", "t0_bjd", "duration_hr", "depth_ppm"],
-    "variable-binary": ["period_d", "t0_mjd", "amplitude_mag"],
-    "transient-lightcurve": ["t0_mjd", "peak_mag"],
-    "gravitational-lens": ["einstein_radius_arcsec", "z_lens", "z_source"],
-    "galactic-kinematics": ["parallax_mas", "pmra_masyr", "pmdec_masyr"],
-    "stream-cluster": ["dist_kpc", "length_deg"],
-    "spectrum": ["redshift", "wave_unit"],
-    "pulsar-frb": ["dm_pc_cm3", "freq_mhz", "snr"],
-    "sky-localization": ["event_mjd", "area_90_deg2"],
-    "null-limit": ["sky_area_deg2", "limit_statement"],
-    "astrometric-wobble": ["period_d", "ecc", "thiele_innes"],
-    "multi-star-hierarchy": ["components", "hierarchy"],
-    "sed-ir-excess": ["t_eff_k", "t_dust_k", "sed"],
-    "microlensing": ["t0_mjd", "t_e_days", "u0"],
-    "epoch-blink": ["epochs", "delta_mag"],
+    "data-plot": ["plot"],
+    "graph": ["plot"],
+    "sky-cutout": [],
+    "sky-map": ["sky_map"],
+    "figure": [],
 }
 
 # Prefix normalization so e.g. `identifiers: ["TIC 420814525"]` matches `identifiers: {tic: 420814525}`
@@ -482,6 +475,14 @@ def check_hygiene(paths: list[pathlib.Path]) -> list[str]:
             errs.append(f"`{p}`: forbidden bulk/binary file type `{p.suffix}`")
             continue
         size = p.stat().st_size
+        ext = p.suffix.lower()
+        if ext in ALLOWED_IMAGE_EXTS:
+            if size > MAX_IMAGE_BYTES:
+                errs.append(
+                    f"`{p}`: image size {size/1024:.0f} KB exceeds 150 KB cutout limit "
+                    f"(compress to 512x512 WebP q=82 or JPEG q=85 for public git scale)"
+                )
+            continue
         if size > MAX_FILE_BYTES:
             errs.append(f"`{p}`: file size {size/1024:.0f} KB exceeds 500 KB limit (commit pointers/checksums, not raw data)")
             continue
@@ -593,20 +594,52 @@ def main() -> int:
 
         viewer = str(meta.get("viewer") or "").strip()
         viewer_check: tuple[str, str, str] | None = None
+        vdata = meta.get("viewer_data") if isinstance(meta.get("viewer_data"), dict) else {}
+        images = meta.get("images") if isinstance(meta.get("images"), dict) else {}
+
+        # Validate any committed local cutout/figure assets referenced by the finding
+        for img_field in ("cutout", "figure"):
+            img_ref = str(images.get(img_field) or vdata.get(f"{img_field}_image") or "").strip()
+            if img_ref and not img_ref.startswith(("http://", "https://")):
+                img_path = (REPO_ROOT / img_ref.lstrip("./")).resolve()
+                if not img_path.exists():
+                    hard_errors.append(f"`{rel}`: referenced `images.{img_field}` file `{img_ref}` not found in repo")
+                elif img_path.suffix.lower() not in ALLOWED_IMAGE_EXTS:
+                    hard_errors.append(f"`{rel}`: `images.{img_field}` (`{img_ref}`) must be WebP, JPEG, PNG, or SVG")
+                elif img_path.stat().st_size > MAX_IMAGE_BYTES:
+                    hard_errors.append(
+                        f"`{rel}`: `images.{img_field}` (`{img_ref}`, {img_path.stat().st_size/1024:.0f} KB) exceeds 150 KB — "
+                        f"compress to 512x512 WebP q=82 or JPEG q=85"
+                    )
+
         if viewer:
             if viewer not in VIEWER_REQUIRED_FIELDS:
                 hard_errors.append(
                     f"`{rel}`: unknown `viewer: {viewer}` (valid: {', '.join(sorted(VIEWER_REQUIRED_FIELDS))}, or omit)"
                 )
             else:
-                vdata = meta.get("viewer_data") if isinstance(meta.get("viewer_data"), dict) else {}
-                missing = [k for k in VIEWER_REQUIRED_FIELDS[viewer] if vdata.get(k) is None]
+                missing = [k for k in VIEWER_REQUIRED_FIELDS[viewer] if vdata.get(k) is None and meta.get(k) is None]
+                if viewer == "figure" and not (images.get("figure") or vdata.get("figure_image")):
+                    missing.append("images.figure")
                 if missing:
                     hard_errors.append(
-                        f"`{rel}`: `viewer: {viewer}` requires `viewer_data` field(s): {', '.join(missing)}"
+                        f"`{rel}`: `viewer: {viewer}` requires field(s): {', '.join(missing)}"
                     )
+                elif viewer in ("data-plot", "graph"):
+                    plot_obj = vdata.get("plot") or meta.get("plot")
+                    series = plot_obj.get("series") if isinstance(plot_obj, dict) else None
+                    if not isinstance(series, list) or not series or not any(
+                        isinstance(s, dict) and isinstance(s.get("points"), list) and len(s["points"]) > 0
+                        for s in series
+                    ):
+                        hard_errors.append(
+                            f"`{rel}`: `viewer: {viewer}` requires real numeric points under `viewer_data.plot.series[*].points`"
+                        )
+                    else:
+                        n_pts = sum(len(s.get("points", [])) for s in series if isinstance(s, dict))
+                        viewer_check = ("Viewer schema", "CLEAR", f"`viewer: {viewer}` ({len(series)} series, {n_pts} real points)")
                 else:
-                    viewer_check = ("Viewer schema", "CLEAR", f"`viewer: {viewer}` has all required fields for `skydex.org/{meta.get('id')}`")
+                    viewer_check = ("Viewer schema", "CLEAR", f"`viewer: {viewer}` validated for `skydex.org/{meta.get('id')}`")
 
         kc = meta.get("known_check") if isinstance(meta.get("known_check"), dict) else {}
         kc_date = str(kc.get("date") or "").strip()

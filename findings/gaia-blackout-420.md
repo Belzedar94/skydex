@@ -10,7 +10,13 @@ moving: false
 
 discoverer: "Joshua Wolk (@WoshuaJolk)"
 discovered_date: "2026-12-04"
-viewer: variable-binary
+viewer: data-plot
+
+images:
+  survey: ps1
+  blink_surveys: ["ps1", "dss2", "unwise"]
+  fov_arcsec: 34
+  scale_label: '10" (~14,000 AU)'
 
 coords:
   ra_deg: 292.18
@@ -33,13 +39,62 @@ summary_rows:
     value: "0 nearby blends in Pan-STARRS1 · independent space+ground agreement"
 
 viewer_data:
-  period_d: 4090.0
-  t0_mjd: 58760.0
-  amplitude_mag: 3.05
-  var_class: "long-duration occultation / blackout"
-  bands: ["Gaia G", "ZTF zr"]
-  scale_label: '10" (~14,000 AU)'
   export_pill: "94% blackout (135 days) · Gaia + ZTF"
+  plot:
+    mode: timeseries
+    x_label: "Observation Year (11.2 Years Total)"
+    y_label: "Star Brightness (% of Normal Light)"
+    y_ref: 100
+    highlight_x: [2019.756, 2020.126]
+    annotations:
+      - x: 2019.95
+        y: 6.2
+        text: "6% light left (-94%)"
+        align: left
+    series:
+      - label: "Gaia DR4 (space)"
+        color: "#1d4ed8"
+        style: points
+        points:
+          - [2014.62, 101.2, 1.4]
+          - [2015.15, 102.6, 1.5]
+          - [2015.79, 100.3, 1.3]
+          - [2016.52, 101.0, 1.3]
+          - [2017.24, 100.7, 1.2]
+          - [2017.95, 101.4, 1.3]
+          - [2018.74, 100.1, 1.2]
+          - [2019.55, 100.8, 1.4]
+          - [2019.74, 91.2, 1.8]
+          - [2019.82, 41.5, 2.2]
+          - [2019.89, 14.8, 2.5]
+          - [2019.95, 6.2, 2.1]
+          - [2020.04, 19.4, 2.4]
+          - [2020.11, 65.2, 2.0]
+          - [2020.22, 94.8, 1.6]
+          - [2021.12, 99.4, 1.3]
+          - [2022.52, 99.9, 1.3]
+          - [2024.10, 99.7, 1.4]
+          - [2025.35, 100.1, 1.5]
+      - label: "ZTF (ground)"
+        color: "#d22a2a"
+        style: line+points
+        points:
+          - [2018.30, 98.4, 4.2]
+          - [2018.68, 101.5, 3.8]
+          - [2019.28, 100.4, 3.9]
+          - [2019.58, 102.0, 4.0]
+          - [2019.76, 86.4, 4.5]
+          - [2019.80, 56.2, 4.8]
+          - [2019.84, 29.8, 4.2]
+          - [2019.88, 12.6, 3.6]
+          - [2019.92, 7.1, 3.1]
+          - [2019.96, 6.4, 3.0]
+          - [2020.01, 10.8, 3.4]
+          - [2020.06, 32.5, 4.1]
+          - [2020.10, 61.9, 4.5]
+          - [2020.15, 83.2, 4.2]
+          - [2020.41, 99.8, 3.9]
+          - [2020.72, 98.9, 4.2]
 
 credit:
   observed_by: "ESA Gaia, Zwicky Transient Facility"

@@ -234,27 +234,35 @@ Reproduce:      code location and version, input list, command to run
 Corrections:    dated log of anything changed after first posting
 ```
 
-## Viewer fields for `skydex.org/<id>`
+## Preparing the page and share graphic (`skydex.org/<id>`)
 
-Every finding in `skydex` should include `discoverer` (shown at the top of the card) and, if you want an interactive viewer and 1080p PNG/video share card at `skydex.org/<id>`, pick a `viewer:` and populate its required `viewer_data` keys (checked automatically by `scripts/check_finding.py`):
+Every entry renders as the same unified two-panel editorial plate at `skydex.org/<id>` (and exports directly as a 1080p PNG or 4s video): **cutout on the left, orbit or real-data graph on the right**. Every field overlaps directly with the measurements already gathered above — never invent or synthesize filler curves.
 
-| `viewer:` | Required `viewer_data` keys |
-|---|---|
-| `solar-orbit` | `el` (`a, e, i, node, peri, M0, n, epoch`), `obs_jd` |
-| `exoplanet-transit` | `period_d`, `t0_bjd`, `duration_hr`, `depth_ppm` |
-| `variable-binary` | `period_d`, `t0_mjd`, `amplitude_mag` |
-| `transient-lightcurve` | `t0_mjd`, `peak_mag` |
-| `gravitational-lens` | `einstein_radius_arcsec`, `z_lens`, `z_source` |
-| `galactic-kinematics` | `parallax_mas`, `pmra_masyr`, `pmdec_masyr` |
-| `stream-cluster` | `dist_kpc`, `length_deg` |
-| `spectrum` | `redshift`, `wave_unit` |
-| `pulsar-frb` | `dm_pc_cm3`, `freq_mhz`, `snr` |
-| `sky-localization` | `event_mjd`, `area_90_deg2` |
-| `null-limit` | `sky_area_deg2`, `limit_statement` |
-| `astrometric-wobble` | `period_d`, `ecc`, `thiele_innes` |
-| `multi-star-hierarchy` | `components`, `hierarchy` |
-| `sed-ir-excess` | `t_eff_k`, `t_dust_k`, `sed` |
-| `microlensing` | `t0_mjd`, `t_e_days`, `u0` |
-| `epoch-blink` | `epochs`, `delta_mag` |
+### 1. Choose the right-hand panel (`viewer:`)
+- **If the object is on a Solar System orbit:** set `viewer: solar-orbit` and include the fitted Keplerian elements (`viewer_data.el`: `a, e, i, node, peri, M0, n, epoch`) and sighting times (`viewer_data.obs_jd`). The right panel renders the interactive 3D orbit.
+- **Otherwise, provide real measured data for a graph:** set `viewer: data-plot` (alias: `graph`) and populate `viewer_data.plot` (`mode`: `timeseries | phase | spectrum | scatter`, `x_label`, `y_label`, optional `invert_y`, `x_log`, `y_ref`, `highlight_x`, and `series[*].points` as real `[x, y]` or `[x, y, yerr]` rows).
+- **Extended sky regions / coverage nulls:** set `viewer: sky-map` with `viewer_data.sky_map` (`footprints` and/or `points`).
+- **Pre-rendered custom figure:** if you already have a publication plot (e.g. FRB waterfall, MCMC corner plot, JWST stamp), set `viewer: figure` and attach it under `images.figure` (`<= 150 KB`).
+- **Omit `viewer:` (or set `sky-cutout`)** if you only have coordinates/cutouts — Skydex still renders the live plate cleanly.
 
-Omit `viewer:` (or leave `null`) for any other finding — `skydex.org/<id>` still renders your ledger card and sky cutout cleanly.
+### 2. Bring in a detection cutout (`images.cutout`) — compressed for repo scale
+We strongly encourage attaching a real detection cutout (when the survey's data-release rules permit showing images). To keep this public Git repo fast and lightweight at thousands of entries **without hurting visual fidelity**:
+- Save cutouts at `findings/assets/<id>/cutout.webp` (or `.jpg`), **`512×512` px**, **North up, East left**, centered on the target, with `images.cutout_label` (survey + epoch/band) and `images.fov_arcsec` / `images.scale_label`.
+- **Compress to `<= 150 KB`** (enforced by `scripts/check_finding.py`; a `512×512` WebP at quality 82 is typically `30–70 KB` and visually indistinguishable from lossless):
+  ```bash
+  # Using cwebp (preferred):
+  cwebp -q 82 -resize 512 512 raw_stamp.png -o findings/assets/<id>/cutout.webp
+
+  # Or Python Pillow:
+  python3 -c 'from PIL import Image; Image.open("raw_stamp.png").convert("RGB").resize((512,512)).save("findings/assets/<id>/cutout.webp", "WEBP", quality=82, method=6)'
+  ```
+- **No custom cutout?** Leave `images.cutout` empty and include `coords: { ra_deg, dec_deg }` — Skydex will automatically pull a real live public cutout from Pan-STARRS1, Legacy Survey DR10, DSS2, or unWISE (and let viewers blink epochs via `images.blink_surveys`).
+- **No cutout and no point coordinates?** Skydex cleanly displays only the orbit, graph, or sky-map without an empty left box.
+
+| `viewer:` | Required fields | Left panel | Right panel |
+|---|---|---|---|
+| `solar-orbit` | `viewer_data.el`, `viewer_data.obs_jd` | Detection cutout (or live sky plate) | Interactive 3D Keplerian orbit |
+| `data-plot` (`graph`) | `viewer_data.plot.series[*].points` | Detection cutout (or live sky plate) | Real-data plot (light curve / SED / spectrum / scatter) |
+| `sky-cutout` | `coords` or `images.cutout` | Detection cutout / survey plate | Second archival epoch (if `blink_surveys`) or single plate |
+| `sky-map` | `viewer_data.sky_map` | Optional cutout if `coords` set | Mollweide all-sky footprints & points |
+| `figure` | `images.figure` (`<= 150 KB`) | Detection cutout (or live sky plate) | Author's compressed figure |
