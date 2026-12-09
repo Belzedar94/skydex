@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
 Trusted auto-merge runner for macrogrants/skydex (executed strictly from `main`
-after `check-finding` passes; never checks out or executes PR code).
+via `workflow_run` after `check-finding` passes; never checks out or executes PR code).
 
 Guardrails before squash-merging:
-  1. PR is open, not draft, and head SHA matches the exact SHA that passed `check`.
-  2. All changed files are under `findings/**` and <= 100 files (for non-maintainers).
+  1. Resolves the open, non-draft PR matching the exact checked `WORKFLOW_RUN_HEAD_SHA`.
+  2. Verifies via GitHub API that ALL changed files are under `findings/**` (never
+     `.github/workflows/**`, `scripts/**`, or `findings/_template.md`), <= 100 files.
+     This makes workflow tampering impossible because any PR modifying `.github/` is rejected.
   3. Author account age >= 7 days (brand-new accounts still get checks + live preview,
      but wait for a 1-click maintainer merge).
   4. Author has < 5 merged PRs in the last 24 hours (for non-maintainers).
@@ -77,7 +79,20 @@ def gh_json(
         return exc.code, body
 
 
-def list_pr_files(repo: str, pr_number: str, token: str) -> list[dict[str, Any]]:
+def find_pr_by_head_sha(repo: str, head_sha: str, token: str) -> dict[str, Any] | None:
+    for page in range(1, 4):
+        code, prs = gh_json("GET", f"/repos/{repo}/pulls?state=open&per_page=100&page={page}", token)
+        if code != 200 or not isinstance(prs, list):
+            return None
+        for pr in prs:
+            if isinstance(pr, dict) and str((pr.get("head") or {}).get("sha") or "") == head_sha:
+                return pr
+        if len(prs) < 100:
+            break
+    return None
+
+
+def list_pr_files(repo: str, pr_number: int | str, token: str) -> list[dict[str, Any]]:
     files: list[dict[str, Any]] = []
     for page in range(1, 5):
         code, data = gh_json(
@@ -107,7 +122,7 @@ def extract_finding_slugs(files: list[dict[str, Any]]) -> list[str]:
 
 def post_pr_comment(
     repo: str,
-    pr_number: str,
+    pr_number: int | str,
     token: str,
     body: str,
     dedup_marker: str | None = None,
@@ -153,46 +168,58 @@ def revalidate_site(secret: str) -> None:
 def main() -> int:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     repo = os.environ.get("REPO_FULL", "macrogrants/skydex").strip()
-    pr_number = os.environ.get("PR_NUMBER", "").strip()
-    head_sha = os.environ.get("PR_HEAD_SHA", "").strip()
-    pr_author = os.environ.get("PR_AUTHOR", "").strip()
-    author_assoc = os.environ.get("AUTHOR_ASSOC", "NONE").strip().upper()
+    head_sha = (
+        os.environ.get("WORKFLOW_RUN_HEAD_SHA") or os.environ.get("PR_HEAD_SHA") or ""
+    ).strip()
     revalidate_secret = os.environ.get("REVALIDATE_SECRET", "").strip()
 
-    if not token or not pr_number or not head_sha:
-        note("Auto-merge skipped: missing required PR environment variables.")
+    if not token or not head_sha:
+        note("Auto-merge skipped: missing GITHUB_TOKEN or head SHA.")
         return 0
 
+    # 1. Resolve open PR matching exact checked SHA
+    pr = find_pr_by_head_sha(repo, head_sha, token)
+    if not pr:
+        note(f"Auto-merge skipped: no open PR found for commit `{head_sha[:8]}`.")
+        return 0
+
+    pr_number = pr.get("number")
+    pr_author = str((pr.get("user") or {}).get("login") or "").strip()
+    author_assoc = str(pr.get("author_association") or "NONE").strip().upper()
     is_maintainer = author_assoc in MAINTAINER_ASSOCS
 
-    # 1. Verify PR state and exact head SHA
-    code, pr = gh_json("GET", f"/repos/{repo}/pulls/{pr_number}", token)
-    if code != 200 or not isinstance(pr, dict):
-        note(f"Auto-merge skipped: could not load PR #{pr_number} (HTTP {code}).")
-        return 0
     if pr.get("state") != "open":
         note(f"Auto-merge skipped: PR #{pr_number} is no longer open.")
         return 0
     if pr.get("draft"):
         note(f"Auto-merge skipped: PR #{pr_number} is a draft.")
         return 0
-    live_sha = str((pr.get("head") or {}).get("sha") or "")
-    if live_sha != head_sha:
-        note(f"Auto-merge skipped: PR head moved (`{live_sha[:8]}` != checked `{head_sha[:8]}`).")
-        return 0
 
-    # 2. Verify PR file scope via GitHub API (defense in depth)
+    # 2. Verify PR file scope via GitHub API (defense in depth — prevents workflow tampering)
     files = list_pr_files(repo, pr_number, token)
     if not files:
-        note("Auto-merge skipped: PR has no changed files.")
+        note(f"Auto-merge skipped: PR #{pr_number} has no changed files.")
         return 0
     slugs = extract_finding_slugs(files)
     preview_url = f"https://skydex.org/pr/{pr_number}"
 
+    bad_paths = [
+        str(f.get("filename") or "")
+        for f in files
+        if not str(f.get("filename") or "").startswith("findings/")
+        or str(f.get("filename") or "") == "findings/_template.md"
+    ]
+    if bad_paths:
+        note(
+            f"Auto-merge held for maintainer review on PR #{pr_number}: "
+            f"touches non-finding path(s): `{', '.join(bad_paths[:5])}`."
+        )
+        return 0
+
     if not is_maintainer:
         if len(files) > MAX_PR_FILES:
             reason = f"PR touches {len(files)} files (auto-merge limit: {MAX_PR_FILES})"
-            note(f"Auto-merge held for maintainer review: {reason}.")
+            note(f"Auto-merge held for maintainer review on PR #{pr_number}: {reason}.")
             post_pr_comment(
                 repo,
                 pr_number,
@@ -201,15 +228,6 @@ def main() -> int:
                 f"Auto-merge is held for a quick maintainer review ({reason}).",
                 dedup_marker=preview_url,
             )
-            return 0
-        bad_paths = [
-            str(f.get("filename") or "")
-            for f in files
-            if not str(f.get("filename") or "").startswith("findings/")
-            or str(f.get("filename") or "") == "findings/_template.md"
-        ]
-        if bad_paths:
-            note(f"Auto-merge held for maintainer review: touches non-finding path(s): `{', '.join(bad_paths[:5])}`.")
             return 0
 
         # 3. Account age gate (>= 7 days)
@@ -221,7 +239,7 @@ def main() -> int:
         age_days = (dt.datetime.now(dt.timezone.utc) - created_at).total_seconds() / 86400.0
         if age_days < MIN_ACCOUNT_AGE_DAYS:
             reason = f"account age is {age_days:.1f} days; auto-merge requires >= {MIN_ACCOUNT_AGE_DAYS} days"
-            note(f"Auto-merge held for maintainer review: `@{pr_author}` ({reason}).")
+            note(f"Auto-merge held for maintainer review on PR #{pr_number}: `@{pr_author}` ({reason}).")
             post_pr_comment(
                 repo,
                 pr_number,
@@ -240,7 +258,7 @@ def main() -> int:
             recent_merges = int(search_res.get("total_count") or 0)
             if recent_merges >= MAX_MERGES_PER_24H:
                 reason = f"`@{pr_author}` reached the {MAX_MERGES_PER_24H}/24h auto-merge cap"
-                note(f"Auto-merge held for maintainer review: {reason}.")
+                note(f"Auto-merge held for maintainer review on PR #{pr_number}: {reason}.")
                 post_pr_comment(
                     repo,
                     pr_number,
@@ -284,7 +302,7 @@ def main() -> int:
         return 0
 
     err_msg = mres.get("message") if isinstance(mres, dict) else str(mres)
-    note(f"Auto-merge skipped (HTTP {mcode}): {err_msg}")
+    note(f"Auto-merge skipped on PR #{pr_number} (HTTP {mcode}): {err_msg}")
     return 0
 
 

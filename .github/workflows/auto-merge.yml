@@ -1,0 +1,42 @@
+name: auto-merge
+
+# Triggered strictly on `main` after `check-finding` succeeds on a PR.
+# Works for fork PRs without `pull_request_target`, never checks out PR code,
+# and verifies via GitHub API that the PR touches ONLY `findings/**` before merging.
+on:
+  workflow_run:
+    workflows: ["check-finding"]
+    types: [completed]
+
+concurrency:
+  group: auto-merge-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Checkout trusted main branch only
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Auto-merge verified finding PR & refresh skydex.org
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REVALIDATE_SECRET: ${{ secrets.SKYDEX_REVALIDATE_SECRET }}
+          REPO_FULL: ${{ github.repository }}
+          WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PYTHONSAFEPATH: "1"
+        run: python3 scripts/auto_merge_pr.py
