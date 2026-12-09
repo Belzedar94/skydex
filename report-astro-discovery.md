@@ -8,7 +8,7 @@ description: Checklist for getting an astronomical finding ready to share, repor
 Help someone package, vet, and publish an astronomical finding to **Skydex** (`macrogrants/skydex` -> `skydex.org/<id>`).
 
 > **Publish to Skydex directly. Do NOT wait on SARC, MPC, TNS, VSX, ExoFOP, or survey review queues.**
-> Skydex exists specifically because traditional astronomy pipelines are slow or unresponsive. You do not need external clearing-house clearance, survey-team approval, or a published paper before opening a Skydex PR. Once your own known-object and reality checks pass, submit straight to Skydex with `status: candidate` and `reported_to: "not yet"` (or `"submitted to ..., pending"`) so the finding is publicly timestamped and shareable immediately. Formal authority reporting is optional and can happen in parallel or later.
+> Skydex exists specifically because traditional astronomy pipelines are slow or unresponsive. You do not need external clearing-house clearance, survey-team approval, or a published paper before opening a Skydex PR. Once your own known-object and reality checks pass, submit straight to Skydex with `reported_to: "not yet"` (or `"submitted to ..., pending"`) so the finding is publicly timestamped and shareable immediately. Formal authority reporting is optional and can happen in parallel or later.
 
 Most findings that turn out wrong fail in one of a few ordinary ways: the object was already known, the signal was
 an artefact, the claim said more than the data, the file that was sent was not the file that was checked, or nobody
@@ -204,7 +204,7 @@ If you *also* want to submit to a traditional clearing house in parallel or late
   *Example: a count of new objects was written as 254, then 251, then 250. The answer was 242.*
 - **Freeze the code and inputs, keep a backup that you have tested, and try a fresh copy.** If a new clone
   cannot rebuild the result, nobody else can either.
-- **Give each finding one entry with a clear status, and update that entry instead of adding a new one.**
+- **Give each finding one entry, and update that entry instead of adding a new one.**
 - **Keep clean negative results and refutations in the same ledger, not buried in side notes.** That stops the
   next person from re-searching the same dead sky or re-citing a disproved object.
   *Example: a refuted candidate kept getting quoted as a top find because its refutation lived in a separate note
@@ -220,7 +220,6 @@ If the repo has its own template, use that. Otherwise include:
 Short desc:     plain-English one-liner shown under the title (e.g. "600 km dwarf planet twice as far as Pluto" — no raw parameter dumps)
 Claim:          one sentence, with "candidate" unless independently confirmed
 Claim type:     new discovery / link of existing observations / recovery / earlier sighting / confirmation
-Status:         candidate / reported / confirmed / withdrawn
 Kind:           what sort of object or signal
 Credit:         who observed, who measured, who found it
 Data:           which survey or archive, which release, and any usage rules
@@ -329,5 +328,5 @@ Put attached files under **`findings/code/<id>/`** (each file `<= 500 KB`, no ra
 
 - **You can edit your own entry** at any time by opening a PR from the same GitHub account (`@handle` listed in `discoverer:` on `main`) to update `findings/<your-id>.md`, `findings/assets/<your-id>/`, or `findings/code/<your-id>/`. Append a dated line under `## Corrections` describing what changed.
 - **Do not edit another author's finding** (CI blocks PRs from non-owners modifying someone else's `findings/<id>.md`, assets, or code). If you have an independent confirmation, recovery, or refutation of someone else's candidate, open a new finding referencing their ID instead.
-- **Never delete an existing finding:** if a candidate turns out to be wrong or already known, update its own entry with `status: withdrawn` and a dated note in `## Corrections`.
+- **Never delete an existing finding:** if a candidate turns out to be wrong or already known, update its own entry with `withdrawn: true` and a dated note in `## Corrections`.
 

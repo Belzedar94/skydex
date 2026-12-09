@@ -3,7 +3,7 @@
 skydex PR policy enforcer (always executed from the trusted base branch in CI).
 
 Enforces:
-  1. No silent deletion of existing findings/*.md (mark `status: withdrawn` instead).
+  1. No silent deletion of existing findings/*.md (set `withdrawn: true` instead).
   2. Strict authorship ownership: contributors may add new findings and edit/update
      their OWN existing findings (matching `@handle` in `discoverer:` / `github:` on
      the base branch), but may NOT modify another author's finding, assets, or code.
@@ -154,7 +154,7 @@ def main() -> int:
             p = paths[0]
             if re.match(r"^findings/[^/]+\.md$", p) and not p.startswith("findings/_"):
                 errors.append(
-                    f"Do not delete `{p}` (mark `status: withdrawn` with a dated entry under `## Corrections` instead)."
+                    f"Do not delete `{p}` (set `withdrawn: true` with a dated entry under `## Corrections` instead)."
                 )
         for p in paths:
             slug = extract_finding_slug(p)

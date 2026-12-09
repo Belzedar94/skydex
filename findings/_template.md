@@ -5,9 +5,9 @@ batch_count: null          # Optional integer >= 2 for catalog/batch submissions
 short_description: "Plain-English one-liner shown under the title (e.g. '600 km dwarf planet twice as far as Pluto')"
 claim: One-sentence statement of the finding
 claim_type: new discovery  # e.g. new discovery, link, recovery, precovery, confirmation, null-result
-status: candidate          # e.g. candidate, reported, confirmed, withdrawn
 kind: unknown              # completely open-ended: anything in astronomy
 moving: false              # set true for Solar System bodies so dedup uses a wider cone + SkyBoT at epoch_mjd
+# withdrawn: true          # Optional: set only if withdrawing a previously published entry
 
 # Shown prominently at the top of the skydex.org/<id> viewer card
 discoverer: "Your Name (@github-handle)"

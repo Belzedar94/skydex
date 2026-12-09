@@ -846,7 +846,8 @@ def check_internal_dupes(target: pathlib.Path, meta: dict[str, Any], others: lis
 
         # Open-ended cross-domain identifier overlap
         shared = sorted(t_ids & extract_identifiers(ometa))
-        okey = f"`{ometa.get('kind')}`" + (f", `{ometa.get('status')}`" if ometa.get("status") else "")
+        is_wd = ometa.get("withdrawn") is True or str(ometa.get("status") or "").lower() == "withdrawn"
+        okey = f"`{ometa.get('kind')}`" + (", `withdrawn`" if is_wd else "")
         if shared:
             flags.append(
                 f"shared identifier(s) `{', '.join(shared[:3])}` with `{rel}` ({okey})"
