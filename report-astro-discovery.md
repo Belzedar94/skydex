@@ -1,0 +1,256 @@
+---
+name: report-astro-discovery
+description: Checklist for getting an astronomical finding ready to share, report or add to a discoveries repo. Covers any kind of object or signal - asteroids, comets and distant Solar System bodies, exoplanet candidates, transients, variable stars, gravitational lenses, anything else. Use this whenever someone wants to add, submit, announce or write up a discovery or candidate, asks "is this real?" or "is this new?", or is about to send observations to a clearing house or survey team, even if they never use the word "discovery".
+---
+
+# Reporting an astronomical discovery
+
+Help someone get a finding ready before it goes anywhere public: a discoveries repo, a clearing house, a survey
+team, a paper, or a post.
+
+Most findings that turn out wrong fail in one of a few ordinary ways: the object was already known, the signal was
+an artefact, the claim said more than the data, the file that was sent was not the file that was checked, or nobody
+could rebuild the result. Each is cheap to catch beforehand and expensive afterwards, because a bad report costs
+reviewers' time and the reporter's credibility.
+
+## How to use this
+
+Work through the five questions below with the person, in order. For each one, ask what they have already done,
+run the check with them if you can, and write the answer into the finding's write-up. When a check cannot be done,
+say so in the write-up instead of leaving it out. Match the effort to the claim: one faint candidate needs less than
+a batch of five hundred, and an extraordinary claim needs more than a routine one.
+
+The examples are real cases with the details removed. They are there to show what the failure looks like.
+
+## 1. Is it new?
+
+- **Check against what is already known, with more than one source, on the day you send.** Catalogues lag behind
+  each other, and new entries appear daily.
+  *Example: a team sent 399 newly linked asteroids for review. 131 were already known. Their orbits had been
+  published a few weeks earlier, and the one lookup service the team used had none of them yet.*
+- **Use complete lists that fit the kind of object, including lists of candidates that others inspected and
+  rejected.** See the table in section 4. Narrow subsets miss interlopers: a slow nearby asteroid near its
+  turnaround point will slip straight past a distant-only orbit list.
+  *Example: a general small-body lookup returned nothing for a well-known comet at its own position; comets
+  needed a separate file. In another case, three slow "distant" candidates cleared a distant-only list before
+  turning out to be ordinary main-belt asteroids near quadrature.*
+- **Check sky coverage limits before trusting "zero matches."** Many surveys stop at a declination boundary,
+  galactic latitude cut, or brightness floor; always pair regional catalogues with an all-sky check.
+  *Example: a candidate at declination −35° passed a background-star check with zero matches because that survey
+  stopped at −30°; an all-sky catalogue found bright stars sitting on three of its four detections.*
+- **Allow for uncertain positions.** A known object with a short observed arc can be far from where its catalogue
+  orbit predicts.
+  *Example: 52 of 81 "unmatched" detections were recent discoveries whose predicted positions were more than
+  an arcminute off.*
+- **Check for duplicates inside your own batch and against what you have already sent — accounting for motion
+  between dates.**
+  *Example: 28 asteroids appeared in one file under two different labels, and three "new" objects had gone
+  out in an earlier batch.*
+- **A lookup that failed is not a "no match".** Services time out, cap the number of rows, need the right
+  observer location, or return an error page that a parser silently skips. Record errors separately from genuine
+  non-matches, and verify the same query path returns a known object.
+  *Example: after a run of server errors, none of 538 candidates had really been tested, though the log
+  read as if all had come back empty.*
+- **Write down which sources you checked and when.** "Not found" only means not found in those sources on that
+  date.
+
+## 2. Is it real?
+
+**Check the inputs**
+
+- **Make sure the data you pulled is complete.** Archives can cut off results or drop real sources without an
+  error.
+  *Example: a query service silently stopped at 50,000 rows, which hid 6 of 20 expected detections of a
+  known object.*
+- **Check time stamps and coordinate conventions against a known object.** Start versus middle of exposure, time
+  scales, and where positions are measured from are all easy to mix up.
+  *Example: a catalogue's time column was the start of the exposure. Positions were 9.6 seconds early, and
+  fixing it cut the typical offset from 0.093 to 0.017 arcseconds.*
+
+**Rule out the ordinary**
+
+- **Look at the raw data for the boring explanation first.** In images: cosmic rays, hot pixels, bad columns,
+  ghosts, diffraction spikes, or a star or galaxy sitting under the position. In light curves: instrument
+  systematics or a blended neighbour. In spectra: sky lines or overlapping spectra from a nearby source.
+  *Example: a reviewer rejected a detection that fit the orbit to 0.16 arcseconds, because it sat on a star
+  about twelve times brighter. In another case, 98% of a track's signal was in pixels flagged as cosmic rays.*
+- **Check that the signal is steady across time and survives local background subtraction, not just a high summed
+  score.** Split the data in half (first half vs second half, odd vs even transits, quartiles) and subtract the
+  immediate surrounding sky.
+  *Example: ten high-significance candidates collapsed once a local sky annulus was subtracted, and a 44σ
+  candidate had all of its flux in the first half of the observing window and negative flux in the second.*
+- **Ask whether the measurement is physically possible for what you claim.**
+  *Example: a "distant object" moved almost three times faster than escape speed allows at that distance.*
+- **Check that it behaves like one object: consistent brightness, colour and shape, present where it should be
+  and absent where it should not.**
+  *Example: eleven tight matches to one candidate each varied by 1.1 to 2.7 magnitudes, so none was it. The
+  real one showed up 6 times out of 6 where predicted and 0 times out of 258 elsewhere.*
+
+**Test it**
+
+- **Run the same search on a control that cannot contain a real signal, and claim only where the control comes up
+  empty.** Scrambled times, reversed motion or a rotated sky are common controls. Report both counts.
+  *Example: fast movers gave 36 in the real data and 0 in the control, so they were real. Slow movers gave 19
+  and 16, so they were chance.*
+- **Pick a control that can fail the way your search fails, and build it before you select candidates.**
+  *Example: shifting the times was useless as a control, because the fitted model absorbed the shift.
+  Rotating the sky worked: real cases scored 4 to 65, controls 480 to 8,600.*
+- **Watch for one-way instrument drifts that fool reversed controls.** Slow unidirectional systematics (such as
+  pointing drift or velocity aberration across a spacecraft orbit) can align with real motion and leave a
+  time-reversed control empty. Only a second camera, sector, or telescope breaks that degeneracy.
+  *Example: slow tracks passed a time-reversed control at 30 to 0 on one spacecraft camera, then vanished when
+  the same sky was checked on a different camera a month later.*
+- **Confirm it in data you did not use to find it, at a position or time predicted beforehand.** A model with free
+  parameters will absorb a surprising amount.
+  *Example: an orbit still fit well after one epoch's positions were deliberately shifted by 20 arcseconds.*
+- **Repeat the analysis with a second, independent tool, and do not lean on formal error bars.** Two runs of the
+  same code, or two AI models agreeing, is not independent confirmation.
+  *Example: a prediction with a stated error of 10 arcseconds was 62 arcseconds off.*
+- **Show that your method recovers known objects without being told where they are.** Do this before trusting
+  either a find or a null result.
+  *Example: a pipeline missed a famous comet twice before a third run recovered it, and each miss exposed a
+  bug.*
+- **Measure what each cut throws away, using known objects.**
+  *Example: a cut that removed 45% of the background and under 1% of known objects also hid the most
+  interesting candidate, which was in a crowded field.*
+- **Injected fake signals must pass through the whole pipeline.** Adding them after the hard steps overstates
+  what you can detect.
+  *Example: a shortcut inflated signal-to-noise by up to a factor of 3.9.*
+- **A good model fit is not evidence if the same model fits ordinary objects equally well.**
+  *Example: a lens model improved the fit for the candidate, and improved it just as much for plain galaxies.*
+- **Set your rules before you look, and say so when a test was added afterwards.**
+
+## 3. What exactly are you claiming?
+
+- **Say what kind of claim it is:** a new discovery, a link between observations that already existed, a recovery,
+  an earlier sighting of a known object, or a confirmation of someone else's candidate. They earn different credit
+  and go through different routes.
+- **Say "candidate" until someone independent has confirmed it.**
+- **Keep what was measured apart from what was inferred, and give ranges.** Brightness and position are measured.
+  Size, mass and distance usually rest on assumptions, so state the assumption explicitly and stick to one
+  standard prescription across the repo.
+  *Example: "about 600 km across (475-725 km) for a typical surface reflectivity", not "a 600 km object".*
+- **Quote only the precision that the data you are submitting can support.**
+  *Example: an orbit was quoted to within 1 au using extra data that was never submitted. The submitted
+  observations alone gave an uncertainty of several hundred au.*
+- **Treat the most exotic result as the most suspect.** Thin data produces dramatic answers by chance.
+  *Example: 476 of 496 chance alignments came out as "interstellar" when an orbit was fitted to them.*
+- **Remember that a rough first estimate steers every follow-up.** A follow-up that looked in the wrong place says
+  nothing about whether the object is real.
+  *Example: ten archive searches found nothing because a biased first orbit pointed them half a degree
+  away. The eleventh, with a corrected orbit, found the object on nine nights.*
+- **Label probabilities as judgment calls unless you computed them, and never present a ranking score as a
+  significance.**
+- **For a batch, state the method and the expected false-positive rate.** Reviewers will ask for both.
+  *Example: one survey asks submitters to aim for 1 false link in 1,000 to 10,000.*
+- **Report a null result as a bounded statement, and check what the search could really see — including pipeline
+  blind spots.** Missing templates, strict reliability cuts, or silent query limits can leave large areas
+  effectively unsearched.
+  *Example: "no feature wider than 0.7 arcseconds in this area", not "nothing there". One search described
+  as 10% complete turned out to be 0.3% complete once a query limit was found; another missed 65% of moving
+  objects near the Galactic plane because of a strict reliability cut.*
+- **Don't mix old and revised baselines when quoting completeness or progress.** When real-object tests revise a
+  denominator or model, update the reference everywhere so comparisons stay apples-to-apples.
+  *Example: a team kept quoting completeness against an early optimistic baseline long after real-object tests
+  cut the realistic ceiling in half, making later progress look twice as small or large depending on who wrote
+  the update.*
+
+## 4. Where does it go, and under what rules?
+
+Find the reporting route before you send anything. Routes and formats change, so confirm the current rules on the
+authority's own site.
+
+| Kind of finding | Check whether it is known | Usual route |
+|---|---|---|
+| Asteroids, comets, distant Solar System bodies | Minor Planet Center (orbit catalogue, MPChecker, unidentified-observations file), JPL Small-Body Database, IMCCE SkyBoT | Minor Planet Center, in its ADES format |
+| Supernovae and other transients | Transient Name Server | Transient Name Server |
+| Variable stars | AAVSO Variable Star Index, SIMBAD | AAVSO Variable Star Index |
+| Exoplanet candidates | NASA Exoplanet Archive, ExoFOP, SIMBAD | ExoFOP community candidates for TESS targets; otherwise a paper or research note |
+| Lenses, quasars, galaxies, anything else | SIMBAD, NED, VizieR, the survey's own published catalogues, a literature search | The survey team, then a paper or research note |
+
+- **Find out who owns the data and what they require.** Some surveys ask to review detections from their data
+  before they are reported, set their own format, or forbid showing images before a public release.
+- **Meet the authority's minimum evidence rules, and send values exactly as the source published them.** Do not
+  round, pad or adjust.
+  *Example: a checker compared each row with the survey's catalogue and rejected rows whose error bars had
+  been padded in advance.*
+- **Send a few clean cases to a reviewer before sending in bulk.** A reviewer who has seen three good ones will
+  trust the next thirty. A first contact of thousands of unreviewed rows gets the whole batch set aside.
+- **Check the exact file you are sending, not the result it was built from.** Re-read the file and test it on its
+  own.
+  *Example: 1,851 submitted "objects" were unrelated detections, because rows had been looked up by row
+  number in files that had since been regenerated. They appeared to move impossibly fast, which a check on the
+  submitted file would have caught.*
+- **Note which version of any checking tool you used, and re-run when it changes.**
+  *Example: a file that passed one version of a checker lost a third of its entries under the next, which
+  had added a known-object test.*
+- **Say what you left out and why.** Reviewers trust a report that lists its own dropped detections.
+- **Keep raw bulk data, credentials, and local paths out of the repo.** Commit measurements, query parameters,
+  checksums, and scripts — not FITS caches, API tokens, or personal paths.
+- **Get the credit line right the first time:** who observed, who measured, who found it. It is hard to change
+  after submission.
+- **Get the explicit go-ahead of whoever owns the finding before anything is sent,** and use a test submission
+  where the service offers one.
+- **Hold public announcements until the report is accepted,** and coordinate with the data owner first.
+- **When asking an expert to look, send the data and the designation, not your conclusion.** Let them judge the
+  size or the class themselves.
+
+## 5. Can someone else check it?
+
+- **Keep receipts:** the submission ID, a hash of the file you sent, and the date of your "is it known?" check.
+  Priority is usually set by when a report was received, so a missing receipt can cost credit.
+- **Have one script produce every number you quote.** Hand-kept counts drift.
+  *Example: a count of new objects was written as 254, then 251, then 250. The answer was 242.*
+- **Freeze the code and inputs, keep a backup that you have tested, and try a fresh copy.** If a new clone
+  cannot rebuild the result, nobody else can either.
+- **Give each finding one entry with a clear status, and update that entry instead of adding a new one.**
+- **Keep clean negative results and refutations in the same ledger, not buried in side notes.** That stops the
+  next person from re-searching the same dead sky or re-citing a disproved object.
+  *Example: a refuted candidate kept getting quoted as a top find because its refutation lived in a separate note
+  while the main summary table still listed it.*
+- **When something turns out wrong, withdraw it promptly, correct every public statement, and keep the old result
+  marked as superseded.** Quietly rewriting history makes the next claim harder to believe.
+
+## What a finding entry should contain
+
+If the repo has its own template, use that. Otherwise include:
+
+```
+Claim:          one sentence, with "candidate" unless independently confirmed
+Claim type:     new discovery / link of existing observations / recovery / earlier sighting / confirmation
+Status:         candidate / reported / confirmed / withdrawn
+Kind:           what sort of object or signal
+Credit:         who observed, who measured, who found it
+Data:           which survey or archive, which release, and any usage rules
+Evidence:       what shows it is real (control result, split-half/local-bg check, independent data, known-object recovery)
+Known check:    sources checked (incl. sky/subset limits), date checked, result
+Measured:       quantities with uncertainties
+Inferred:       quantities with the assumptions behind them
+Confidence:     how sure, and whether that is computed or a judgment call
+Left out:       detections or data dropped, and why
+Open questions: what would confirm or refute it
+Reported to:    where, when, submission ID (or "not yet")
+Reproduce:      code location and version, input list, command to run
+Corrections:    dated log of anything changed after first posting
+```
+
+## Viewer fields for `skydex.org/<id>`
+
+Every finding in `skydex` should include `discoverer` (shown at the top of the card) and, if you want an interactive viewer and 1080p PNG/video share card at `skydex.org/<id>`, pick a `viewer:` and populate its required `viewer_data` keys (checked automatically by `scripts/check_finding.py`):
+
+| `viewer:` | Required `viewer_data` keys |
+|---|---|
+| `solar-orbit` | `el` (`a, e, i, node, peri, M0, n, epoch`), `obs_jd` |
+| `exoplanet-transit` | `period_d`, `t0_bjd`, `duration_hr`, `depth_ppm` |
+| `variable-binary` | `period_d`, `t0_mjd`, `amplitude_mag` |
+| `transient-lightcurve` | `t0_mjd`, `peak_mag` |
+| `gravitational-lens` | `einstein_radius_arcsec`, `z_lens`, `z_source` |
+| `galactic-kinematics` | `parallax_mas`, `pmra_masyr`, `pmdec_masyr` |
+| `stream-cluster` | `dist_kpc`, `length_deg` |
+| `spectrum` | `redshift`, `wave_unit` |
+| `pulsar-frb` | `dm_pc_cm3`, `freq_mhz`, `snr` |
+| `sky-localization` | `event_mjd`, `area_90_deg2` |
+| `null-limit` | `sky_area_deg2`, `limit_statement` |
+| `astrometric-wobble` | `period_d`, `ecc`, `thiele_innes` |
+
+Omit `viewer:` (or leave `null`) for any other finding — `skydex.org/<id>` still renders your ledger card and sky cutout cleanly.

@@ -1,0 +1,59 @@
+name: check-finding
+
+on:
+  pull_request:
+    paths:
+      - "findings/**"
+  push:
+    branches: [main]
+    paths:
+      - "findings/**"
+
+concurrency:
+  group: check-finding-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python3 -m pip install -q pyyaml certifi
+
+      - name: Check for silently deleted findings
+        if: github.event_name == 'pull_request'
+        run: |
+          deleted=$(git diff --name-only --diff-filter=D "origin/${GITHUB_BASE_REF}...HEAD" -- 'findings/*.md' || true)
+          if [ -n "$deleted" ]; then
+            echo "::error::Do not delete old findings (mark status: withdrawn with a dated correction instead): $deleted"
+            exit 1
+          fi
+
+      - name: Run hygiene, viewer schema, internal dedup & cross-domain lookups
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            echo "Live viewer preview: https://skydex.org/pr/${{ github.event.pull_request.number }}" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            changed=$(git diff --name-only --diff-filter=ACMR "origin/${GITHUB_BASE_REF}...HEAD" -- 'findings/**' || true)
+            if [ -z "$changed" ]; then
+              echo "No added/modified files under findings/."
+              exit 0
+            fi
+            # shellcheck disable=SC2086
+            python3 scripts/check_finding.py --summary "$GITHUB_STEP_SUMMARY" $changed
+          else
+            python3 scripts/check_finding.py --offline --summary "$GITHUB_STEP_SUMMARY"
+          fi

@@ -1,0 +1,665 @@
+#!/usr/bin/env python3
+"""
+skydex finding checker — universal, domain-agnostic hygiene + cross-domain duplicate & known-object flagging.
+
+Works for any astronomical finding (not limited to any fixed set of subfields or object classes).
+
+Hard-fail checks (exit 1):
+  1. Hygiene: rejects bulk binaries (>500 KB or FITS/NPZ/HDF5/etc.), leaked credentials/tokens, and local paths.
+  2. Parse & basic structure: valid YAML frontmatter with minimal identity fields (`id`, `claim`, `kind`).
+  3. Data file receipts: computes sha256 for companion files under `findings/`.
+
+Advisory checks (reported as CLEAR / MATCH_FOUND / UNAVAILABLE / SKIPPED — never fail CI on remote outages):
+  4. Internal `skydex` cross-domain dedup across ALL existing `findings/*.md`:
+     - Exact or normalized identifier/alias overlap (accepts any list or key-value map of IDs)
+     - Sky-cone overlap (60" stationary; 2.0 deg when either entry is `moving: true`)
+  5. External all-domain known-object lookups (parallel, triggered only when point-source `coords` are supplied):
+     - SIMBAD TAP (broad astrophysical aggregator: stars, pulsars, X-ray/radio, lenses, galaxies, clusters, exoplanets)
+     - NED TAP (extragalactic: galaxies, quasars, AGN, lenses, clusters, SNe, FRB hosts)
+     - Gaia DR3 TAP (all-sky 1.8B stars & bright blends, including Dec < -30°)
+     - ALeRCE / ZTF Broker (optical transients, supernovae, TDEs, CVs, AGN)
+     - AAVSO VSX via VizieR (variable stars & eclipsing binaries)
+     - NASA Exoplanet Archive TAP (confirmed exoplanets & hosts)
+     - IMCCE SkyBoT (moving Solar System bodies at `epoch_mjd`, only when `moving: true`)
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import csv
+import datetime as dt
+import hashlib
+import io
+import json
+import math
+import pathlib
+import re
+import ssl
+import sys
+import urllib.parse
+import urllib.request
+from typing import Any
+
+try:
+    import yaml
+except ImportError:
+    print("ERROR: PyYAML is required (`pip install pyyaml`).", file=sys.stderr)
+    sys.exit(2)
+
+try:
+    import certifi
+    SSL_CTX = ssl.create_default_context(cafile=certifi.where())
+except ImportError:
+    SSL_CTX = ssl.create_default_context()
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+FINDINGS_DIR = REPO_ROOT / "findings"
+
+FORBIDDEN_EXTS = {
+    ".fits", ".fit", ".fz", ".fts", ".npz", ".npy", ".h5", ".hdf5",
+    ".tar", ".gz", ".zip", ".parquet", ".pkl", ".bin",
+}
+MAX_FILE_BYTES = 500 * 1024  # 500 KB
+
+SECRET_PATTERNS = [
+    (re.compile(r"gh[pousr]_[A-Za-z0-9_]{20,}"), "GitHub token"),
+    (re.compile(r"sk-[A-Za-z0-9]{20,}"), "API secret key"),
+    (re.compile(r"AKIA[0-9A-Z]{16}"), "AWS access key"),
+    (re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"), "Private key"),
+    (re.compile(r"Bearer\s+[A-Za-z0-9\-._~+/]{24,}={0,2}"), "Bearer token"),
+]
+
+LOCAL_PATH_PATTERNS = [
+    re.compile(r"(?<!\w)/Users/[A-Za-z0-9._-]+/"),
+    re.compile(r"(?<!\w)/home/[A-Za-z0-9._-]+/"),
+    re.compile(r"(?<!\w)[A-Z]:\\Users\\[A-Za-z0-9._-]+\\"),
+]
+
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+UA = {"User-Agent": "skydex-checker/1.0"}
+
+# Viewer-specific required keys under `viewer_data` (only enforced when `viewer:` is explicitly set)
+VIEWER_REQUIRED_FIELDS: dict[str, list[str]] = {
+    "solar-orbit": ["el", "obs_jd"],
+    "exoplanet-transit": ["period_d", "t0_bjd", "duration_hr", "depth_ppm"],
+    "variable-binary": ["period_d", "t0_mjd", "amplitude_mag"],
+    "transient-lightcurve": ["t0_mjd", "peak_mag"],
+    "gravitational-lens": ["einstein_radius_arcsec", "z_lens", "z_source"],
+    "galactic-kinematics": ["parallax_mas", "pmra_masyr", "pmdec_masyr"],
+    "stream-cluster": ["dist_kpc", "length_deg"],
+    "spectrum": ["redshift", "wave_unit"],
+    "pulsar-frb": ["dm_pc_cm3", "freq_mhz", "snr"],
+    "sky-localization": ["event_mjd", "area_90_deg2"],
+    "null-limit": ["sky_area_deg2", "limit_statement"],
+    "astrometric-wobble": ["period_d", "ecc", "thiele_innes"],
+}
+
+# Prefix normalization so e.g. `identifiers: ["TIC 420814525"]` matches `identifiers: {tic: 420814525}`
+KNOWN_ID_PREFIX_RE = re.compile(
+    r"^(GAIA\s*DR[123]\s*|TIC\s*|KIC\s*|EPIC\s*|TOI[\s-]*|KOI[\s-]*|"
+    r"2MASS\s*|WISEA?\s*|SDSS\s*|PS1\s*|ZTF\s*|AT\s*|SN\s*|FRB\s*|PSR\s*|GW\s*|GRB\s*)"
+)
+
+
+def parse_frontmatter(path: pathlib.Path) -> tuple[dict[str, Any] | None, str, str | None]:
+    txt = path.read_text(encoding="utf-8", errors="replace")
+    if not txt.startswith("---"):
+        return None, txt, "missing YAML frontmatter opening `---`"
+    parts = txt.split("---", 2)
+    if len(parts) < 3:
+        return None, txt, "unclosed YAML frontmatter"
+    try:
+        meta = yaml.safe_load(parts[1])
+    except Exception as exc:
+        return None, txt, f"invalid YAML frontmatter: {exc}"
+    if not isinstance(meta, dict):
+        return None, txt, "YAML frontmatter must be a mapping"
+    return meta, parts[2], None
+
+
+def ang_sep_arcsec(ra1: float, dec1: float, ra2: float, dec2: float) -> float:
+    r1, d1, r2, d2 = map(math.radians, (ra1, dec1, ra2, dec2))
+    sin_d = math.sin(0.5 * (d2 - d1))
+    sin_r = math.sin(0.5 * (r2 - r1))
+    a = min(1.0, sin_d * sin_d + math.cos(d1) * math.cos(d2) * sin_r * sin_r)
+    return math.degrees(2.0 * math.asin(math.sqrt(a))) * 3600.0
+
+
+def extract_coords(meta: dict[str, Any]) -> tuple[float | None, float | None, float | None]:
+    c = meta.get("coords")
+    if not isinstance(c, dict):
+        return None, None, None
+    ra, dec, mjd = c.get("ra_deg"), c.get("dec_deg"), c.get("epoch_mjd")
+    try:
+        ra_f = float(ra) if ra is not None else None
+        dec_f = float(dec) if dec is not None else None
+        mjd_f = float(mjd) if mjd is not None else None
+    except (TypeError, ValueError):
+        return None, None, None
+    if ra_f is not None and dec_f is not None:
+        if not (0.0 <= ra_f <= 360.0 and -90.0 <= dec_f <= 90.0):
+            return None, None, mjd_f
+    return ra_f, dec_f, mjd_f
+
+
+def is_moving_entry(meta: dict[str, Any]) -> bool:
+    return meta.get("moving") is True
+
+
+def _add_id_tokens(out: set[str], raw: Any, key_hint: str = "") -> None:
+    if raw is None:
+        return
+    if isinstance(raw, list):
+        for item in raw:
+            _add_id_tokens(out, item, key_hint)
+        return
+    if isinstance(raw, dict):
+        for k, v in raw.items():
+            _add_id_tokens(out, v, str(k))
+        return
+    s = str(raw).strip()
+    if not s or s.lower() in {"null", "none", "tbd", "n/a", "unknown"}:
+        return
+    norm = re.sub(r"\s+", " ", s).upper()
+    out.add(norm)
+    bare = KNOWN_ID_PREFIX_RE.sub("", norm).strip()
+    # Avoid colliding short generic numbers like "1" or "42" across unrelated namespaces
+    if bare and bare != norm and len(bare) >= 5:
+        out.add(bare)
+    if key_hint and key_hint.lower() not in {"other", "aliases", "ids"}:
+        kh = re.sub(r"[^A-Z0-9]+", " ", key_hint.upper()).strip()
+        if kh and not norm.startswith(kh):
+            out.add(f"{kh} {norm}")
+
+
+def extract_identifiers(meta: dict[str, Any]) -> set[str]:
+    """Open-ended identifier extractor: accepts any list, dict, or string under `identifiers`."""
+    out: set[str] = set()
+    _add_id_tokens(out, meta.get("identifiers"))
+    return out
+
+
+def http_get_text(url: str, timeout: int = 15) -> str:
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def parse_csv_rows(txt: str) -> list[list[str]]:
+    return [row for row in csv.reader(io.StringIO(txt.strip())) if row]
+
+
+def check_simbad(ra: float, dec: float, rad_as: float = 30.0) -> tuple[str, str]:
+    adql = (
+        f"SELECT TOP 5 main_id, otype, ra, dec "
+        f"FROM basic "
+        f"WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra:.6f}, {dec:.6f}, {rad_as/3600.0:.6f})) = 1"
+    )
+    qs = urllib.parse.urlencode({"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": adql})
+    endpoints = [
+        "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync?",
+        "https://simbad.cds.unistra.fr/simbad/sim-tap/sync?",
+    ]
+    last_err = ""
+    for base in endpoints:
+        try:
+            txt = http_get_text(base + qs, timeout=14)
+            rows = parse_csv_rows(txt)
+            if not rows or rows[0][0].lstrip().startswith("<") or "main_id" not in ",".join(rows[0]).lower():
+                last_err = "non-CSV / error response from SIMBAD TAP"
+                continue
+            if len(rows) == 1:
+                return "CLEAR", f"0 SIMBAD objects within {rad_as:.0f}\""
+            hits = []
+            for p in rows[1:]:
+                if len(p) >= 4 and p[2] and p[3]:
+                    sep = ang_sep_arcsec(ra, dec, float(p[2]), float(p[3]))
+                    hits.append((sep, f"{p[0].strip()} ({p[1].strip()}) @ {sep:.1f}\""))
+            hits.sort()
+            return "MATCH_FOUND", "; ".join(h[1] for h in hits[:3])
+        except Exception as exc:
+            last_err = str(exc)[:80]
+    return "UNAVAILABLE", f"SIMBAD timeout/error: {last_err}"
+
+
+def check_ned(ra: float, dec: float, rad_as: float = 30.0) -> tuple[str, str]:
+    adql = (
+        f"SELECT TOP 5 prefname, prefphytype, ra, dec, z "
+        f"FROM NEDTAP.objdir "
+        f"WHERE CONTAINS(POINT('J2000', ra, dec), CIRCLE('J2000', {ra:.6f}, {dec:.6f}, {rad_as/3600.0:.6f})) = 1"
+    )
+    url = "https://ned.ipac.caltech.edu/tap/sync?" + urllib.parse.urlencode(
+        {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": adql}
+    )
+    try:
+        txt = http_get_text(url, timeout=14)
+        rows = parse_csv_rows(txt)
+        if not rows or rows[0][0].lstrip().startswith("<") or "prefname" not in ",".join(rows[0]).lower():
+            return "UNAVAILABLE", "non-CSV / error response from NED TAP"
+        if len(rows) == 1:
+            return "CLEAR", f"0 NED extragalactic objects within {rad_as:.0f}\""
+        hits = []
+        for p in rows[1:]:
+            if len(p) >= 4 and p[2] and p[3]:
+                sep = ang_sep_arcsec(ra, dec, float(p[2]), float(p[3]))
+                ztxt = f", z={float(p[4]):.3f}" if len(p) >= 5 and p[4] else ""
+                ptype = p[1].strip() or "Extragalactic"
+                hits.append((sep, f"{p[0].strip()} ({ptype}{ztxt}) @ {sep:.1f}\""))
+        hits.sort()
+        return "MATCH_FOUND", "; ".join(h[1] for h in hits[:3])
+    except Exception as exc:
+        return "UNAVAILABLE", f"NED timeout/error: {str(exc)[:80]}"
+
+
+def check_gaia_dr3(ra: float, dec: float, rad_as: float = 15.0) -> tuple[str, str]:
+    adql = (
+        f"SELECT TOP 5 source_id, ra, dec, phot_g_mean_mag "
+        f"FROM gaiadr3.gaia_source "
+        f"WHERE 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra:.6f}, {dec:.6f}, {rad_as/3600.0:.6f})) "
+        f"ORDER BY phot_g_mean_mag ASC"
+    )
+    url = "https://gea.esac.esa.int/tap-server/tap/sync?" + urllib.parse.urlencode(
+        {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": adql}
+    )
+    try:
+        txt = http_get_text(url, timeout=14)
+        rows = parse_csv_rows(txt)
+        if not rows or rows[0][0].lstrip().startswith("<") or "source_id" not in ",".join(rows[0]).lower():
+            return "UNAVAILABLE", "non-CSV / error response from Gaia DR3 TAP"
+        if len(rows) == 1:
+            return "CLEAR", f"0 Gaia DR3 sources within {rad_as:.0f}\""
+        hits = []
+        for p in rows[1:]:
+            if len(p) >= 4 and p[1] and p[2]:
+                sep = ang_sep_arcsec(ra, dec, float(p[1]), float(p[2]))
+                gmag = f"G={float(p[3]):.2f}" if p[3] else "G=?"
+                hits.append((sep, f"Gaia DR3 {p[0].strip()} ({gmag}) @ {sep:.1f}\""))
+        hits.sort()
+        return "MATCH_FOUND", "; ".join(h[1] for h in hits[:3])
+    except Exception as exc:
+        return "UNAVAILABLE", f"Gaia DR3 timeout/error: {str(exc)[:80]}"
+
+
+def check_alerce_ztf(ra: float, dec: float, rad_as: float = 15.0) -> tuple[str, str]:
+    url = "https://api.alerce.online/ztf/v1/objects/?" + urllib.parse.urlencode(
+        {"ra": f"{ra:.6f}", "dec": f"{dec:.6f}", "radius": f"{rad_as:.1f}", "page_size": "5"}
+    )
+    try:
+        txt = http_get_text(url, timeout=12)
+        obj = json.loads(txt)
+        items = obj.get("items")
+        if not isinstance(items, list):
+            return "UNAVAILABLE", "unexpected JSON from ALeRCE"
+        if not items:
+            return "CLEAR", f"0 ZTF/ALeRCE alert objects within {rad_as:.0f}\""
+        hits = []
+        for it in items:
+            oid = it.get("oid", "?")
+            mra, mdec = it.get("meanra"), it.get("meandec")
+            ndet = it.get("ndet", "?")
+            cls = it.get("class") or ("stellar" if it.get("stellar") else "transient/var")
+            if mra is not None and mdec is not None:
+                sep = ang_sep_arcsec(ra, dec, float(mra), float(mdec))
+                hits.append((sep, f"{oid} ({cls}, ndet={ndet}) @ {sep:.1f}\""))
+            else:
+                hits.append((999.0, f"{oid} ({cls}, ndet={ndet})"))
+        hits.sort()
+        return "MATCH_FOUND", "; ".join(h[1] for h in hits[:3])
+    except Exception as exc:
+        return "UNAVAILABLE", f"ALeRCE timeout/error: {str(exc)[:80]}"
+
+
+def check_vsx_variables(ra: float, dec: float, rad_as: float = 20.0) -> tuple[str, str]:
+    qs = urllib.parse.urlencode({
+        "-source": "B/vsx/vsx",
+        "-c": f"{ra:.6f} {dec:+.6f}",
+        "-c.rs": f"{rad_as:.1f}",
+        "-out": "Name,Type,Period,RAJ2000,DEJ2000",
+        "-out.max": "5",
+    })
+    endpoints = [
+        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?",
+        "https://vizier.cds.unistra.fr/viz-bin/asu-tsv?",
+    ]
+    last_err = ""
+    for base in endpoints:
+        try:
+            txt = http_get_text(base + qs, timeout=12)
+            if "VizieR" not in txt and "RAJ2000" not in txt:
+                last_err = "unexpected VizieR response"
+                continue
+            data_lines = [
+                ln for ln in txt.splitlines()
+                if ln.strip() and not ln.startswith("#") and not ln.startswith("-")
+            ]
+            # Strip header + units lines (first two non-comment lines after VizieR header)
+            hits = []
+            for ln in data_lines:
+                p = [x.strip() for x in ln.split("\t")]
+                if len(p) >= 5:
+                    try:
+                        vra, vdec = float(p[3]), float(p[4])
+                    except ValueError:
+                        continue
+                    sep = ang_sep_arcsec(ra, dec, vra, vdec)
+                    per = f", P={float(p[2]):.3f}d" if p[2] else ""
+                    hits.append((sep, f"{p[0]} ({p[1]}{per}) @ {sep:.1f}\""))
+            if not hits:
+                return "CLEAR", f"0 AAVSO VSX variables within {rad_as:.0f}\""
+            hits.sort()
+            return "MATCH_FOUND", "; ".join(h[1] for h in hits[:3])
+        except Exception as exc:
+            last_err = str(exc)[:80]
+    return "UNAVAILABLE", f"VizieR VSX timeout/error: {last_err}"
+
+
+def check_nasa_exoplanets(ra: float, dec: float, rad_as: float = 30.0) -> tuple[str, str]:
+    deg = rad_as / 3600.0
+    cosd = max(0.05, math.cos(math.radians(dec)))
+    dra = deg / cosd
+    adql = (
+        f"select pl_name, hostname, ra, dec, pl_orbper from pscomppars "
+        f"where ra between {ra-dra:.6f} and {ra+dra:.6f} "
+        f"and dec between {dec-deg:.6f} and {dec+deg:.6f}"
+    )
+    url = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?" + urllib.parse.urlencode(
+        {"query": adql, "format": "csv"}
+    )
+    try:
+        txt = http_get_text(url, timeout=14)
+        rows = parse_csv_rows(txt)
+        if not rows or rows[0][0].lstrip().startswith("<") or "pl_name" not in ",".join(rows[0]).lower():
+            return "UNAVAILABLE", "non-CSV / error response from NASA Exoplanet Archive"
+        hits = []
+        for p in rows[1:]:
+            if len(p) >= 4 and p[2] and p[3]:
+                sep = ang_sep_arcsec(ra, dec, float(p[2]), float(p[3]))
+                if sep <= rad_as:
+                    per = f"P={float(p[4]):.2f}d" if len(p) >= 5 and p[4] else ""
+                    hits.append((sep, f"{p[0].strip()} {per} @ {sep:.1f}\"".strip()))
+        if not hits:
+            return "CLEAR", f"0 confirmed exoplanets within {rad_as:.0f}\""
+        hits.sort()
+        return "MATCH_FOUND", "; ".join(h[1] for h in hits[:4])
+    except Exception as exc:
+        return "UNAVAILABLE", f"Exoplanet Archive timeout/error: {str(exc)[:80]}"
+
+
+def check_skybot(ra: float, dec: float, epoch_mjd: float, rad_am: float = 10.0) -> tuple[str, str]:
+    jd = epoch_mjd + 2400000.5
+    url = (
+        "https://ssp.imcce.fr/webservices/skybot/api/conesearch.php?"
+        + urllib.parse.urlencode({
+            "-ep": f"{jd:.5f}",
+            "-ra": f"{ra:.6f}",
+            "-dec": f"{dec:.6f}",
+            "-rd": f"{rad_am/60.0:.4f}",
+            "-mime": "text",
+            "-output": "basic",
+            "-loc": "500",
+        })
+    )
+    try:
+        txt = http_get_text(url, timeout=18)
+        if not txt.strip() or "<html" in txt.lower():
+            return "UNAVAILABLE", "SkyBoT returned an error/non-table response"
+        if "Flag: 0" in txt or "No solar system object was found" in txt:
+            return "CLEAR", f"0 known Solar System bodies within {rad_am:.0f}' at MJD {epoch_mjd:.2f}"
+        hits = []
+        saw_header = False
+        for ln in txt.splitlines():
+            s = ln.strip()
+            if not s:
+                continue
+            if s.startswith("#"):
+                if "Num" in s and "|" in s:
+                    saw_header = True
+                continue
+            if "|" in s:
+                p = [x.strip() for x in s.split("|")]
+                # Format: Num | Name | RA(h) | DE(deg) | Class | Mv | Err(arcsec) | d(arcsec) | ...
+                if len(p) >= 8:
+                    try:
+                        sep = float(p[7])
+                    except ValueError:
+                        continue
+                    label = f"{p[0]} {p[1]}".strip() if p[0] != "-" else p[1]
+                    hits.append((sep, f"{label} ({p[4]}, V={p[5]}) @ {sep:.1f}\""))
+        if not saw_header and not hits:
+            return "UNAVAILABLE", "SkyBoT response format unrecognized (did not assume 0 matches)"
+        if not hits:
+            return "CLEAR", f"0 known Solar System bodies within {rad_am:.0f}' at MJD {epoch_mjd:.2f}"
+        hits.sort()
+        return "MATCH_FOUND", "; ".join(h[1] for h in hits[:4])
+    except Exception as exc:
+        return "UNAVAILABLE", f"SkyBoT timeout/error: {str(exc)[:80]}"
+
+
+def run_external_checks(ra: float, dec: float, mjd: float | None, moving: bool) -> list[tuple[str, str, str]]:
+    tasks: list[tuple[str, Any]] = [
+        ("SIMBAD (all astrophysics)", lambda: check_simbad(ra, dec, 30.0)),
+        ("NED (extragalactic / lenses / AGN)", lambda: check_ned(ra, dec, 30.0)),
+        ("Gaia DR3 (all-sky stars/blends)", lambda: check_gaia_dr3(ra, dec, 15.0)),
+        ("ALeRCE / ZTF (transients/alerts)", lambda: check_alerce_ztf(ra, dec, 15.0)),
+        ("AAVSO VSX (variable stars)", lambda: check_vsx_variables(ra, dec, 20.0)),
+        ("NASA Exoplanet Archive", lambda: check_nasa_exoplanets(ra, dec, 30.0)),
+    ]
+    skybot_note: tuple[str, str, str] | None = None
+    if moving:
+        if mjd is not None:
+            tasks.append(("IMCCE SkyBoT (Solar System at epoch)", lambda: check_skybot(ra, dec, mjd, 10.0)))
+        else:
+            skybot_note = ("IMCCE SkyBoT (Solar System at epoch)", "WARN", "`moving: true` but `coords.epoch_mjd` not set")
+    else:
+        skybot_note = ("IMCCE SkyBoT (Solar System at epoch)", "SKIPPED", "stationary entry (`moving: false`)")
+
+    results: dict[str, tuple[str, str]] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+        futs = {pool.submit(fn): label for label, fn in tasks}
+        for fut in concurrent.futures.as_completed(futs):
+            label = futs[fut]
+            try:
+                results[label] = fut.result()
+            except Exception as exc:
+                results[label] = ("UNAVAILABLE", f"check crashed: {str(exc)[:80]}")
+
+    rows = [(label, *results[label]) for label, _ in tasks]
+    if skybot_note is not None:
+        rows.append(skybot_note)
+    return rows
+
+
+def check_hygiene(paths: list[pathlib.Path]) -> list[str]:
+    errs: list[str] = []
+    for p in paths:
+        if not p.exists():
+            continue
+        if p.suffix.lower() in FORBIDDEN_EXTS:
+            errs.append(f"`{p}`: forbidden bulk/binary file type `{p.suffix}`")
+            continue
+        size = p.stat().st_size
+        if size > MAX_FILE_BYTES:
+            errs.append(f"`{p}`: file size {size/1024:.0f} KB exceeds 500 KB limit (commit pointers/checksums, not raw data)")
+            continue
+        txt = p.read_text(encoding="utf-8", errors="replace")
+        for rx, label in SECRET_PATTERNS:
+            if rx.search(txt):
+                errs.append(f"`{p}`: possible leaked {label}")
+        for rx in LOCAL_PATH_PATTERNS:
+            m = rx.search(txt)
+            if m:
+                errs.append(f"`{p}`: contains local machine path `{m.group(0)}...`")
+    return errs
+
+
+def load_all_findings(exclude: pathlib.Path | None = None) -> list[tuple[pathlib.Path, dict[str, Any]]]:
+    entries = []
+    if not FINDINGS_DIR.exists():
+        return entries
+    for p in sorted(FINDINGS_DIR.glob("*.md")):
+        if p.name.startswith("_"):
+            continue
+        if exclude is not None and p.resolve() == exclude.resolve():
+            continue
+        meta, _, err = parse_frontmatter(p)
+        if meta and not err:
+            entries.append((p, meta))
+    return entries
+
+
+def check_internal_dupes(target: pathlib.Path, meta: dict[str, Any], others: list[tuple[pathlib.Path, dict[str, Any]]]) -> list[str]:
+    flags: list[str] = []
+    tid = str(meta.get("id") or "").strip().lower()
+    t_ids = extract_identifiers(meta)
+    t_ra, t_dec, t_mjd = extract_coords(meta)
+    t_mov = is_moving_entry(meta)
+
+    for op, ometa in others:
+        rel = op.relative_to(REPO_ROOT) if op.is_relative_to(REPO_ROOT) else op
+        oid = str(ometa.get("id") or "").strip().lower()
+        if tid and oid and tid == oid:
+            flags.append(f"duplicate `id: {meta.get('id')}` already used in `{rel}`")
+
+        # Open-ended cross-domain identifier overlap
+        shared = sorted(t_ids & extract_identifiers(ometa))
+        okey = f"`{ometa.get('kind')}`" + (f", `{ometa.get('status')}`" if ometa.get("status") else "")
+        if shared:
+            flags.append(
+                f"shared identifier(s) `{', '.join(shared[:3])}` with `{rel}` ({okey})"
+            )
+
+        # Spatial cone overlap
+        o_ra, o_dec, o_mjd = extract_coords(ometa)
+        if t_ra is not None and t_dec is not None and o_ra is not None and o_dec is not None:
+            o_mov = is_moving_entry(ometa)
+            sep_as = ang_sep_arcsec(t_ra, t_dec, o_ra, o_dec)
+            thresh_as = 7200.0 if (t_mov or o_mov) else 60.0
+            if sep_as <= thresh_as:
+                dt_note = f", Δt={abs(t_mjd - o_mjd):.1f}d" if (t_mjd is not None and o_mjd is not None) else ""
+                sep_str = f"{sep_as/60.0:.2f}'" if sep_as >= 120.0 else f"{sep_as:.1f}\""
+                flags.append(
+                    f"sky proximity {sep_str} to `{rel}` (`{ometa.get('id')}`, {okey}{dt_note})"
+                )
+    return flags
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Validate skydex findings and flag cross-domain duplicates.")
+    ap.add_argument("files", nargs="*", help="Changed finding/data files to check (defaults to all findings/*.md)")
+    ap.add_argument("--offline", action="store_true", help="Skip external catalog lookups (hygiene + internal dedup only)")
+    ap.add_argument("--summary", help="Optional path to write a Markdown summary table (e.g. $GITHUB_STEP_SUMMARY)")
+    args = ap.parse_args()
+
+    if args.files:
+        paths = [pathlib.Path(f) for f in args.files]
+    else:
+        paths = [p for p in sorted(FINDINGS_DIR.glob("*.md")) if not p.name.startswith("_")]
+
+    if not paths:
+        print("No finding files to check.")
+        return 0
+
+    hard_errors = check_hygiene(paths)
+    md_lines = ["## skydex check summary", ""]
+
+    for p in paths:
+        if not p.exists():
+            continue
+        rel = p.relative_to(REPO_ROOT) if p.is_relative_to(REPO_ROOT) else p
+        sha = hashlib.sha256(p.read_bytes()).hexdigest()[:16]
+
+        if p.suffix.lower() != ".md" or p.name.startswith("_"):
+            md_lines.append(f"- **Data receipt** `{rel}` — `sha256:{sha}…`")
+            continue
+
+        meta, _, err = parse_frontmatter(p)
+        if err or meta is None:
+            hard_errors.append(f"`{rel}`: {err}")
+            continue
+
+        # Minimal universal identity fields (no status/wording policing, no restricted domain list)
+        for req_key in ("id", "claim", "kind"):
+            val = str(meta.get(req_key) or "").strip()
+            if not val or val in {"unknown", "example-finding-001"}:
+                hard_errors.append(f"`{rel}`: missing or placeholder `{req_key}`")
+
+        disc = str(meta.get("discoverer") or "").strip()
+        if not disc or "Your Name" in disc:
+            hard_errors.append(f"`{rel}`: missing or placeholder `discoverer` (displayed at the top of `skydex.org/<id>`)")
+
+        viewer = str(meta.get("viewer") or "").strip()
+        viewer_check: tuple[str, str, str] | None = None
+        if viewer:
+            if viewer not in VIEWER_REQUIRED_FIELDS:
+                hard_errors.append(
+                    f"`{rel}`: unknown `viewer: {viewer}` (valid: {', '.join(sorted(VIEWER_REQUIRED_FIELDS))}, or omit)"
+                )
+            else:
+                vdata = meta.get("viewer_data") if isinstance(meta.get("viewer_data"), dict) else {}
+                missing = [k for k in VIEWER_REQUIRED_FIELDS[viewer] if vdata.get(k) is None]
+                if missing:
+                    hard_errors.append(
+                        f"`{rel}`: `viewer: {viewer}` requires `viewer_data` field(s): {', '.join(missing)}"
+                    )
+                else:
+                    viewer_check = ("Viewer schema", "CLEAR", f"`viewer: {viewer}` has all required fields for `skydex.org/{meta.get('id')}`")
+
+        kc = meta.get("known_check") if isinstance(meta.get("known_check"), dict) else {}
+        kc_date = str(kc.get("date") or "").strip()
+        if kc_date and kc_date != "YYYY-MM-DD":
+            if not ISO_DATE_RE.match(kc_date):
+                hard_errors.append(f"`{rel}`: `known_check.date` (`{kc_date}`) must be `YYYY-MM-DD`")
+            else:
+                try:
+                    parsed_d = dt.date.fromisoformat(kc_date)
+                    if parsed_d > dt.date.today() + dt.timedelta(days=1):
+                        hard_errors.append(f"`{rel}`: `known_check.date` (`{kc_date}`) is in the future")
+                except ValueError:
+                    hard_errors.append(f"`{rel}`: invalid `known_check.date` (`{kc_date}`)")
+
+        ra, dec, mjd = extract_coords(meta)
+        moving = is_moving_entry(meta)
+        others = load_all_findings(exclude=p)
+        dupes = check_internal_dupes(p, meta, others)
+
+        rows: list[tuple[str, str, str]] = [
+            ("Internal skydex dedup", "MATCH_FOUND" if dupes else "CLEAR", "; ".join(dupes) if dupes else f"0 matches across {len(others)} existing finding(s)"),
+        ]
+        if viewer_check is not None:
+            rows.append(viewer_check)
+
+        sources_txt = " ".join(str(x).lower() for x in (kc.get("sources") or []))
+        if dec is not None and dec < -30.0 and ("pan-starrs" in sources_txt or "ps1" in sources_txt) and "gaia" not in sources_txt:
+            rows.append(("Sky coverage note", "WARN", f"Dec={dec:.2f}° is south of Pan-STARRS1 (−30°); pair with an all-sky check like Gaia DR3"))
+
+        if args.offline:
+            rows.append(("External catalogues", "SKIPPED", "offline mode"))
+        elif ra is None or dec is None:
+            rows.append(("External catalogues", "SKIPPED", "no point-source `coords` supplied (region / non-point finding)"))
+        else:
+            rows.extend(run_external_checks(ra, dec, mjd, moving))
+
+        md_lines.append(f"### `{rel}` (`id: {meta.get('id')}`, `kind: {meta.get('kind')}`, `sha256:{sha}…`)")
+        md_lines.append("")
+        md_lines.append("| Check | Result | Detail |")
+        md_lines.append("| --- | --- | --- |")
+        for cname, status, detail in rows:
+            md_lines.append(f"| {cname} | **{status}** | {detail} |")
+        md_lines.append("")
+
+    if hard_errors:
+        md_lines.append("### Hard failures (must fix before merge)")
+        for e in hard_errors:
+            md_lines.append(f"- {e}")
+        md_lines.append("")
+
+    report = "\n".join(md_lines)
+    print(report)
+    if args.summary:
+        with open(args.summary, "a", encoding="utf-8") as f:
+            f.write(report + "\n")
+    return 1 if hard_errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
