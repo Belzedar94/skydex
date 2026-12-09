@@ -36,7 +36,7 @@ except ImportError:
 
 MAINTAINER_ASSOCS = {"OWNER", "MEMBER", "COLLABORATOR"}
 MIN_ACCOUNT_AGE_DAYS = 7
-MAX_MERGES_PER_24H = 5
+MAX_MERGES_PER_24H = 10
 MAX_PR_FILES = 100
 FINDING_MD_RE = re.compile(r"^findings/([^/_][^/]*)\.md$")
 

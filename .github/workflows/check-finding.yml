@@ -53,7 +53,7 @@ jobs:
             --pr-author "${PR_AUTHOR}" \
             --author-association "${AUTHOR_ASSOC}" \
             --repo "${REPO_FULL}" \
-            --max-open-prs 3
+            --max-open-prs 10
 
       - name: Run hygiene, viewer schema, internal dedup & cross-domain lookups
         env:
