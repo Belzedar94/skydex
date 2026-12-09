@@ -330,6 +330,14 @@ Put attached files under **`findings/code/<id>/`** (each file `<= 500 KB`, no ra
 ### 5. Updating or withdrawing your own finding
 
 - **You can edit your own entry** at any time by opening a PR from the same GitHub account (`@handle` listed in `discoverer:` on `main`) to update `findings/<your-id>.md`, `findings/assets/<your-id>/`, or `findings/code/<your-id>/`. Append a dated line under `## Corrections` describing what changed.
-- **Do not edit another author's finding** (CI blocks PRs from non-owners modifying someone else's `findings/<id>.md`, assets, or code). If you have an independent confirmation, recovery, or refutation of someone else's candidate, open a new finding referencing their ID instead.
+- **Do not edit another author's finding** (CI blocks PRs from non-owners modifying someone else's `findings/<id>.md`, assets, or code).
 - **Never delete an existing finding:** if a candidate turns out to be wrong or already known, update its own entry with `withdrawn: true` and a dated note in `## Corrections`.
+
+### 6. Posting a follow-up to an existing finding (new epochs, audits, refinements, refutations)
+
+Anyone can post an independent follow-up on any existing Skydex page without touching the original finding:
+1. Copy `findings/followups/_template.md` to **`findings/followups/<parent-id>/<your-slug>.md`** (where `<parent-id>` matches an existing `findings/<parent-id>.md`).
+2. Fill in `parent`, `id` (matching `<your-slug>`), `title`, `kind` (`follow-up | recovery | precovery | refinement | audit | refutation | note`), `author` (with `@your-github-handle`), `date` (`YYYY-MM-DD`), a concrete `summary` (24-280 chars), optional `repo:` URL, optional `evidence:` key-value rows, and concise markdown findings.
+3. Validate locally (`python3 scripts/check_finding.py findings/followups/<parent-id>/<your-slug>.md`) and open a PR against `macrogrants/skydex`. Verified follow-ups auto-merge to **`https://skydex.org/<parent-id>#followup-<your-slug>`** in the page's quiet Follow-ups ledger, and only you can edit or withdraw (`withdrawn: true`) your follow-up later.
+
 
