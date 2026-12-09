@@ -5,6 +5,48 @@ import numpy as np
 import pandas as pd
 
 
+def verify_tic363(root, audit):
+    tic = 363933313
+    candidate = audit.loc[audit.tic == tic].iloc[0]
+    assert candidate.kind == "periodic" and not candidate.exact_catalog_id
+    pair = pd.read_csv(root / "gaia-pair.csv", dtype={"source_id": str})
+    assert len(pair) == 2 and pair.source_id.is_unique and pair.vultur_match.sum() == 1
+    brighter, fainter = pair.sort_values("phot_g_mean_mag").itertuples(index=False)
+    assert fainter.vultur_match and fainter.source_id == "5807703710225879552"
+    assert brighter.source_id == "5807703710225879680" and not brighter.vultur_match
+    assert np.allclose(pair.pair_separation_mas, 245.329, atol=0.001)
+    assert brighter.solution_type == "SB1ScanAngleK1" and pd.isna(fainter.period)
+    assert abs(brighter.period - candidate.period_d) < brighter.period_error
+    assert abs(brighter.period - 4.68663) < brighter.period_error
+    assert round(brighter.semi_amplitude_primary, 2) == 33.75
+    assert brighter.rv_n_good_obs_primary == 51
+
+    coverage = pd.read_csv(root / "coverage.csv")
+    usable = {12, 39, 66, 93, 101, 102, 103}
+    assert set(coverage.loc[coverage.science_pixels, "sector"]) == usable
+    assert coverage.loc[~coverage.science_pixels, "sector"].tolist() == [100]
+    assert coverage.loc[coverage.sector == 100, "ccd_row"].item() > 2048
+    events = pd.read_csv(root / "events.csv")
+    assert not events.duplicated(["sector", "event", "cycle"]).any()
+    depths = events.groupby(["event", "sector"]).depth_pct.median().unstack()
+    assert set(depths.columns) == usable and depths.notna().all().all()
+    assert (depths.loc["primary"] > 10).all() and (depths.loc["secondary"] > 0.6).all()
+    assert (depths.loc["control"].abs() < 0.2).all()
+    by_event = events.groupby("event").depth_pct
+    assert by_event.size().to_dict() == {"control": 37, "primary": 33, "secondary": 40}
+    assert by_event.median().round(3).to_dict() == {
+        "control": -0.005,
+        "primary": 11.158,
+        "secondary": 0.818,
+    }
+    positions = pd.read_csv(root / "locations.csv").query("event == 'primary'")
+    assert set(positions.sector) == usable and positions.offset_arcsec.max() < 0.65
+    print(
+        f"TIC {tic}: 33 primary and 40 secondary eclipses. The brighter Gaia source "
+        f"{brighter.source_id} has a {brighter.period:.6f}-day cataloged orbit."
+    )
+
+
 def verify(root):
     sample = pd.read_csv(root / "vultur-sample.csv")
     audit = pd.read_csv(root / "catalog-crossmatch.csv", dtype={"GaiaDR3": str})
@@ -27,6 +69,7 @@ def verify(root):
             )
             < 0.00017
         )
+    verify_tic363(root / "tic-363933313", audit)
     timings = pd.read_csv(root / "timings.csv")
     positions = pd.read_csv(root / "positions.csv")
     controls = pd.read_csv(root / "phase-controls.csv")

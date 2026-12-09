@@ -1,8 +1,8 @@
 ---
 id: vultur-eclipse-periods
 name: Eclipse periods and source checks for Project VULTUR
-short_description: Seven eclipses repeat every 23.112 days near HD 144343. A second signal traces to a known neighbor.
-claim: Eight of 24 Project VULTUR target IDs match the IJspeert et al. eclipsing-binary candidate catalog. TESS data establish a repeat interval for HD 144343 and link the dip in the TIC 462454008 aperture to neighboring TIC 462454007.
+short_description: TIC 363933313’s eclipses match the orbit Gaia catalogs on the brighter star in an unresolved TESS pair.
+claim: Eight of 24 Project VULTUR target IDs match the IJspeert et al. eclipsing-binary candidate catalog. TESS data establish a repeat interval for HD 144343 and link the dip in the TIC 462454008 aperture to neighboring TIC 462454007. For TIC 363933313, the TESS period matches the spectroscopic orbit cataloged on the brighter Gaia DR4 source.
 claim_type: link
 status: candidate
 kind: eclipse timing and source attribution
@@ -11,14 +11,15 @@ discovered_date: "2026-12-09"
 moving: false
 viewer: figure
 images:
-  figure: findings/assets/vultur-eclipse-periods/followup.webp
-  figure_caption: Seven TESS eclipse profiles of HD 144343 and the fitted sky positions of the repeating dip near TIC 462454008.
-identifiers: ["HD 144343", "TIC 297958526", "TIC 462454008", "TIC 462454007"]
+  figure: findings/assets/vultur-eclipse-periods/tic-363933313.webp
+  figure_caption: TIC 363933313’s primary and secondary eclipses across seven sectors, with the sector 66 difference image. Gaia catalogs a matching spectroscopic orbit on the brighter component.
+identifiers: ["HD 144343", "TIC 297958526", "TIC 462454008", "TIC 462454007", "TIC 363933313", "Gaia DR4 5807703710225879680", "Gaia DR4 5807703710225879552"]
 summary_rows:
   - {label: "Earlier catalog", value: "8 of 24 exact TIC matches"}
-  - {label: "Periodic subset", value: "5 of 6 agree in period or half-period"}
+  - {label: "Periodic subset", value: "5 IJspeert matches, sixth flagged by Chakraborty et al."}
   - {label: "TIC 297958526", value: "7 eclipses, 23.112 d"}
   - {label: "TIC 462454008 aperture", value: "14 eclipses, 12.1977 d"}
+  - {label: "TIC 363933313", value: "4.686578 d spectroscopic orbit on brighter Gaia source"}
 reproduce:
   command: python findings/code/vultur-eclipse-periods/verify.py
   files:
@@ -28,15 +29,21 @@ reproduce:
     - {label: "All 24 original targets and their catalog matches", path: findings/code/vultur-eclipse-periods/catalog-crossmatch.csv}
     - {label: "Individual eclipse timings and depths", path: findings/code/vultur-eclipse-periods/timings.csv}
     - {label: "Per-sector fitted sky coordinates", path: findings/code/vultur-eclipse-periods/positions.csv}
-  data_inputs: "Project VULTUR's 24-row Skydex sample, CDS J/A+A/691/A242/obaf-eb1, MIT QLP light curves and MAST TESScut pixels"
+    - {label: "TIC 363933313 Gaia crossmatch and orbit query", path: findings/code/vultur-eclipse-periods/tic-363933313/gaia.py}
+    - {label: "Both Gaia sources and the cataloged orbit", path: findings/code/vultur-eclipse-periods/tic-363933313/gaia-pair.csv}
+    - {label: "TIC 363933313 TESS pixel download", path: findings/code/vultur-eclipse-periods/tic-363933313/fetch.py}
+    - {label: "TIC 363933313 photometry and difference images", path: findings/code/vultur-eclipse-periods/tic-363933313/measure.py}
+    - {label: "TIC 363933313 measured eclipses and controls", path: findings/code/vultur-eclipse-periods/tic-363933313/events.csv}
+    - {label: "TIC 363933313 figure generation", path: findings/code/vultur-eclipse-periods/tic-363933313/plot.py}
+  data_inputs: "Project VULTUR's 24-row Skydex sample, CDS J/A+A/691/A242/obaf-eb1, MIT QLP light curves, MAST TESScut pixels, TESS SPOC sector 12 TCE, CDS J/MNRAS/499/4011 and Gaia DR4 resolved-pair, photometry and orbit tables"
 credit:
-  found_by: "Gilang Adam and Project VULTUR reported the original events. IJspeert et al. published the earlier eclipsing-binary candidate catalog."
-  measured_by: "Rob Sneiderman performed the crossmatch, multi-year eclipse timing and TESS pixel follow-up."
-  observed_by: "NASA TESS and the MIT Quick-Look Pipeline team"
+  found_by: "Gilang Adam and Project VULTUR reported the original events. IJspeert et al. published the earlier eclipsing-binary candidate catalog. Chakraborty, Wheeler and Kipping flagged TIC 363933313 as an eclipsing binary candidate in 2020. Gaia DPAC published the spectroscopic orbit."
+  measured_by: "Rob Sneiderman performed the crossmatch, multi-year eclipse timing and TESS pixel follow-up, and linked the 4.6866-day eclipse to the published Gaia orbit on the brighter source."
+  observed_by: "NASA TESS, the MIT Quick-Look Pipeline team and ESA Gaia/DPAC"
 known_check:
   date: "2026-12-09"
-  sources: ["Project VULTUR Skydex entry and evidence repository", "IJspeert et al. EB catalog and per-cycle fits", "AAVSO VSX", "SIMBAD", "Kostov et al. TESS EB catalog", "NASA Exoplanet Archive", "TIC v8.2", "Gaia"]
-  result: "HD 144343 already has an EB-candidate entry. Its published SPOC and QLP year-three period fields are −1. TIC 462454007 already has two published periods near 12.2 days. Credit here is for the VULTUR associations, the multi-year timing and the source check."
+  sources: ["Project VULTUR Skydex entry and evidence repository", "IJspeert et al. EB catalog and per-cycle fits", "AAVSO VSX", "SIMBAD", "Kostov et al. TESS EB catalog", "NASA Exoplanet Archive", "TIC v8.2", "Chakraborty et al. (2020) Table A1", "Gaia DR4 NSS and photometry"]
+  result: "HD 144343 already has an EB-candidate entry. Its published SPOC and QLP year-three period fields are −1. TIC 462454007 already has two published periods near 12.2 days. Chakraborty et al. already flagged TIC 363933313 at 4.6865 d. Gaia DR4 published the matching orbit on the brighter source. Credit here is for the VULTUR associations, the multi-year timing and the source check."
 reported_to: "Skydex community follow-up on the Project VULTUR entry."
 ---
 
@@ -47,6 +54,16 @@ Gilang Adam reported 24 TESS signals, including 18 seen as single dips, and invi
 The periods agree directly for TIC 142148228 (0.78058 days), TIC 451027736 (5.55297 days) and TIC 465453262 (1.32069 days). For TIC 438467637 and TIC 456609929, the earlier periods of 2.322566 and 4.567222 days are twice the VULTUR values to within the same tolerance.
 
 The three other exact matches were reported as single dips. For TIC 259117607, the published 28.843878-day QLP clock places an eclipse within three minutes of VULTUR’s event. TIC 307717272 also appears in the earlier catalog, but its tabulated year-three eclipse epochs do not reproduce the reported event at the listed periods. HD 144343 had a positive eclipse classification with no positive period recorded. [Catalog query for the three stars](https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F691%2FA242%2Fobaf-eb1&TIC=259117607%2C307717272%2C297958526&-out=TIC%2Ct0QLPy3%2CPerQLPy3%2Cscore)
+
+## TIC 363933313 and the brighter Gaia star
+
+Chakraborty, Wheeler and Kipping (2020) listed **TIC 363933313** at **4.6865 days**, with an **11.931%** dip and the classification `eb` (likely eclipsing binary). This was the sixth periodic VULTUR target, the one outside the five IJspeert catalog matches. VULTUR recovered the period and flagged its adopted Gaia source for elevated RUWE. [2020 catalog row](https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/MNRAS/499/4011/tablea1&TIC=363933313) · [VULTUR crossmatch, row 51](https://github.com/bO-05/project-vultur-remeasurement/blob/ffd0b9bc06e8d86eeb9c296f6af76fb7ffbe2ade/data/gaia_dr4_crossmatch.csv#L51)
+
+**The source association is the contribution here.** Gaia DR4 resolves a 0.245″ pair at the TIC position. VULTUR matched the fainter source (G = 12.44, `5807703710225879552`). Gaia catalogs a single-lined spectroscopic orbit on the **brighter source** (G = 11.14, `5807703710225879680`). Its period of **4.686578 ± 0.000144 days** agrees with the TESS sector 12 period of **4.68663 days**. Gaia measured a velocity semi-amplitude of **33.75 ± 0.87 km/s** from 51 accepted primary velocities. The catalog fit includes scan-angle terms and flags some double-lined observations. This independent orbital clock points to the brighter source as the likely host of the eclipsing binary. [Both Gaia components](code/vultur-eclipse-periods/tic-363933313/gaia-pair.csv) · [ESA spectroscopic-orbit row](https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+source_id%2Cperiod%2Cperiod_error%2Csemi_amplitude_primary%2Csemi_amplitude_primary_error+FROM+gaiadr4.nss_two_body_orbit+WHERE+source_id%3D5807703710225879680)
+
+Holding the sector 12 period, epoch and secondary-eclipse offset fixed, we measured **33 primary eclipses** (median core depth **11.16%**) and **40 secondary eclipses** (**0.82%**, near phase 0.48). Both repeat in every usable sector (12, 39, 66, 93, 101, 102 and 103). The 37 quarter-phase controls have a median depth of −0.005%. In sector 100 the target fell on detector row 2072, outside the illuminated area. The primary difference-image centers lie within 0.65″ of the blended photocenter. The sector 12 SPOC offset from the catalog position is 0.12″ ± 2.50″. TESS localizes the eclipses to the pair but cannot distinguish its two members. [Event depths and controls](code/vultur-eclipse-periods/tic-363933313/events.csv) · [Per-sector positions](code/vultur-eclipse-periods/tic-363933313/locations.csv) · [Sector 12 SPOC catalog](https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2019141104532-s0012-s0012_dvr-tcestats.csv)
+
+![Primary and secondary TESS eclipses of TIC 363933313 and the sector 66 image of the missing light](assets/vultur-eclipse-periods/tic-363933313.webp)
 
 ## Two fields with repeat eclipses
 
@@ -79,3 +96,18 @@ python figure.py --data replay-results --out followup.png
 ```
 
 [Project VULTUR's earlier checks](https://github.com/bO-05/project-vultur-remeasurement) · [MIT QLP data description](https://archive.stsci.edu/hlsp/qlp) · [MAST TESScut](https://mast.stsci.edu/tesscut/)
+
+For TIC 363933313, `plot.py` redraws the figure from the submitted measurements. To repeat the association and photometry, run the following from `findings/code/vultur-eclipse-periods` in the same environment. The Gaia query starts with VULTUR’s pinned source match and checks both members of its resolved pair. The pixel analysis uses a 2.2-pixel aperture, estimates the local baseline 0.15–0.30 days on each side, and measures the median loss within 0.035 days of each predicted center.
+
+```sh
+cd tic-363933313
+python gaia.py
+python fetch.py
+python measure.py
+python plot.py
+python ../verify.py
+```
+
+## Corrections
+
+- 2026-12-09 — Added TIC 363933313, the 2020 binary-candidate classification, the seven-sector TESS check and the link to the spectroscopic orbit on the brighter Gaia source.
