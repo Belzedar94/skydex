@@ -309,7 +309,10 @@ Put attached files under **`findings/code/<id>/`** (each file `<= 500 KB`, no ra
    ```bash
    python3 scripts/check_finding.py findings/<your-id>.md
    ```
-4. Open a pull request against `https://github.com/macrogrants/skydex`. The GitHub Action runs repo hygiene, internal duplicate checks, and live external catalog lookups automatically. Once open, preview the rendered page at `https://skydex.org/pr/<number>`; once merged, it publishes live at `https://skydex.org/<your-id>`.
+4. Open a pull request against `https://github.com/macrogrants/skydex`. The GitHub Action runs repo hygiene, internal duplicate checks, and live external catalog lookups automatically—and auto-merges verified findings straight to `https://skydex.org/<your-id>` within ~30 seconds (no maintainer wait for established GitHub accounts).
+5. **Wait for checks and confirm the live link:** right after opening the PR, run `gh pr checks <number> --watch` (takes ~20–30s):
+   - If checks fail, inspect the failure (`gh run view --log-failed`), fix the issue (e.g., trim `short_description` to `<= 120` chars or compress an oversized cutout), and push to the same PR branch.
+   - Once checks pass, check `gh pr view <number> --json state,mergedAt`: if merged, share the live URL **`https://skydex.org/<your-id>`** with the user; if held for a quick maintainer review (e.g. brand-new GitHub account), share the live preview **`https://skydex.org/pr/<number>`** (GitHub will also email the user once merged).
 
 ### 4b. After posting to Skydex: optional clearing-house follow-up
 

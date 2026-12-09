@@ -9,14 +9,16 @@ Guardrails before squash-merging:
   3. Author account age >= 7 days (brand-new accounts still get checks + live preview,
      but wait for a 1-click maintainer merge).
   4. Author has < 5 merged PRs in the last 24 hours (for non-maintainers).
-  5. Squash-merges with atomic `sha` lock and immediately calls `skydex.org/api/revalidate`
-     (since GITHUB_TOKEN merges do not trigger `on: push` workflows).
+  5. Squash-merges with atomic `sha` lock, posts a PR comment with the live
+     `https://skydex.org/<id>` link (so GitHub emails the author), and immediately
+     calls `skydex.org/api/revalidate` (since GITHUB_TOKEN merges do not fire `on: push`).
 """
 from __future__ import annotations
 
 import datetime as dt
 import json
 import os
+import re
 import ssl
 import sys
 import urllib.error
@@ -34,6 +36,7 @@ MAINTAINER_ASSOCS = {"OWNER", "MEMBER", "COLLABORATOR"}
 MIN_ACCOUNT_AGE_DAYS = 7
 MAX_MERGES_PER_24H = 5
 MAX_PR_FILES = 100
+FINDING_MD_RE = re.compile(r"^findings/([^/_][^/]*)\.md$")
 
 
 def note(msg: str) -> None:
@@ -88,6 +91,42 @@ def list_pr_files(repo: str, pr_number: str, token: str) -> list[dict[str, Any]]
         if len(data) < 100:
             break
     return files
+
+
+def extract_finding_slugs(files: list[dict[str, Any]]) -> list[str]:
+    slugs: list[str] = []
+    seen: set[str] = set()
+    for f in files:
+        fn = str(f.get("filename") or "")
+        m = FINDING_MD_RE.match(fn)
+        if m and m.group(1) not in seen:
+            seen.add(m.group(1))
+            slugs.append(m.group(1))
+    return slugs
+
+
+def post_pr_comment(
+    repo: str,
+    pr_number: str,
+    token: str,
+    body: str,
+    dedup_marker: str | None = None,
+) -> None:
+    if dedup_marker:
+        ccode, comments = gh_json("GET", f"/repos/{repo}/issues/{pr_number}/comments?per_page=50", token)
+        if ccode == 200 and isinstance(comments, list):
+            for c in comments:
+                if isinstance(c, dict) and dedup_marker in str(c.get("body") or ""):
+                    return
+    code, res = gh_json(
+        "POST",
+        f"/repos/{repo}/issues/{pr_number}/comments",
+        token,
+        payload={"body": body},
+    )
+    if code not in (200, 201):
+        err = res.get("message") if isinstance(res, dict) else str(res)
+        note(f"- Warning: could not post PR comment (HTTP {code}: {err}).")
 
 
 def revalidate_site(secret: str) -> None:
@@ -147,9 +186,21 @@ def main() -> int:
     if not files:
         note("Auto-merge skipped: PR has no changed files.")
         return 0
+    slugs = extract_finding_slugs(files)
+    preview_url = f"https://skydex.org/pr/{pr_number}"
+
     if not is_maintainer:
         if len(files) > MAX_PR_FILES:
-            note(f"Auto-merge held for maintainer review: PR touches {len(files)} files (limit: {MAX_PR_FILES}).")
+            reason = f"PR touches {len(files)} files (auto-merge limit: {MAX_PR_FILES})"
+            note(f"Auto-merge held for maintainer review: {reason}.")
+            post_pr_comment(
+                repo,
+                pr_number,
+                token,
+                f"All automated checks passed. Live preview: {preview_url}\n\n"
+                f"Auto-merge is held for a quick maintainer review ({reason}).",
+                dedup_marker=preview_url,
+            )
             return 0
         bad_paths = [
             str(f.get("filename") or "")
@@ -169,10 +220,15 @@ def main() -> int:
         created_at = dt.datetime.fromisoformat(str(user["created_at"]).replace("Z", "+00:00"))
         age_days = (dt.datetime.now(dt.timezone.utc) - created_at).total_seconds() / 86400.0
         if age_days < MIN_ACCOUNT_AGE_DAYS:
-            note(
-                f"Auto-merge held for maintainer review: `@{pr_author}` account is {age_days:.1f} days old "
-                f"(auto-merge requires >= {MIN_ACCOUNT_AGE_DAYS} days; checks passed and preview is live at "
-                f"https://skydex.org/pr/{pr_number})."
+            reason = f"account age is {age_days:.1f} days; auto-merge requires >= {MIN_ACCOUNT_AGE_DAYS} days"
+            note(f"Auto-merge held for maintainer review: `@{pr_author}` ({reason}).")
+            post_pr_comment(
+                repo,
+                pr_number,
+                token,
+                f"All automated checks passed. Live preview: {preview_url}\n\n"
+                f"Auto-merge is held for a quick maintainer review ({reason}).",
+                dedup_marker=preview_url,
             )
             return 0
 
@@ -183,9 +239,15 @@ def main() -> int:
         if scode == 200 and isinstance(search_res, dict):
             recent_merges = int(search_res.get("total_count") or 0)
             if recent_merges >= MAX_MERGES_PER_24H:
-                note(
-                    f"Auto-merge held for maintainer review: `@{pr_author}` already has {recent_merges} "
-                    f"merged PRs in the last 24h (auto-merge cap: {MAX_MERGES_PER_24H}/24h)."
+                reason = f"`@{pr_author}` reached the {MAX_MERGES_PER_24H}/24h auto-merge cap"
+                note(f"Auto-merge held for maintainer review: {reason}.")
+                post_pr_comment(
+                    repo,
+                    pr_number,
+                    token,
+                    f"All automated checks passed. Live preview: {preview_url}\n\n"
+                    f"Auto-merge is held for a quick maintainer review ({reason}).",
+                    dedup_marker=preview_url,
                 )
                 return 0
 
@@ -203,6 +265,22 @@ def main() -> int:
         note(f"### Auto-merged PR #{pr_number}")
         note(f"- Squash-merged commit `{str(mres.get('sha') or '')[:8]}` after all checks passed.")
         revalidate_site(revalidate_secret)
+
+        if len(slugs) == 1:
+            live_line = f"Published live at **https://skydex.org/{slugs[0]}**"
+        elif len(slugs) > 1:
+            links = "\n".join(f"- https://skydex.org/{s}" for s in slugs)
+            live_line = f"Published live on Skydex:\n{links}"
+        else:
+            live_line = "Merged into **https://skydex.org**"
+
+        post_pr_comment(
+            repo,
+            pr_number,
+            token,
+            f"{live_line}\n\n"
+            f"You can export a 1080p share image or video directly from the page, or open a follow-up PR from this GitHub account anytime to update or withdraw your entry.",
+        )
         return 0
 
     err_msg = mres.get("message") if isinstance(mres, dict) else str(mres)
