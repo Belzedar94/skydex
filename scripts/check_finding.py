@@ -80,6 +80,8 @@ LOCAL_PATH_PATTERNS = [
 ]
 
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+VALID_FOLLOWUP_KINDS = {"follow-up", "recovery", "precovery", "refinement", "audit", "refutation", "note"}
+FOLLOWUP_MD_RE = re.compile(r"^findings/followups/([^/_][^/]*)/([^/_][^/]*)\.md$")
 UA = {"User-Agent": "skydex-checker/1.0"}
 
 # Unified real-data-only viewers for skydex.org/<id> (never synthetic filler)
@@ -879,6 +881,11 @@ def main() -> int:
         paths = [pathlib.Path(f) for f in args.files]
     else:
         paths = [p for p in sorted(FINDINGS_DIR.glob("*.md")) if not p.name.startswith("_")]
+        fup_dir = FINDINGS_DIR / "followups"
+        if fup_dir.is_dir():
+            for fp in sorted(fup_dir.glob("*/*.md")):
+                if not fp.name.startswith("_") and not fp.parent.name.startswith("_"):
+                    paths.append(fp)
 
     if not paths:
         print("No finding files to check.")
@@ -892,6 +899,85 @@ def main() -> int:
             continue
         rel = p.relative_to(REPO_ROOT) if p.is_relative_to(REPO_ROOT) else p
         sha = hashlib.sha256(p.read_bytes()).hexdigest()[:16]
+
+        rel_posix = rel.as_posix() if isinstance(rel, pathlib.Path) else str(rel).replace("\\", "/")
+        fup_match = FOLLOWUP_MD_RE.match(rel_posix)
+        if fup_match:
+            dir_parent, file_slug = fup_match.group(1), fup_match.group(2)
+            meta, body_txt, err = parse_frontmatter(p)
+            if err or meta is None:
+                hard_errors.append(f"`{rel}`: {err}")
+                continue
+            parent_id = str(meta.get("parent") or "").strip()
+            fid = str(meta.get("id") or "").strip()
+            title = str(meta.get("title") or "").strip()
+            fkind = str(meta.get("kind") or "").strip().lower()
+            author = str(meta.get("author") or "").strip()
+            fdate = str(meta.get("date") or "").strip()
+            summary = str(meta.get("summary") or "").strip()
+
+            if not parent_id or parent_id != dir_parent:
+                hard_errors.append(
+                    f"`{rel}`: `parent` (`{parent_id or 'missing'}`) must match directory `{dir_parent}`"
+                )
+            elif not (FINDINGS_DIR / f"{parent_id}.md").is_file():
+                hard_errors.append(
+                    f"`{rel}`: parent finding `findings/{parent_id}.md` does not exist"
+                )
+            if not fid or fid in {"short-descriptive-slug", "example"} or not re.match(r"^[a-z0-9][a-z0-9._-]{1,79}$", fid):
+                hard_errors.append(
+                    f"`{rel}`: invalid `id` (`{fid or 'missing'}`; use lowercase letters, digits, `-`, `_`, `.`)"
+                )
+            elif fid != file_slug:
+                hard_errors.append(
+                    f"`{rel}`: `id: {fid}` must match filename `{file_slug}.md`"
+                )
+            if not title or len(title) < 8 or len(title) > 140 or "Concise headline" in title:
+                hard_errors.append(
+                    f"`{rel}`: `title` must be a concise headline (8-140 chars)"
+                )
+            if fkind not in VALID_FOLLOWUP_KINDS:
+                hard_errors.append(
+                    f"`{rel}`: `kind` (`{fkind or 'missing'}`) must be one of: {', '.join(sorted(VALID_FOLLOWUP_KINDS))}"
+                )
+            if not author or "Your Name" in author or "@your-github-handle" in author:
+                hard_errors.append(f"`{rel}`: missing or placeholder `author`")
+            if not ISO_DATE_RE.match(fdate):
+                hard_errors.append(f"`{rel}`: `date` (`{fdate or 'missing'}`) must be `YYYY-MM-DD`")
+            else:
+                try:
+                    parsed_fd = dt.date.fromisoformat(fdate)
+                    if parsed_fd > dt.date.today() + dt.timedelta(days=1):
+                        hard_errors.append(f"`{rel}`: `date` (`{fdate}`) is in the future")
+                except ValueError:
+                    hard_errors.append(f"`{rel}`: invalid `date` (`{fdate}`)")
+            if not summary or len(summary) < 24 or len(summary) > 280 or "One or two sentences summarizing" in summary:
+                hard_errors.append(
+                    f"`{rel}`: `summary` must be 24-280 chars summarizing concrete evidence/results"
+                )
+
+            ev_rows = meta.get("evidence") if isinstance(meta.get("evidence"), list) else []
+            ev_chars = sum(
+                len(str(r.get("value") or ""))
+                for r in ev_rows
+                if isinstance(r, dict)
+            )
+            substantive_len = len(summary) + ev_chars + len(body_txt.strip())
+            if substantive_len < 60:
+                hard_errors.append(
+                    f"`{rel}`: follow-up has insufficient substantive content ({substantive_len} chars; minimum 60)"
+                )
+
+            md_lines.append(
+                f"### Follow-up `{rel}` (`parent: {parent_id}`, `kind: {fkind}`, `sha256:{sha}…`)"
+            )
+            md_lines.append("")
+            md_lines.append("| Check | Result | Detail |")
+            md_lines.append("| --- | --- | --- |")
+            md_lines.append(f"| Parent finding | **CLEAR** | `findings/{parent_id}.md` verified |")
+            md_lines.append(f"| Follow-up schema | **CLEAR** | `{fkind}` by `{author}` ({len(ev_rows)} evidence row(s)) |")
+            md_lines.append("")
+            continue
 
         is_finding_md = (
             p.suffix.lower() == ".md"

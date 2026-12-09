@@ -47,6 +47,35 @@ def verify_tic363(root, audit):
     )
 
 
+def verify_tic314(root):
+    star = pd.read_csv(root / "gaia.csv", dtype={"source_id": str}).iloc[0]
+    assert star.source_id == "5859634022396113152"
+    assert abs(star.period - 1 / star.frequency) < 1e-7
+    positions = pd.read_csv(root / "positions.csv")
+    assert not positions.duplicated(["sector", "phase"]).any()
+    at_eclipse = positions[positions.phase == "Gaia"]
+    control = positions[positions.phase == "quadrature"]
+    assert set(at_eclipse.sector) == set(control.sector) == {37, 38, 64, 65, 99, 100}
+    assert at_eclipse.n.sum() == 350 and control.n.sum() == 346
+    assert at_eclipse.from_gaia.between(1.6, 5.5).all()
+    assert at_eclipse.from_tic.between(42.3, 48.3).all()
+    assert np.array_equal(
+        np.round([at_eclipse.aperture_ppm.min(), at_eclipse.aperture_ppm.max()]),
+        [96, 326],
+    )
+    assert (control.aperture_ppm < 0).all()
+    windows = pd.read_csv(root / "windows.csv")
+    assert set(windows.sector) == set(at_eclipse.sector) and windows.cycle.is_unique
+    seed = windows[windows.cycle == 0]
+    other = windows[windows.cycle != 0]
+    assert seed.sector.item() == 37 and np.isclose(seed.btjd.item(), 2327.6248, rtol=0)
+    assert round(seed.ppm.item()) == 7337
+    assert len(other) == 297 and round(other.ppm.median()) == -8
+    print(
+        "TIC 314001570: 350 Gaia-timed windows localize near the known neighbor in six sectors."
+    )
+
+
 def verify(root):
     sample = pd.read_csv(root / "vultur-sample.csv")
     audit = pd.read_csv(root / "catalog-crossmatch.csv", dtype={"GaiaDR3": str})
@@ -70,6 +99,7 @@ def verify(root):
             < 0.00017
         )
     verify_tic363(root / "tic-363933313", audit)
+    verify_tic314(root / "tic-314001570")
     timings = pd.read_csv(root / "timings.csv")
     positions = pd.read_csv(root / "positions.csv")
     controls = pd.read_csv(root / "phase-controls.csv")

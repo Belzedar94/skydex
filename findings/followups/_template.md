@@ -1,0 +1,30 @@
+---
+# Follow-up template for an existing Skydex finding.
+# Save as: findings/followups/<parent-id>/<slug>.md
+# Never edit someone else's parent finding; add a follow-up instead.
+
+parent: example-finding-001                 # Required: existing findings/<parent>.md slug
+id: short-descriptive-slug                  # Required: unique lowercase slug under this parent
+title: Concise headline of your follow-up, audit, or refinement
+kind: follow-up                             # Required: follow-up | recovery | precovery | refinement | audit | refutation | note
+author: Your Name (@your-github-handle)     # Required: name and GitHub handle (used for edit ownership)
+date: YYYY-MM-DD                            # Required: UTC date of follow-up
+summary: One or two sentences summarizing the concrete result, data checked, and conclusion (24-280 chars).
+
+# Optional: link to external repo, notebook, or paper with full reproduction
+repo: https://github.com/org/repo
+
+# Optional: compact key-value evidence rows shown in the follow-up ledger
+evidence:
+  - label: Data checked
+    value: Survey / archive / epochs / instrument
+  - label: Key measurement
+    value: Quantitative result with uncertainty or significance
+
+# Optional: set to true later if you need to retract your own follow-up
+# withdrawn: true
+---
+
+## Findings
+- Concrete bullet points with measurements, coordinates, epochs, or caveats.
+- Keep it concise, quantitative, and reproducible.

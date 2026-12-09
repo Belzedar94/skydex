@@ -56,6 +56,47 @@ def extract_finding_slug(path: str) -> str | None:
     return None
 
 
+def extract_followup_key(path: str) -> tuple[str, str] | None:
+    """Return (parent_slug, followup_slug) for findings/followups/<parent>/<slug>.md or its assets."""
+    m = re.match(r"^findings/followups/([^/_][^/]*)/([^/_][^/]*)\.md$", path)
+    if m:
+        return m.group(1), m.group(2)
+    m2 = re.match(r"^findings/followups/([^/_][^/]*)/(?:assets|code)/([^/_][^/]*)/", path)
+    if m2:
+        return m2.group(1), m2.group(2)
+    return None
+
+
+def base_followup_owners(base_ref: str, parent: str, slug: str, cwd: str) -> tuple[bool, set[str]]:
+    """Return (exists_on_base, lowercase_owner_handles) for an existing follow-up on the base branch."""
+    rc, txt = git_out(["show", f"{base_ref}:findings/followups/{parent}/{slug}.md"], cwd)
+    if rc != 0 or not txt.startswith("---"):
+        return False, set()
+    parts = txt.split("---", 2)
+    if len(parts) < 3:
+        return True, set()
+    try:
+        meta: dict[str, Any] = yaml.safe_load(parts[1]) or {}
+    except Exception:
+        return True, set()
+
+    owners: set[str] = set()
+    for field in ("author", "discoverer", "github", "maintainers"):
+        val = meta.get(field)
+        if not val:
+            continue
+        items = val if isinstance(val, list) else [val]
+        for item in items:
+            s = str(item).strip()
+            for hm in HANDLE_RE.finditer(s):
+                owners.add(hm.group(1).lower())
+            if field in ("github", "maintainers"):
+                clean = s.lstrip("@").strip()
+                if re.match(r"^[A-Za-z0-9-]+$", clean):
+                    owners.add(clean.lower())
+    return True, owners
+
+
 def base_finding_owners(base_ref: str, slug: str, cwd: str) -> tuple[bool, set[str]]:
     """Return (exists_on_base, lowercase_owner_handles) by reading the trusted base ref."""
     rc, txt = git_out(["show", f"{base_ref}:findings/{slug}.md"], cwd)
@@ -137,6 +178,7 @@ def main() -> int:
 
     errors: list[str] = []
     touched_existing_slugs: set[str] = set()
+    touched_existing_followups: set[tuple[str, str]] = set()
     non_finding_paths: list[str] = []
     changed_paths: list[str] = []
 
@@ -156,14 +198,23 @@ def main() -> int:
                 errors.append(
                     f"Do not delete `{p}` (set `withdrawn: true` with a dated entry under `## Corrections` instead)."
                 )
+            elif re.match(r"^findings/followups/[^/_][^/]*/[^/_][^/]*\.md$", p):
+                errors.append(
+                    f"Do not delete follow-up `{p}` (set `withdrawn: true` in its frontmatter instead)."
+                )
         for p in paths:
             slug = extract_finding_slug(p)
+            fkey = extract_followup_key(p)
             if slug:
                 exists, _ = base_finding_owners(args.base_ref, slug, args.cwd)
                 if exists:
                     touched_existing_slugs.add(slug)
-            elif p == "findings/_template.md" and not is_maintainer:
-                errors.append("Only repository maintainers may modify `findings/_template.md`.")
+            elif fkey:
+                fexists, _ = base_followup_owners(args.base_ref, fkey[0], fkey[1], args.cwd)
+                if fexists:
+                    touched_existing_followups.add(fkey)
+            elif p in ("findings/_template.md", "findings/followups/_template.md") and not is_maintainer:
+                errors.append(f"Only repository maintainers may modify `{p}`.")
 
     if not is_maintainer:
         unique_changed = sorted(set(changed_paths))
@@ -197,7 +248,18 @@ def main() -> int:
             owner_str = ", ".join(f"`@{o}`" for o in sorted(owners)) if owners else "original maintainer"
             errors.append(
                 f"Ownership check failed: `@{args.pr_author}` cannot modify existing finding `{slug}` "
-                f"(owned by {owner_str}). Open a separate confirmation/refutation finding or ask the author to update it."
+                f"(owned by {owner_str}). Submit a structured follow-up under `findings/followups/{slug}/<slug>.md` instead."
+            )
+
+    for parent_slug, f_slug in sorted(touched_existing_followups):
+        fexists, fowners = base_followup_owners(args.base_ref, parent_slug, f_slug, args.cwd)
+        if not fexists:
+            continue
+        if not is_maintainer and author_lc not in fowners:
+            owner_str = ", ".join(f"`@{o}`" for o in sorted(fowners)) if fowners else "original author"
+            errors.append(
+                f"Ownership check failed: `@{args.pr_author}` cannot modify existing follow-up "
+                f"`findings/followups/{parent_slug}/{f_slug}.md` (owned by {owner_str})."
             )
         else:
             print(f"OK: @{args.pr_author} authorized to update existing finding '{slug}'.")

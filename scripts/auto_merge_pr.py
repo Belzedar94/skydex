@@ -39,6 +39,7 @@ MIN_ACCOUNT_AGE_DAYS = 7
 MAX_MERGES_PER_24H = 10
 MAX_PR_FILES = 100
 FINDING_MD_RE = re.compile(r"^findings/([^/_][^/]*)\.md$")
+FOLLOWUP_MD_RE = re.compile(r"^findings/followups/([^/_][^/]*)/([^/_][^/]*)\.md$")
 
 
 def note(msg: str) -> None:
@@ -118,6 +119,20 @@ def extract_finding_slugs(files: list[dict[str, Any]]) -> list[str]:
             seen.add(m.group(1))
             slugs.append(m.group(1))
     return slugs
+
+
+def extract_followup_links(files: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    links: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for f in files:
+        fn = str(f.get("filename") or "")
+        m = FOLLOWUP_MD_RE.match(fn)
+        if m:
+            key = (m.group(1), m.group(2))
+            if key not in seen:
+                seen.add(key)
+                links.append(key)
+    return links
 
 
 def post_pr_comment(
@@ -201,13 +216,14 @@ def main() -> int:
         note(f"Auto-merge skipped: PR #{pr_number} has no changed files.")
         return 0
     slugs = extract_finding_slugs(files)
+    followups = extract_followup_links(files)
     preview_url = f"https://skydex.org/pr/{pr_number}"
 
     bad_paths = [
         str(f.get("filename") or "")
         for f in files
         if not str(f.get("filename") or "").startswith("findings/")
-        or str(f.get("filename") or "") == "findings/_template.md"
+        or str(f.get("filename") or "") in ("findings/_template.md", "findings/followups/_template.md")
     ]
     if bad_paths:
         note(
@@ -284,11 +300,16 @@ def main() -> int:
         note(f"- Squash-merged commit `{str(mres.get('sha') or '')[:8]}` after all checks passed.")
         revalidate_site(revalidate_secret)
 
-        if len(slugs) == 1:
+        if len(slugs) == 1 and not followups:
             live_line = f"Published live at **https://skydex.org/{slugs[0]}**"
-        elif len(slugs) > 1:
-            links = "\n".join(f"- https://skydex.org/{s}" for s in slugs)
-            live_line = f"Published live on Skydex:\n{links}"
+        elif len(followups) == 1 and not slugs:
+            parent_id, f_slug = followups[0]
+            live_line = f"Follow-up published live at **https://skydex.org/{parent_id}#followup-{f_slug}**"
+        elif slugs or followups:
+            items = [f"- https://skydex.org/{s}" for s in slugs] + [
+                f"- https://skydex.org/{p}#followup-{fs}" for p, fs in followups
+            ]
+            live_line = "Published live on Skydex:\n" + "\n".join(items)
         else:
             live_line = "Merged into **https://skydex.org**"
 
