@@ -279,19 +279,24 @@ We strongly encourage attaching a real detection cutout (when the survey's data-
 | `sky-map` | `viewer_data.sky_map` | Optional cutout if `coords` set | Mollweide all-sky footprints & points |
 | `figure` | `images.figure` (`<= 150 KB`) | Detection cutout (or live sky plate) | Author's compressed figure |
 
-### 3. Attach code, calculations, and derived tables (`findings/code/<id>/`)
+### 3. Optional supporting files: code, ADES astrometry, and derived tables (`findings/code/<id>/`)
 
-Whenever a finding depends on scripts, orbital/model fitting, statistical tests, or catalog selection cuts, attach the reproducible code and compact derived tables right in the PR so anyone can audit and re-run the calculation:
-- Put scripts (`.py`, `.c`, `.R`, `.jl`, `.sh`, `.ipynb`), small derived tables (`.json`, `.csv`, `.tsv`), and an optional `README.md` under **`findings/code/<id>/`** (each file `<= 500 KB`, no raw FITS/Parquet/NPZ caches, no compiled `.so`/`.o` binaries, and no hardcoded `/Users/...` or `/home/...` paths).
-- Declare them in the finding's frontmatter under `reproduce:` so `skydex.org/<id>` renders direct clickable links and the reproduction command in the ledger table:
+**Before opening the PR, ask the user** whether they want to attach optional supporting files alongside the write-up. Keep this lightweight and optional (never block a submission if the user only wants to post the core finding), and tailor what you offer to the type of find:
+- **Code & calculations:** analysis/fitting/control scripts (`.py`, `.c`, `.R`, `.jl`, `.sh`, `.ipynb`), an optional `README.md`, and the reproduction command.
+- **Solar System objects:** exact **ADES astrometry** (`.psv` / `.xml`) or MPC 80-column observation files (`.mpc` / `.txt`) so anyone can independently refit the orbit in Find_Orb or check MPChecker—only when permitted by the survey's data-usage rules, and with any personal contact emails stripped from ADES headers.
+- **Other subfields / batches:** compact derived catalogs, photometry/light-curve tables, radial-velocity series, or extracted spectra (`.csv`, `.tsv`, `.json`).
+
+Put attached files under **`findings/code/<id>/`** (each file `<= 500 KB`, no raw FITS/Parquet/NPZ caches, no compiled `.so`/`.o` binaries, and no hardcoded `/Users/...` or `/home/...` paths) and declare them under `reproduce:` so `skydex.org/<id>` renders a direct GitHub browse link and reproduction command in the ledger table:
   ```yaml
   reproduce:
     command: python3 findings/code/<id>/analyze.py
     files:
       - path: findings/code/<id>/analyze.py
         label: Selection cuts, model fit, and control tests
+      - path: findings/code/<id>/astrometry.psv
+        label: ADES PSV astrometry (optional, Solar System finds)
       - path: findings/code/<id>/results.json
-        label: Binned results table (<= 500 KB)
+        label: Binned results or candidate catalog (<= 500 KB)
     repo: null          # Optional external repo URL pinned to a specific commit
     data_inputs: "Public archive / TAP query description for large raw inputs"
   ```

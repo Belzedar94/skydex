@@ -59,8 +59,10 @@ reproduce:
   files: []
   #  - path: findings/code/example-finding-001/analyze.py
   #    label: Core calculation & control checks
+  #  - path: findings/code/example-finding-001/astrometry.psv
+  #    label: Optional ADES PSV/XML astrometry (for Solar System finds, public data only)
   #  - path: findings/code/example-finding-001/results.json
-  #    label: Derived summary table
+  #    label: Derived summary table or catalog (<= 500 KB)
   repo: null               # Optional external repo URL pinned to a commit/tag
   data_inputs: null        # Public archive query or dataset reference for large raw inputs
 
