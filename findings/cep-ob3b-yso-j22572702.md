@@ -1,8 +1,8 @@
 ---
 id: cep-ob3b-yso-j22572702
 name: 2MASS J22572702+6241074
-short_description: Young star that dimmed sevenfold in weeks, then brightened for seven years
-subtitle: T Tauri star in Cep OB3b · 2.1 mag fade in late 2017 · 2.4 mag rise since 2019
+short_description: Young star in a close pair dimmed sevenfold in weeks, then brightened for seven years
+subtitle: T Tauri star in Cep OB3b · brighter component faded 2.1 mag in late 2017 · 2.4 mag rise since 2019
 claim: 'Candidate large-amplitude fade and re-brightening of the known T Tauri star 2MASS J22572702+6241074 in Cep OB3b: a 2.1 mag drop in Gaia G of the brighter component within 11 weeks in late 2017, matched by a 1.6 mag drop
   in NEOWISE W1, followed by a 2.4 mag rise in ZTF r from 2019 to 2025, with no report of the event found in the sources checked on 2026-12-09.'
 claim_type: new discovery (new behaviour of a catalogued star)
@@ -23,7 +23,7 @@ images:
 coords: {ra_deg: 344.36263, dec_deg: 62.68541, epoch_mjd: null}
 identifiers: [2MASS J22572702+6241074, Gaia DR4 2207244033419010432, Gaia DR3 2207244033417957888, ZTF19acgfuql, '[OSP2002] Cep B 33', '[GFT2006] 400', TIC 13284285]
 summary_rows:
-- {label: fade, value: 2.1 mag in Gaia G, dim: between 2017.80 and 2018.01}
+- {label: fade, value: 2.1 mag in Gaia G, dim: 'brighter component, between 2017.80 and 2018.01'}
 - {label: rise, value: 2.4 mag in ZTF r, dim: yearly median 19.27 (2019) to 16.85 (2025)}
 - {label: infrared, value: W1 fell 1.6 mag, dim: 'NEOWISE, 2015-2017 vs late 2018'}
 - {label: control, value: 40 neighbours steady, dim: 'median change 0.02 mag, same CCD'}
