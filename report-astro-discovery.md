@@ -252,5 +252,9 @@ Every finding in `skydex` should include `discoverer` (shown at the top of the c
 | `sky-localization` | `event_mjd`, `area_90_deg2` |
 | `null-limit` | `sky_area_deg2`, `limit_statement` |
 | `astrometric-wobble` | `period_d`, `ecc`, `thiele_innes` |
+| `multi-star-hierarchy` | `components`, `hierarchy` |
+| `sed-ir-excess` | `t_eff_k`, `t_dust_k`, `sed` |
+| `microlensing` | `t0_mjd`, `t_e_days`, `u0` |
+| `epoch-blink` | `epochs`, `delta_mag` |
 
 Omit `viewer:` (or leave `null`) for any other finding — `skydex.org/<id>` still renders your ledger card and sky cutout cleanly.

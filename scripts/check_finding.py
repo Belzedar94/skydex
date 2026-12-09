@@ -92,6 +92,10 @@ VIEWER_REQUIRED_FIELDS: dict[str, list[str]] = {
     "sky-localization": ["event_mjd", "area_90_deg2"],
     "null-limit": ["sky_area_deg2", "limit_statement"],
     "astrometric-wobble": ["period_d", "ecc", "thiele_innes"],
+    "multi-star-hierarchy": ["components", "hierarchy"],
+    "sed-ir-excess": ["t_eff_k", "t_dust_k", "sed"],
+    "microlensing": ["t0_mjd", "t_e_days", "u0"],
+    "epoch-blink": ["epochs", "delta_mag"],
 }
 
 # Prefix normalization so e.g. `identifiers: ["TIC 420814525"]` matches `identifiers: {tic: 420814525}`

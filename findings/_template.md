@@ -15,7 +15,8 @@ discovered_date: "YYYY-MM-DD"
 # Optional — pick a viewer archetype for skydex.org/<id> (or omit for default sky-point card)
 # Options: solar-orbit | exoplanet-transit | variable-binary | transient-lightcurve |
 #          gravitational-lens | galactic-kinematics | stream-cluster | spectrum |
-#          pulsar-frb | sky-localization | null-limit | astrometric-wobble
+#          pulsar-frb | sky-localization | null-limit | astrometric-wobble |
+#          multi-star-hierarchy | sed-ir-excess | microlensing | epoch-blink
 viewer: null
 
 # Optional — omit or leave null if the finding is not a single sky point (e.g. region null, GW event, catalog study)
