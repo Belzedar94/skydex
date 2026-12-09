@@ -94,9 +94,78 @@ VIEWER_REQUIRED_FIELDS: dict[str, list[str]] = {
 
 # Prefix normalization so e.g. `identifiers: ["TIC 420814525"]` matches `identifiers: {tic: 420814525}`
 KNOWN_ID_PREFIX_RE = re.compile(
-    r"^(GAIA\s*DR[123]\s*|TIC\s*|KIC\s*|EPIC\s*|TOI[\s-]*|KOI[\s-]*|"
+    r"^(GAIA\s*DR[1234]\s*|TIC\s*|KIC\s*|EPIC\s*|TOI[\s-]*|KOI[\s-]*|"
     r"2MASS\s*|WISEA?\s*|SDSS\s*|PS1\s*|ZTF\s*|AT\s*|SN\s*|FRB\s*|PSR\s*|GW\s*|GRB\s*)"
 )
+
+# Findings where the target is a companion, orbit, dip, or phenomenon ON a known catalogued host star
+HOST_STAR_KIND_TOKENS = (
+    "black-hole", "black_hole", "bh", "companion", "exoplanet", "planet",
+    "binary", "multiple", "triple", "dipper", "blackout", "variable",
+    "flare", "debris", "disk", "transit", "eclipse", "eclipsing", "rv",
+    "microlens", "white-dwarf-binary", "pulsar-binary",
+)
+
+# SIMBAD otypes that indicate a companion / binary / compact object / planet is ALREADY catalogued
+SIMBAD_COMPANION_OTYPES = {
+    "BH", "BH?", "SB*", "EB*", "EB*Algol", "EB*betLyr", "EB*WUMa",
+    "**", "X", "XB*", "LMXB", "HMXB", "CV*", "Sy*", "Pl", "Pl?",
+    "El*", "NS*", "PSR", "BD*", "BD?",
+}
+
+
+def is_host_star_finding(meta: dict[str, Any]) -> bool:
+    if meta.get("known_host") is True:
+        return True
+    if meta.get("moving") is True:
+        return False
+    kind = str(meta.get("kind") or "").lower()
+    if any(tok in kind for tok in HOST_STAR_KIND_TOKENS):
+        return True
+    return False
+
+
+def extract_gaia_source_ids(meta: dict[str, Any]) -> list[int]:
+    """Extract 16-19 digit Gaia source_id integers from identifiers or name."""
+    found: list[int] = []
+    seen: set[int] = set()
+    blobs: list[str] = [str(meta.get("name") or "")]
+    for tok in extract_identifiers(meta):
+        blobs.append(tok)
+    for b in blobs:
+        for m in re.finditer(r"\b(\d{16,19})\b", b):
+            val = int(m.group(1))
+            if val not in seen:
+                seen.add(val)
+                found.append(val)
+    return found
+
+
+def extract_literature_queries(meta: dict[str, Any]) -> list[str]:
+    """Pick up to 2 clean, specific catalog designations for OpenAlex / arXiv title+abstract search."""
+    candidates: list[str] = []
+    raw_ids = meta.get("identifiers")
+    raw_list: list[str] = []
+    if isinstance(raw_ids, list):
+        raw_list = [str(x).strip() for x in raw_ids if str(x).strip()]
+    elif isinstance(raw_ids, dict):
+        for k, v in raw_ids.items():
+            s = str(v).strip()
+            if s:
+                raw_list.append(s if " " in s else f"{k} {s}")
+    elif isinstance(raw_ids, str) and raw_ids.strip():
+        raw_list = [raw_ids.strip()]
+
+    # Prefer well-known literature designations (HD, HIP, TIC, KIC, 2MASS, PSR, AT/SN, Gaia DR3/DR4)
+    priority_re = re.compile(
+        r"^(HD|HIP|HR|TYC|BD|CD|CPD|GJ|Gliese|TIC|KIC|EPIC|TOI|KOI|PSR|FRB|GW|GRB|AT|SN|ZTF|Gaia\s*DR[234])\s+[A-Za-z0-9.+-]{3,}$",
+        re.IGNORECASE,
+    )
+    for item in raw_list:
+        norm = re.sub(r"\s+", " ", item).strip()
+        if priority_re.match(norm) and norm not in candidates:
+            candidates.append(norm)
+    return candidates[:2]
 
 
 def parse_frontmatter(path: pathlib.Path) -> tuple[dict[str, Any] | None, str, str | None]:
@@ -187,7 +256,17 @@ def parse_csv_rows(txt: str) -> list[list[str]]:
     return [row for row in csv.reader(io.StringIO(txt.strip())) if row]
 
 
-def check_simbad(ra: float, dec: float, rad_as: float = 30.0) -> tuple[str, str]:
+def _norm_id_for_match(s: str) -> str:
+    return re.sub(r"\s+", " ", s.strip()).upper()
+
+
+def check_simbad(
+    ra: float,
+    dec: float,
+    rad_as: float = 30.0,
+    declared_ids: set[str] | None = None,
+    host_star_claim: bool = False,
+) -> tuple[str, str]:
     adql = (
         f"SELECT TOP 5 main_id, otype, ra, dec "
         f"FROM basic "
@@ -198,6 +277,7 @@ def check_simbad(ra: float, dec: float, rad_as: float = 30.0) -> tuple[str, str]
         "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync?",
         "https://simbad.cds.unistra.fr/simbad/sim-tap/sync?",
     ]
+    declared = declared_ids or set()
     last_err = ""
     for base in endpoints:
         try:
@@ -208,13 +288,29 @@ def check_simbad(ra: float, dec: float, rad_as: float = 30.0) -> tuple[str, str]
                 continue
             if len(rows) == 1:
                 return "CLEAR", f"0 SIMBAD objects within {rad_as:.0f}\""
-            hits = []
+            hits: list[tuple[float, str, str, str]] = []
             for p in rows[1:]:
                 if len(p) >= 4 and p[2] and p[3]:
                     sep = ang_sep_arcsec(ra, dec, float(p[2]), float(p[3]))
-                    hits.append((sep, f"{p[0].strip()} ({p[1].strip()}) @ {sep:.1f}\""))
+                    mid = re.sub(r"\s+", " ", p[0].strip())
+                    otype = p[1].strip()
+                    hits.append((sep, mid, otype, f"{mid} ({otype}) @ {sep:.1f}\""))
             hits.sort()
-            return "MATCH_FOUND", "; ".join(h[1] for h in hits[:3])
+            summary = "; ".join(h[3] for h in hits[:3])
+            has_companion_otype = any(
+                h[2] in SIMBAD_COMPANION_OTYPES or any(tok in h[2] for tok in ("BH", "SB*", "EB*", "XB", "Pl"))
+                for h in hits[:3]
+            )
+            closest_is_declared = bool(
+                hits
+                and (
+                    _norm_id_for_match(hits[0][1]) in declared
+                    or _norm_id_for_match(hits[0][1].lstrip("* ")) in declared
+                )
+            )
+            if (host_star_claim or closest_is_declared) and not has_companion_otype:
+                return "HOST_CATALOGUED", f"{summary} (host star catalogued; no companion/BH/binary otype in SIMBAD)"
+            return "MATCH_FOUND", summary
         except Exception as exc:
             last_err = str(exc)[:80]
     return "UNAVAILABLE", f"SIMBAD timeout/error: {last_err}"
@@ -249,7 +345,13 @@ def check_ned(ra: float, dec: float, rad_as: float = 30.0) -> tuple[str, str]:
         return "UNAVAILABLE", f"NED timeout/error: {str(exc)[:80]}"
 
 
-def check_gaia_dr3(ra: float, dec: float, rad_as: float = 15.0) -> tuple[str, str]:
+def check_gaia_dr3(
+    ra: float,
+    dec: float,
+    rad_as: float = 15.0,
+    gaia_ids: list[int] | None = None,
+    host_star_claim: bool = False,
+) -> tuple[str, str]:
     adql = (
         f"SELECT TOP 5 source_id, ra, dec, phot_g_mean_mag "
         f"FROM gaiadr3.gaia_source "
@@ -259,6 +361,7 @@ def check_gaia_dr3(ra: float, dec: float, rad_as: float = 15.0) -> tuple[str, st
     url = "https://gea.esac.esa.int/tap-server/tap/sync?" + urllib.parse.urlencode(
         {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": adql}
     )
+    declared_gaia = {str(g) for g in (gaia_ids or [])}
     try:
         txt = http_get_text(url, timeout=14)
         rows = parse_csv_rows(txt)
@@ -266,16 +369,211 @@ def check_gaia_dr3(ra: float, dec: float, rad_as: float = 15.0) -> tuple[str, st
             return "UNAVAILABLE", "non-CSV / error response from Gaia DR3 TAP"
         if len(rows) == 1:
             return "CLEAR", f"0 Gaia DR3 sources within {rad_as:.0f}\""
-        hits = []
+        hits: list[tuple[float, str, str]] = []
         for p in rows[1:]:
             if len(p) >= 4 and p[1] and p[2]:
                 sep = ang_sep_arcsec(ra, dec, float(p[1]), float(p[2]))
                 gmag = f"G={float(p[3]):.2f}" if p[3] else "G=?"
-                hits.append((sep, f"Gaia DR3 {p[0].strip()} ({gmag}) @ {sep:.1f}\""))
+                sid = p[0].strip()
+                hits.append((sep, sid, f"Gaia DR3 {sid} ({gmag}) @ {sep:.1f}\""))
+        hits.sort()
+        summary = "; ".join(h[2] for h in hits[:3])
+        if host_star_claim or any(h[1] in declared_gaia for h in hits[:3]):
+            return "HOST_CATALOGUED", f"{summary} (catalogued host star; see NSS/BH tables below for companion claims)"
+        return "MATCH_FOUND", summary
+    except Exception as exc:
+        return "UNAVAILABLE", f"Gaia DR3 timeout/error: {str(exc)[:80]}"
+
+
+def check_gaia_dr4_bh(
+    ra: float,
+    dec: float,
+    rad_as: float = 20.0,
+    gaia_ids: list[int] | None = None,
+) -> tuple[str, str]:
+    where_parts = [
+        f"1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra:.6f}, {dec:.6f}, {rad_as/3600.0:.6f}))"
+    ]
+    if gaia_ids:
+        id_list = ", ".join(str(g) for g in gaia_ids[:4])
+        where_parts.append(f"source_id IN ({id_list})")
+    adql = (
+        "SELECT TOP 5 source_id, gaia_black_hole_name, gaia_black_hole_candidate_id, "
+        "period, m2, confidence_level, ra, dec "
+        "FROM gaiadr4.bh_two_body_orbit "
+        f"WHERE {' OR '.join(where_parts)}"
+    )
+    url = "https://gea.esac.esa.int/tap-server/tap/sync?" + urllib.parse.urlencode(
+        {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": adql}
+    )
+    try:
+        txt = http_get_text(url, timeout=14)
+        rows = parse_csv_rows(txt)
+        if not rows or rows[0][0].lstrip().startswith("<") or "source_id" not in ",".join(rows[0]).lower():
+            return "UNAVAILABLE", "non-CSV / error response from Gaia DR4 BH TAP"
+        if len(rows) == 1:
+            return "CLEAR", f"0 of 126 Gaia DR4 BH candidates (`gaiadr4.bh_two_body_orbit`) within {rad_as:.0f}\""
+        hits = []
+        for p in rows[1:]:
+            if len(p) >= 8:
+                sid = p[0].strip()
+                bh_name = p[1].strip() or p[2].strip() or f"Gaia DR4 {sid}"
+                per = f"P={float(p[3]):.1f}d" if p[3] else ""
+                m2 = f"M2={float(p[4]):.2f}Msun" if p[4] else ""
+                conf = f"conf={p[5].strip()}" if p[5].strip() else ""
+                sep = ang_sep_arcsec(ra, dec, float(p[6]), float(p[7])) if p[6] and p[7] else 0.0
+                bits = ", ".join(x for x in (per, m2, conf) if x)
+                hits.append((sep, f"{bh_name} ({bits}) @ {sep:.1f}\""))
         hits.sort()
         return "MATCH_FOUND", "; ".join(h[1] for h in hits[:3])
     except Exception as exc:
-        return "UNAVAILABLE", f"Gaia DR3 timeout/error: {str(exc)[:80]}"
+        return "UNAVAILABLE", f"Gaia DR4 BH TAP error: {str(exc)[:80]}"
+
+
+def check_gaia_nss_orbits(
+    ra: float,
+    dec: float,
+    rad_as: float = 15.0,
+    gaia_ids: list[int] | None = None,
+) -> tuple[str, str]:
+    """Query both Gaia DR3 and Gaia DR4 NSS two-body orbit tables for known binary/orbital solutions."""
+    id_clause = f" OR source_id IN ({', '.join(str(g) for g in gaia_ids[:4])})" if gaia_ids else ""
+    cone = f"1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra:.6f}, {dec:.6f}, {rad_as/3600.0:.6f}))"
+    queries = [
+        (
+            "DR3",
+            f"SELECT TOP 4 source_id, nss_solution_type, period, significance, ra, dec "
+            f"FROM gaiadr3.nss_two_body_orbit WHERE {cone}{id_clause}",
+        ),
+        (
+            "DR4",
+            f"SELECT TOP 4 source_id, solution_type, period, significance, ra, dec "
+            f"FROM gaiadr4.nss_two_body_orbit WHERE {cone}{id_clause}",
+        ),
+    ]
+    hits: list[tuple[float, str]] = []
+    ok_tables: list[str] = []
+    errs: list[str] = []
+    for tag, adql in queries:
+        url = "https://gea.esac.esa.int/tap-server/tap/sync?" + urllib.parse.urlencode(
+            {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": adql}
+        )
+        try:
+            txt = http_get_text(url, timeout=14)
+            rows = parse_csv_rows(txt)
+            if not rows or rows[0][0].lstrip().startswith("<") or "source_id" not in ",".join(rows[0]).lower():
+                errs.append(f"{tag}: bad TAP response")
+                continue
+            ok_tables.append(tag)
+            for p in rows[1:]:
+                if len(p) >= 6:
+                    sid = p[0].strip()
+                    stype = p[1].strip() or "NSS"
+                    per = f"P={float(p[2]):.1f}d" if p[2] else ""
+                    sig = f"sig={float(p[3]):.1f}" if p[3] else ""
+                    sep = ang_sep_arcsec(ra, dec, float(p[4]), float(p[5])) if p[4] and p[5] else 0.0
+                    meta_s = ", ".join(x for x in (stype, per, sig) if x)
+                    hits.append((sep, f"{tag} {sid} ({meta_s}) @ {sep:.1f}\""))
+        except Exception as exc:
+            errs.append(f"{tag}: {str(exc)[:45]}")
+    if not ok_tables:
+        return "UNAVAILABLE", "; ".join(errs)
+    if not hits:
+        note = f" ({'; '.join(errs)})" if errs else ""
+        return "CLEAR", f"0 Gaia {'/'.join(ok_tables)} NSS two-body orbits within {rad_as:.0f}\"{note}"
+    hits.sort()
+    return "MATCH_FOUND", "; ".join(h[1] for h in hits[:4])
+
+
+def check_gaia_dr4_exoplanets(
+    ra: float,
+    dec: float,
+    rad_as: float = 15.0,
+    gaia_ids: list[int] | None = None,
+) -> tuple[str, str]:
+    """Fast 2-step lookup in gaiadr4.gaia_exoplanet_candidates (9,595 candidates) via source_id index."""
+    sids: list[int] = list(gaia_ids or [])[:4]
+    try:
+        # Resolve nearby Gaia DR4 source_ids (indexed spatial query, <0.4s)
+        cone_adql = (
+            f"SELECT TOP 5 source_id, ra, dec FROM gaiadr4.gaia_source "
+            f"WHERE 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra:.6f}, {dec:.6f}, {rad_as/3600.0:.6f}))"
+        )
+        cone_url = "https://gea.esac.esa.int/tap-server/tap/sync?" + urllib.parse.urlencode(
+            {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": cone_adql}
+        )
+        ctxt = http_get_text(cone_url, timeout=12)
+        crows = parse_csv_rows(ctxt)
+        sep_by_id: dict[str, float] = {}
+        if crows and "source_id" in ",".join(crows[0]).lower():
+            for p in crows[1:]:
+                if len(p) >= 3 and p[0]:
+                    sid_i = int(p[0].strip())
+                    if sid_i not in sids:
+                        sids.append(sid_i)
+                    if p[1] and p[2]:
+                        sep_by_id[p[0].strip()] = ang_sep_arcsec(ra, dec, float(p[1]), float(p[2]))
+        if not sids:
+            return "CLEAR", f"0 Gaia DR4 sources / exoplanet candidates within {rad_as:.0f}\""
+        id_list = ", ".join(str(g) for g in sids[:8])
+        adql = (
+            "SELECT TOP 5 source_id, gaia_candidate_id, gaia_confirmed_id, solution_type "
+            f"FROM gaiadr4.gaia_exoplanet_candidates WHERE source_id IN ({id_list})"
+        )
+        url = "https://gea.esac.esa.int/tap-server/tap/sync?" + urllib.parse.urlencode(
+            {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": adql}
+        )
+        txt = http_get_text(url, timeout=12)
+        rows = parse_csv_rows(txt)
+        if not rows or rows[0][0].lstrip().startswith("<") or "source_id" not in ",".join(rows[0]).lower():
+            return "UNAVAILABLE", "non-CSV / error response from Gaia DR4 exoplanets TAP"
+        if len(rows) == 1:
+            return "CLEAR", f"0 of 9,595 Gaia DR4 exoplanet candidates within {rad_as:.0f}\""
+        hits = []
+        for p in rows[1:]:
+            if len(p) >= 4:
+                sid = p[0].strip()
+                cid = p[2].strip() or p[1].strip() or f"Gaia DR4 {sid}"
+                stype = p[3].strip()
+                sep = sep_by_id.get(sid, 0.0)
+                hits.append((sep, f"{cid} ({stype}) @ {sep:.1f}\""))
+        hits.sort()
+        return "MATCH_FOUND", "; ".join(h[1] for h in hits[:3])
+    except Exception as exc:
+        return "UNAVAILABLE", f"Gaia DR4 exoplanets TAP error: {str(exc)[:80]}"
+
+
+def check_literature_openalex(queries: list[str]) -> tuple[str, str]:
+    """Query OpenAlex (indexes arXiv + ApJ/MNRAS/A&A) for exact object designation mentions."""
+    if not queries:
+        return "SKIPPED", "no standard catalog designation in `identifiers` to search"
+    hits: list[str] = []
+    searched: list[str] = []
+    for term in queries[:2]:
+        u = "https://api.openalex.org/works?" + urllib.parse.urlencode({
+            "search": f'"{term}"',
+            "per-page": "3",
+            "select": "title,publication_year,doi",
+        })
+        try:
+            txt = http_get_text(u, timeout=10)
+            data = json.loads(txt)
+            cnt = int(data.get("meta", {}).get("count") or 0)
+            searched.append(f"`{term}`")
+            if cnt > 0:
+                titles = []
+                for w in (data.get("results") or [])[:2]:
+                    yr = w.get("publication_year") or "?"
+                    t = str(w.get("title") or "Untitled").strip()
+                    if len(t) > 68:
+                        t = t[:65] + "…"
+                    titles.append(f"\"{t}\" ({yr})")
+                hits.append(f"{cnt} paper(s) for `{term}`: {'; '.join(titles)}")
+        except Exception as exc:
+            return "UNAVAILABLE", f"OpenAlex error for `{term}`: {str(exc)[:70]}"
+    if not hits:
+        return "CLEAR", f"0 indexed works in OpenAlex/arXiv for exact phrase {', '.join(searched)}"
+    return "MATCH_FOUND", " | ".join(hits)
 
 
 def check_alerce_ztf(ra: float, dec: float, rad_as: float = 15.0) -> tuple[str, str]:
@@ -433,14 +731,33 @@ def check_skybot(ra: float, dec: float, epoch_mjd: float, rad_am: float = 10.0) 
         return "UNAVAILABLE", f"SkyBoT timeout/error: {str(exc)[:80]}"
 
 
-def run_external_checks(ra: float, dec: float, mjd: float | None, moving: bool) -> list[tuple[str, str, str]]:
+def run_external_checks(
+    ra: float,
+    dec: float,
+    mjd: float | None,
+    moving: bool,
+    meta: dict[str, Any],
+) -> list[tuple[str, str, str]]:
+    declared_ids = extract_identifiers(meta)
+    name_s = str(meta.get("name") or "").strip()
+    if name_s:
+        _add_id_tokens(declared_ids, name_s)
+    host_claim = is_host_star_finding(meta)
+    gaia_ids = extract_gaia_source_ids(meta)
+    lit_queries = extract_literature_queries(meta)
+
+    ned_rad = 6.0 if host_claim else 15.0
     tasks: list[tuple[str, Any]] = [
-        ("SIMBAD (all astrophysics)", lambda: check_simbad(ra, dec, 30.0)),
-        ("NED (extragalactic / lenses / AGN)", lambda: check_ned(ra, dec, 30.0)),
-        ("Gaia DR3 (all-sky stars/blends)", lambda: check_gaia_dr3(ra, dec, 15.0)),
-        ("ALeRCE / ZTF (transients/alerts)", lambda: check_alerce_ztf(ra, dec, 15.0)),
-        ("AAVSO VSX (variable stars)", lambda: check_vsx_variables(ra, dec, 20.0)),
+        ("SIMBAD (host / object class)", lambda: check_simbad(ra, dec, 30.0, declared_ids, host_claim)),
+        ("Gaia DR3 (all-sky star / blend)", lambda: check_gaia_dr3(ra, dec, 15.0, gaia_ids, host_claim)),
+        ("Gaia DR4 BH candidates (126)", lambda: check_gaia_dr4_bh(ra, dec, 20.0, gaia_ids)),
+        ("Gaia DR3 & DR4 NSS orbits", lambda: check_gaia_nss_orbits(ra, dec, 15.0, gaia_ids)),
+        ("Gaia DR4 exoplanets (9,595)", lambda: check_gaia_dr4_exoplanets(ra, dec, 15.0, gaia_ids)),
         ("NASA Exoplanet Archive", lambda: check_nasa_exoplanets(ra, dec, 30.0)),
+        ("AAVSO VSX (variable stars)", lambda: check_vsx_variables(ra, dec, 20.0)),
+        ("ALeRCE / ZTF (transients/alerts)", lambda: check_alerce_ztf(ra, dec, 15.0)),
+        ("NED (extragalactic / lenses / AGN)", lambda: check_ned(ra, dec, ned_rad)),
+        ("Literature (OpenAlex / arXiv)", lambda: check_literature_openalex(lit_queries)),
     ]
     skybot_note: tuple[str, str, str] | None = None
     if moving:
@@ -452,7 +769,7 @@ def run_external_checks(ra: float, dec: float, mjd: float | None, moving: bool) 
         skybot_note = ("IMCCE SkyBoT (Solar System at epoch)", "SKIPPED", "stationary entry (`moving: false`)")
 
     results: dict[str, tuple[str, str]] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, len(tasks))) as pool:
         futs = {pool.submit(fn): label for label, fn in tasks}
         for fut in concurrent.futures.as_completed(futs):
             label = futs[fut]
@@ -736,7 +1053,7 @@ def main() -> int:
         elif ra is None or dec is None:
             rows.append(("External catalogues", "SKIPPED", "no point-source `coords` supplied (region / non-point finding)"))
         else:
-            rows.extend(run_external_checks(ra, dec, mjd, moving))
+            rows.extend(run_external_checks(ra, dec, mjd, moving, meta))
 
         md_lines.append(f"### `{rel}` (`id: {meta.get('id')}`, `kind: {meta.get('kind')}`, `sha256:{sha}…`)")
         md_lines.append("")
@@ -745,6 +1062,15 @@ def main() -> int:
         for cname, status, detail in rows:
             md_lines.append(f"| {cname} | **{status}** | {detail} |")
         md_lines.append("")
+        if not args.offline and ra is not None and dec is not None:
+            md_lines.append(
+                "> **Scope note:** External checks above are advisory context only (never hard-fail CI). "
+                "`HOST_CATALOGUED` means the host star is in the survey catalogue as expected, not that the claimed "
+                "companion or phenomenon was already reported. Automated queries cover only the specific catalogues "
+                "listed in this table (they do not exhaustively search full-text papers under alternate designations "
+                "or unpublished survey queues); domain-specific checks belong in `known_check:`."
+            )
+            md_lines.append("")
 
     if hard_errors:
         md_lines.append("### Hard failures (must fix before merge)")
