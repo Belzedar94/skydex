@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""
+skydex PR policy enforcer (always executed from the trusted base branch in CI).
+
+Enforces:
+  1. No silent deletion of existing findings/*.md (mark `status: withdrawn` instead).
+  2. Strict authorship ownership: contributors may add new findings and edit/update
+     their OWN existing findings (matching `@handle` in `discoverer:` / `github:` on
+     the base branch), but may NOT modify another author's finding, assets, or code.
+  3. Non-maintainers may only touch files under `findings/`.
+  4. Per-user rate limit: max 3 open PRs at once for non-maintainers (nudge to use
+     `batch_count:` for multi-candidate samples).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import ssl
+import subprocess
+import sys
+import urllib.request
+from typing import Any
+
+try:
+    import yaml
+except ImportError:
+    print("ERROR: PyYAML is required (`pip install pyyaml`).", file=sys.stderr)
+    sys.exit(2)
+
+try:
+    import certifi
+    SSL_CTX = ssl.create_default_context(cafile=certifi.where())
+except ImportError:
+    SSL_CTX = ssl.create_default_context()
+
+MAINTAINER_ASSOCS = {"OWNER", "MEMBER", "COLLABORATOR"}
+HANDLE_RE = re.compile(r"@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)")
+
+
+def git_out(args: list[str], cwd: str) -> tuple[int, str]:
+    p = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    return p.returncode, p.stdout
+
+
+def extract_finding_slug(path: str) -> str | None:
+    m = re.match(r"^findings/([^/]+)\.md$", path)
+    if m and not m.group(1).startswith("_"):
+        return m.group(1)
+    m2 = re.match(r"^findings/(?:assets|code)/([^/]+)/", path)
+    if m2:
+        return m2.group(1)
+    return None
+
+
+def base_finding_owners(base_ref: str, slug: str, cwd: str) -> tuple[bool, set[str]]:
+    """Return (exists_on_base, lowercase_owner_handles) by reading the trusted base ref."""
+    rc, txt = git_out(["show", f"{base_ref}:findings/{slug}.md"], cwd)
+    if rc != 0 or not txt.startswith("---"):
+        return False, set()
+    parts = txt.split("---", 2)
+    if len(parts) < 3:
+        return True, set()
+    try:
+        meta: dict[str, Any] = yaml.safe_load(parts[1]) or {}
+    except Exception:
+        return True, set()
+
+    owners: set[str] = set()
+    for field in ("discoverer", "github", "maintainers"):
+        val = meta.get(field)
+        if not val:
+            continue
+        items = val if isinstance(val, list) else [val]
+        for item in items:
+            s = str(item).strip()
+            for hm in HANDLE_RE.finditer(s):
+                owners.add(hm.group(1).lower())
+            if field in ("github", "maintainers"):
+                clean = s.lstrip("@").strip()
+                if re.match(r"^[A-Za-z0-9-]+$", clean):
+                    owners.add(clean.lower())
+    return True, owners
+
+
+def check_open_pr_rate_limit(repo: str, pr_author: str, max_open: int) -> str | None:
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    headers = {
+        "User-Agent": "skydex-pr-policy/1.0",
+        "Accept": "application/vnd.github+json",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    url = f"https://api.github.com/repos/{repo}/pulls?state=open&per_page=100"
+    try:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=12, context=SSL_CTX) as resp:
+            prs = json.loads(resp.read().decode("utf-8", errors="replace"))
+        if not isinstance(prs, list):
+            return None
+        mine = [
+            p for p in prs
+            if isinstance(p, dict)
+            and str((p.get("user") or {}).get("login") or "").lower() == pr_author.lower()
+        ]
+        if len(mine) > max_open:
+            return (
+                f"Rate limit: `@{pr_author}` currently has {len(mine)} open PRs "
+                f"(limit: {max_open}). Wait for existing PRs to be reviewed or bundle "
+                f"related candidates into a single batch finding (`batch_count:`)."
+            )
+    except Exception as exc:
+        print(f"WARN: could not check open PR rate limit ({exc}); skipping.", file=sys.stderr)
+    return None
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Enforce skydex PR ownership and rate-limit policy.")
+    ap.add_argument("--base-ref", default="origin/main")
+    ap.add_argument("--pr-author", required=True)
+    ap.add_argument("--author-association", default="NONE")
+    ap.add_argument("--repo", default="macrogrants/skydex")
+    ap.add_argument("--max-open-prs", type=int, default=3)
+    ap.add_argument("--cwd", default=os.environ.get("SKYDEX_REPO_ROOT") or os.getcwd())
+    args = ap.parse_args()
+
+    is_maintainer = args.author_association.upper() in MAINTAINER_ASSOCS
+    author_lc = args.pr_author.strip().lower()
+
+    rc, diff_txt = git_out(["diff", "--name-status", f"{args.base_ref}...HEAD"], args.cwd)
+    if rc != 0:
+        print(f"ERROR: git diff against {args.base_ref} failed.", file=sys.stderr)
+        return 1
+
+    errors: list[str] = []
+    touched_existing_slugs: set[str] = set()
+    non_finding_paths: list[str] = []
+
+    for line in diff_txt.splitlines():
+        if not line.strip():
+            continue
+        parts = line.split("\t")
+        status = parts[0]
+        paths = parts[1:]
+        for p in paths:
+            if not p.startswith("findings/"):
+                non_finding_paths.append(p)
+        if status.startswith("D"):
+            p = paths[0]
+            if re.match(r"^findings/[^/]+\.md$", p) and not p.startswith("findings/_"):
+                errors.append(
+                    f"Do not delete `{p}` (mark `status: withdrawn` with a dated entry under `## Corrections` instead)."
+                )
+        for p in paths:
+            slug = extract_finding_slug(p)
+            if slug:
+                exists, _ = base_finding_owners(args.base_ref, slug, args.cwd)
+                if exists:
+                    touched_existing_slugs.add(slug)
+            elif p == "findings/_template.md" and not is_maintainer:
+                errors.append("Only repository maintainers may modify `findings/_template.md`.")
+
+    if non_finding_paths and not is_maintainer:
+        sample = ", ".join(f"`{p}`" for p in non_finding_paths[:5])
+        errors.append(
+            f"Finding PRs from outside contributors may only touch `findings/**` (found: {sample})."
+        )
+
+    for slug in sorted(touched_existing_slugs):
+        exists, owners = base_finding_owners(args.base_ref, slug, args.cwd)
+        if not exists:
+            continue
+        if not is_maintainer and author_lc not in owners:
+            owner_str = ", ".join(f"`@{o}`" for o in sorted(owners)) if owners else "original maintainer"
+            errors.append(
+                f"Ownership check failed: `@{args.pr_author}` cannot modify existing finding `{slug}` "
+                f"(owned by {owner_str}). Open a separate confirmation/refutation finding or ask the author to update it."
+            )
+        else:
+            print(f"OK: @{args.pr_author} authorized to update existing finding '{slug}'.")
+
+    if not is_maintainer and args.max_open_prs > 0:
+        rl_err = check_open_pr_rate_limit(args.repo, args.pr_author, args.max_open_prs)
+        if rl_err:
+            errors.append(rl_err)
+
+    if errors:
+        print("### PR policy failures", file=sys.stderr)
+        for e in errors:
+            print(f"- {e}", file=sys.stderr)
+        return 1
+
+    print(f"PR policy checks passed for @{args.pr_author} ({args.author_association}).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

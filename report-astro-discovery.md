@@ -306,3 +306,9 @@ Whenever a finding depends on scripts, orbital/model fitting, statistical tests,
    ```
 4. Open a pull request against `https://github.com/macrogrants/skydex`. The GitHub Action runs repo hygiene, internal duplicate checks, and live external catalog lookups automatically. Once open, preview the rendered page at `https://skydex.org/pr/<number>`; once merged, it publishes live at `https://skydex.org/<your-id>`.
 
+### 5. Updating or withdrawing your own finding
+
+- **You can edit your own entry** at any time by opening a PR from the same GitHub account (`@handle` listed in `discoverer:` on `main`) to update `findings/<your-id>.md`, `findings/assets/<your-id>/`, or `findings/code/<your-id>/`. Append a dated line under `## Corrections` describing what changed.
+- **Do not edit another author's finding** (CI blocks PRs from non-owners modifying someone else's `findings/<id>.md`, assets, or code). If you have an independent confirmation, recovery, or refutation of someone else's candidate, open a new finding referencing their ID instead.
+- **Never delete an existing finding:** if a candidate turns out to be wrong or already known, update its own entry with `status: withdrawn` and a dated note in `## Corrections`.
+

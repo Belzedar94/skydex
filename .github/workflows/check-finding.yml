@@ -2,15 +2,13 @@ name: check-finding
 
 on:
   pull_request:
-    paths:
-      - "findings/**"
   push:
     branches: [main]
     paths:
       - "findings/**"
 
 concurrency:
-  group: check-finding-${{ github.ref }}
+  group: check-finding-${{ github.actor }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -33,16 +31,28 @@ jobs:
       - name: Install dependencies
         run: python3 -m pip install -q pyyaml certifi
 
-      - name: Check for silently deleted findings
+      - name: Load trusted checker scripts from base branch
         if: github.event_name == 'pull_request'
         run: |
-          deleted=$(git diff --name-only --diff-filter=D "origin/${GITHUB_BASE_REF}...HEAD" -- 'findings/*.md' || true)
-          if [ -n "$deleted" ]; then
-            echo "::error::Do not delete old findings (mark status: withdrawn with a dated correction instead): $deleted"
-            exit 1
-          fi
+          git show "origin/${GITHUB_BASE_REF}:scripts/check_finding.py" > /tmp/check_finding.py
+          git show "origin/${GITHUB_BASE_REF}:scripts/check_pr_policy.py" > /tmp/check_pr_policy.py
+
+      - name: Enforce PR authorship ownership, deletion guard & rate limit
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SKYDEX_REPO_ROOT: ${{ github.workspace }}
+        run: |
+          python3 /tmp/check_pr_policy.py \
+            --base-ref "origin/${GITHUB_BASE_REF}" \
+            --pr-author "${{ github.event.pull_request.user.login }}" \
+            --author-association "${{ github.event.pull_request.author_association }}" \
+            --repo "${{ github.repository }}" \
+            --max-open-prs 3
 
       - name: Run hygiene, viewer schema, internal dedup & cross-domain lookups
+        env:
+          SKYDEX_REPO_ROOT: ${{ github.workspace }}
         run: |
           if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
             echo "Live viewer preview: https://skydex.org/pr/${{ github.event.pull_request.number }}" >> "$GITHUB_STEP_SUMMARY"
@@ -53,7 +63,7 @@ jobs:
               exit 0
             fi
             # shellcheck disable=SC2086
-            python3 scripts/check_finding.py --summary "$GITHUB_STEP_SUMMARY" $changed
+            python3 /tmp/check_finding.py --summary "$GITHUB_STEP_SUMMARY" $changed
           else
             python3 scripts/check_finding.py --offline --summary "$GITHUB_STEP_SUMMARY"
           fi

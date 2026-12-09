@@ -32,6 +32,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import pathlib
 import re
 import ssl
@@ -52,7 +53,7 @@ try:
 except ImportError:
     SSL_CTX = ssl.create_default_context()
 
-REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+REPO_ROOT = pathlib.Path(os.environ.get("SKYDEX_REPO_ROOT") or pathlib.Path(__file__).resolve().parent.parent).resolve()
 FINDINGS_DIR = REPO_ROOT / "findings"
 
 FORBIDDEN_EXTS = {
