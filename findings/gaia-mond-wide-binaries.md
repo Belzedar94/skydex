@@ -28,26 +28,35 @@ viewer_data:
   export_pill: '5–20 kAU: Γ = 0.986 ± 0.045 (-4.4σ vs QUMOND)'
   plot:
     mode: scatter
-    x_label: Projected Separation s (kAU, log10)
+    x_label: Projected Separation s (kAU, log scale)
     y_label: Velocity Boost Factor Γ = v_obs / v_Newton
     x_log: true
+    x_min: 0.5
+    x_max: 22.0
+    y_min: 0.72
+    y_max: 1.66
     y_ref: 1.0
+    legend_pos: top-left
     highlight_x:
     - 5.0
     - 20.0
+    highlight_label: MOND WEAK-GRAVITY ZONE
     annotations:
-    - x: 15.2
-      y: 1.2
-      text: QUMOND Simple (+20%)
+    - x: 14.2
+      y: 1.19
+      text: QUMOND (+19%)
       align: right
-    - x: 15.2
-      y: 0.98
+      color: '#6d28d9'
+    - x: 14.2
+      y: 1.0
       text: Newton / GR (Γ = 1.00)
       align: right
+      color: '#475569'
     series:
     - label: QUMOND Simple
       color: '#7c3aed'
       style: line
+      dashed: true
       points:
       - - 0.735
         - 1.0094
@@ -66,6 +75,7 @@ viewer_data:
     - label: QUMOND MLS
       color: '#a78bfa'
       style: line
+      dashed: true
       points:
       - - 0.735
         - 1.0003

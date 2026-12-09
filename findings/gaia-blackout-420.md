@@ -40,7 +40,13 @@ viewer_data:
     mode: timeseries
     x_label: Observation Year (11.2 Years Total)
     y_label: Star Brightness (% of Normal Light)
+    y_suffix: '%'
+    x_min: 2014.3
+    x_max: 2026.2
+    y_min: 0
+    y_max: 122
     y_ref: 100
+    legend_pos: bottom-left
     highlight_x:
     - 2019.756
     - 2020.126
