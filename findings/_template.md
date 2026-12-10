@@ -10,6 +10,8 @@ moving: false              # set true for Solar System bodies so dedup uses a wi
 # withdrawn: true          # Optional: set only if withdrawing a previously published entry
 
 # Shown prominently at the top of the skydex.org/<id> viewer card
+# For co-authors, include each GitHub handle inline so every author gets credited on skydex.org/u/<handle>:
+#   discoverer: "Alice Smith (@alice), Bob Jones (@bob)"
 discoverer: "Your Name (@github-handle)"
 discovered_date: "YYYY-MM-DD"
 

@@ -240,6 +240,7 @@ Corrections:    dated log of anything changed after first posting
 Every entry renders on the Skydex homescreen grid and as a unified two-panel editorial plate at `skydex.org/<id>` (with one-click 1080p PNG share): **cutout on the left, orbit or real-data graph on the right**. Every field overlaps directly with the measurements already gathered above — never invent or synthesize filler curves.
 
 - **Always include `short_description:`** — a plain-English one-liner (~5–14 words, `<= 120` chars) written for a human reader, displayed under the title on the homescreen (e.g. *"~600 km dwarf planet candidate twice as far as Pluto"* or *"Star that lost 94% of its light for 135 days"*), not raw orbital parameters or catalog jargon.
+- **Co-authors & GitHub handles:** For multi-author submissions, include each co-author's GitHub username inline in `discoverer:` (e.g. `discoverer: "Alice Smith (@alice), Bob Jones (@bob)"`) or list them under `github: [alice, bob]` so every co-author is credited on their own `skydex.org/u/<handle>` page and authorized to update the entry.
 
 ### 1. Choose the right-hand panel (`viewer:`)
 - **Solar System object or detection batch:** set `viewer: solar-orbit`.
