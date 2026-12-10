@@ -19,7 +19,18 @@ identifiers:
 - r0108402002001001001_0011_wfi16_f158
 images:
   cutout: findings/assets/roman-pfac-sn149014/cutout.png
-  cutout_label: ROMAN WFI F158 (1.58 um · Day +00 WFI16 · N up, E left)
+  cutouts:
+  - src: findings/assets/roman-pfac-sn149014/day00_wfi16.png
+    label: "ROMAN F158 · Day +00 (WFI16 · 25.17 AB)"
+  - src: findings/assets/roman-pfac-sn149014/day13_wfi17.png
+    label: "ROMAN F158 · Day +13 Peak (WFI17 · 25.09 AB)"
+  - src: findings/assets/roman-pfac-sn149014/day36_wfi01_17.png
+    label: "ROMAN F158 · Day +36 Fading (WFI01+17 · 25.63 AB)"
+  - src: findings/assets/roman-pfac-sn149014/day61_wfi18.png
+    label: "ROMAN F158 · Day +61 Tail (WFI18 · 25.70 AB)"
+  - src: findings/assets/roman-pfac-sn149014/diff_day00_minus_61.png
+    label: "DIFFERENCE · Day +00 minus Day +61 (red = fading transient)"
+  cutout_label: ROMAN WFI F158 (1.58 um · N up, E left)
   fov_arcsec: 8.5
   survey: ps1
   blink_surveys:
