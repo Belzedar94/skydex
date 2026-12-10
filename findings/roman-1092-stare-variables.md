@@ -201,7 +201,7 @@ reproduce:
 credit:
   observed_by: "NASA Nancy Grace Roman Space Telescope, Wide Field Instrument (program 1092, 'CAR-218: Parallels to CGI Limited HOWFSC Test', commissioning); 2015 epochs from DECam via the NOIRLab Source Catalog DR2"
   measured_by: "Ashar Ahmed Fazal, with Claude (Anthropic) as AI research assistant"
-  found_by: "Ashar Ahmed Fazal (@asharahmed1)"
+  found_by: "Ashar Ahmed Fazal (@asharahmed1; X: x.com/asharahmedpy)"
 data:
   survey: "NASA Roman Space Telescope WFI, program 1092 (F184; Level-4 per-exposure source catalogues and Level-2 calibrated images)"
   release: "Public commissioning data on MAST / AWS open data (roman/public/1092), read in December 2026"
@@ -220,7 +220,7 @@ known_check:
     - "Duplicates inside the batch: closest pair 130″ apart"
     - "Skydex checker scripts/check_finding.py at commit 782cc90, lead position only: no hard failure; SIMBAD, NED, Gaia BH/NSS/exoplanet tables, NASA Exoplanet Archive, ALeRCE/ZTF and OpenAlex clear; its VSX lookup through VizieR was UNAVAILABLE on the first run and clear on the last (that lookup cannot tell a VizieR error page from an empty result, so the VSX rows above are the ones to trust)"
   result: "None of the ten positions coincides with a known variable star in any source that was reached (30″ cones; queries of 2026-12-10, 22:48 to 23:07 UTC; every query, failures included, is in known_check_log.csv). Gaia DR4 variable-flagged sources that are different objects lie within 30″ of four of them: 3.9″ from #33428 (G 19.35, classed AGN) and 18–30″ from #28361, #37239, #33428 and #28635. Gaia DR4 flags #5314, #61536 and #61635 NON_VARIABLE and has no source for the other seven. Limits: these stars are fainter than the variable-star catalogues reach (seven are too faint for Gaia), so absence mostly shows that no survey has looked this deep here; Catalina and ATLAS do not cover the field; the ASAS-SN database itself could not be queried. A failed lookup is recorded as a failure, never as a non-match."
-reported_to: "not yet"
+reported_to: "AAVSO VSX (2026-12-10): lead object Gaia DR4 5222578389675365888 submitted as type EW, P = 0.2513 d; awaiting moderator review, no AUID yet. Other nine objects: not yet."
 ---
 
 All ten objects are **candidates**. Each was seen to vary on one night by one telescope in one filter; three have weaker support from a second telescope. Nothing here has a spectrum.
@@ -316,3 +316,4 @@ Judgment, not a computed probability.
 `python3 findings/code/roman-1092-stare-variables/recompute_lead.py` (Python 3 with numpy) reads `lead_lightcurve.csv` and prints every lead-object number quoted here: period, epoch, amplitude, depths, the split-half check and the aperture / PSF / image-level comparison. `--points` prints the folded points plotted above. `catalog.csv` holds the batch; `members_lightcurves.csv` the other nine light curves; `known_check_log.csv` every lookup made on 2026-12-10 with its status. `README.md` gives the public data paths, the catalogue columns used and the method. The search code that produced the light curves from the public catalogues is not in this repository; the README describes each step.
 
 ## Corrections
+- 2026-12-10: `reported_to` updated after the lead object was submitted to the AAVSO VSX (awaiting moderator review). Added the discoverer's X handle (x.com/asharahmedpy) to the credit line. No measurement changed.
