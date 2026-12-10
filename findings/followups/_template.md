@@ -22,6 +22,18 @@ repo: https://github.com/org/repo
 #       label: Independent archive queries and orbit/variability check
 #   data_inputs: "Public TAP / archive queries (Gaia DR4, DESI DR1, PS1 DR2, ZTF)"
 
+# Optional: inline interactive graph rendered inside the expanded follow-up (same schema as viewer_data.plot)
+# plot:
+#   mode: timeseries
+#   x_label: Orbital Phase
+#   y_label: Brightness (%)
+#   series:
+#     - label: Survey A
+#       color: "#1d4ed8"
+#       style: points
+#       points:
+#         - [0.0, 100.0]
+
 # Optional: compact key-value evidence rows shown in the follow-up ledger
 evidence:
   - label: Data checked
