@@ -121,13 +121,12 @@ known_check:
   - MPCORB.DAT.gz (1,598,841 minor planets, full catalog, 5' cone across epochs)
   - MPC CometEls.txt (983 comets, 10' cone across epochs)
   - MPC WAMO API (all 63 observations verified status='I', iau_desig=null)
+  - MPC MPChecker (live 5' cone, V<=26.0 across all 4 candidates)
   - IMCCE SkyBoT conesearch (3'-5' cone at earliest & latest epochs; live Pluto sanity check returned 14 hits)
   - Gaia DR3 ESA TAP (3" background star check across nights)
   - macrogrants/skydex existing findings
-  result: 'No known minor planet, comet, designated object, or Skydex duplicate matched any of the four candidates on 2026-12-10.
-    Every linked observation remains status=''I'' (unlinked ITF) in MPC WAMO. Note: JPL SBDB sb_ident timed out at 75 s and
-    MPC MPChecker web form was not run.'
-reported_to: not yet
+  result: "No known minor planet, comet, designated object, or Skydex duplicate matched any of the four candidates on 2026-12-10 in MPCORB, CometEls, WAMO, live MPChecker, or SkyBoT. Every linked observation remains status='I' (unlinked ITF) in MPC WAMO. Note: JPL SBDB sb_ident timed out at 75 s."
+reported_to: MPC Identifications Pipeline (2026-12-10, HTTP 200 acknowledged, payload sha256 ae2eb748e83ce1cd)
 ---
 
 ## Evidence
@@ -186,3 +185,4 @@ Run `python3 findings/code/mpc-itf-outer-ss-2026-12-10/verify_orbits.py` (Python
 
 ## Corrections
 - `2026-12-10`: Initial submission to Skydex (`reported_to: not yet`).
+- `2026-12-10`: Confirmed clear in live MPC MPChecker (5′ cone, V≤26.0) for all four candidates and submitted ITF-to-ITF linkages to the MPC Identifications Pipeline (HTTP 200 receipt acknowledged; payload sha256 `ae2eb748e83ce1cd00e8f776cb9d97b4391b09d7eff5523b8ee228abdea9cca9`).
