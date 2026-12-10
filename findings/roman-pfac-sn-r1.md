@@ -1,9 +1,9 @@
 ---
 id: roman-pfac-sn-r1
-name: Roman PFAC SN-R1
+name: AT 2026amvp (Roman PFAC SN-R1)
 short_description: Live exploding infrared supernova rising >3.3 mag from empty sky (lead of 6 new Roman PFAC supernovae)
-subtitle: 4-band explosion (empty sky to 24.10 AB) · 6 new PFAC SNe · 0/6 split-half nulls · PID 1084
-claim: Six uncatalogued multi-band extragalactic supernovae/transients discovered via blind Level-2 pixel-subtraction across 0.0142 deg^2 of NASA Roman Space Telescope commissioning field PID 1084 (PFAC), led by PFAC-SN-R1, a live exploding supernova rising >3.3 mag from empty pre-explosion sky (F106 1.1 sigma, F184 0.4 sigma) to 24.10 AB across all 4 bands (F106/F129/F158/F184) at 0.61" from a 25.41 AB host galaxy.
+subtitle: AT 2026amvp · 4-band explosion (empty sky to 23.98 AB) · 6 new PFAC SNe · 0/6 split-half nulls · PID 1084
+claim: Six uncatalogued multi-band extragalactic supernovae/transients discovered via blind Level-2 pixel-subtraction across 0.0142 deg^2 of NASA Roman Space Telescope commissioning field PID 1084 (PFAC), led by AT 2026amvp (PFAC-SN-R1), a live exploding supernova rising >3.3 mag from empty pre-explosion sky (F106 1.1 sigma, F184 0.4 sigma) to 23.98 AB across all 4 bands (F106/F129/F158/F184) at 0.61" from a 25.41 AB host galaxy.
 claim_type: new discovery
 kind: supernova-candidate
 batch_count: 6
@@ -12,10 +12,13 @@ discoverer: Joshua Wolk (@WoshuaJolk)
 discovered_date: '2026-12-10'
 viewer: data-plot
 coords:
-  ra_deg: 263.039821
-  dec_deg: 73.055393
+  ra_deg: 263.039826
+  dec_deg: 73.055395
   epoch_mjd: 61375.1474
 identifiers:
+- AT 2026amvp
+- AT 2026amvq
+- AT 2026amvr
 - Roman PID 1084 PFAC-SN-R1
 - r0108413001001001004_0001_wfi01_f106
 images:
@@ -48,9 +51,9 @@ summary_rows:
 - label: null control
   value: 14 REAL vs 0/6 NULLs
   dim: 0 false positives in 6 split-half nulls · blind SN 149014 recovery (+7.1 sigma)
-- label: catalog check
-  value: 0 matches everywhere
-  dim: 0 Roman PFAC entries on live IAU TNS (1.5 deg cone) · empty in Gaia/PS1/WISE
+- label: IAU TNS
+  value: AT 2026amvp · amvq · amvr
+  dim: Official IAU TNS AT designations (2026-12-10) for GOLD trio R1-R3 (first in PFAC)
 - label: coords
   value: RA 263.0398° · Dec +73.0554°
   dim: Draco · PID 1084 PFAC Deep Field (5-sigma diff depth 26.73 AB)
@@ -146,8 +149,8 @@ known_check:
   - CatWISE2020
   - SkyBoT
   - Skydex
-  result: Zero Roman transients anywhere in the 1.5-deg PFAC field on live IAU TNS as of 2026-12-10 (all 12 Roman TNS reports to date are in Early HLTDS and Kepler) and zero catalog matches across all 6 coordinates in Gaia DR4, PS1 DR2, SIMBAD, NED, ALeRCE/ZTF, CatWISE, SkyBoT, and Skydex.
-reported_to: not yet (Skydex first public report; TNS submission pending follow-up / final astrometric checks)
+  result: Zero pre-existing Roman transients anywhere in the 1.5-deg PFAC field on live IAU TNS prior to our submission on 2026-12-10 (all 12 prior Roman TNS reports were in Early HLTDS and Kepler) and zero catalog matches across all 6 coordinates in Gaia DR4, PS1 DR2, SIMBAD, NED, ALeRCE/ZTF, CatWISE, SkyBoT, and Skydex.
+reported_to: 'IAU TNS (2026-12-10): AT 2026amvp (PFAC-SN-R1), AT 2026amvq (PFAC-SN-R2), AT 2026amvr (PFAC-SN-R3)'
 ---
 
 ## Evidence
@@ -158,11 +161,11 @@ reported_to: not yet (Skydex first public report; TNS submission pending follow-
 ## Measured
 Complete 6-object multi-band confirmed Roman PID 1084 (PFAC) supernova/transient batch (all 6 have 0 external catalog matches and 0 TNS hits):
 
-| ID | Tier | Patch | Dir | RA (deg) | Dec (deg) | Diff SNR (AB) | Key Multi-Band L2 Evolution (AB) | Chips | Host / Geometry |
+| ID / TNS | Tier | Patch | Dir | RA (deg) | Dec (deg) | Diff SNR (AB) | Key Multi-Band L2 Evolution (AB) | Chips | Host / Geometry |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **PFAC-SN-R1** | GOLD | P00 | RISE | 263.039821 | +73.055393 | 33.2s (24.83) | F106 1.1s -> 24.10 (26.3s); F129 25.63 -> 24.41 (19.0s); F158 1.5s -> 24.69 (24.5s); F184 0.4s -> 25.59 (7.3s) | WFI01,16,17,18 | 0.61" from 25.41 AB host; blue (-1.49) |
-| **PFAC-SN-R2** | GOLD | P02 | RISE | 264.251926 | +73.207573 | 43.7s (24.44) | Flat 34d (23.68->23.69) then F106 23.60->23.28 (10s); F129 23.68->23.23 (15s); F158 23.66->23.19 (17s) | 7 chips | Embedded in 23.6 AB host; FWHM 3.13->2.77 px |
-| **PFAC-SN-R3** | GOLD | P02 | RISE | 264.078856 | +73.242848 | 9.6s (26.21) | F129 0.7s (empty) -> 26.41 -> 24.90 (10.9s); F106 25.62->24.51 (12.6s); F158 26.21->25.32 (8.1s) | 5 chips | Off-center (+52 mas shift onto SN); blue (-1.73) |
+| **PFAC-SN-R1** (`AT 2026amvp`) | GOLD | P00 | RISE | 263.039826 | +73.055395 | 33.2s (23.98 F106) | F106 >25.57 (1.1s) -> 23.98 +/- 0.05 (28.9s); F129 25.63 -> 24.41; F158 >25.59 -> 24.69; F184 >25.64 -> 25.62 | WFI01,16,17,18 | 0.61" from 25.41 AB host; blue (-1.49) |
+| **PFAC-SN-R2** (`AT 2026amvq`) | GOLD | P02 | RISE | 264.251933 | +73.207570 | 43.7s (24.14 F158) | Flat 34d (F129 >25.78 host-sub) then host-sub F158 24.14 +/- 0.06 (19.0s); F129 24.12 +/- 0.07; F106 24.51 | 7 chips | Embedded in 23.6 AB host; FWHM 3.13->2.77 px |
+| **PFAC-SN-R3** (`AT 2026amvr`) | GOLD | P02 | RISE | 264.078809 | +73.242843 | 9.6s (24.90 F129) | F129 >25.76 (empty) -> 26.41 -> 24.90 +/- 0.17 (host-sub); F106 24.96 +/- 0.19; F158 25.79 +/- 0.29 | 5 chips | Off-center (+52 mas shift onto SN); blue (-1.73) |
 | **PFAC-SN-F1** | SILVER | P02 | FADE | 264.105278 | +73.260713 | 7.4s (25.95) | F158 25.61 (7.4s) -> 28.53 (0.5s, gone); F129 25.57 (6.0s) -> 26.71 (2.1s); F184 26.20 -> 27.53 | WFI02,03,11,17 | Hostless/faint host; clean 3-band vanish |
 | **PFAC-SN-R4** | SILVER | P01 | RISE | 263.819539 | +73.177974 | 8.2s (25.75) | F129 -1.5s (empty) -> 26.99 -> 25.72 (5.0s); F158 0.5s (empty) -> 26.57 -> 25.64 (8.0s) | WFI07,11 | Zero pre-explosion floor; 3/3 dithers |
 | **PFAC-VAR-R5** | SILVER | P00 | RISE | 263.009614 | +73.089024 | 7.5s (26.41) | F184 25.95 (4.5s) -> 24.99 (13.3s, -4.9s diff); F158 25.15 -> 24.60 (-5.1s diff); F106/129 steady ~24.5 | WFI01,13,16,17,18 | Red-IR rise (dusty SN or AGN); 1.32" neighbor |
@@ -201,3 +204,6 @@ Per-patch blind difference-imaging and split-half null control summary:
   ```bash
   python3 findings/code/roman-pfac-sn-r1/verify_pfac_supernovae.py --live
   ```
+
+## Corrections
+- `2026-12-10`: Registered GOLD trio on the IAU Transient Name Server as **`AT 2026amvp`** (`PFAC-SN-R1`), **`AT 2026amvq`** (`PFAC-SN-R2`), and **`AT 2026amvr`** (`PFAC-SN-R3`), with encircled-energy + bright-star chip-ZP + host-subtracted AB magnitudes and 3-band Gaia-tied centroids (`0.006"-0.021"` scatter).
