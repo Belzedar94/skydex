@@ -29,18 +29,6 @@ images:
     label: "PFAC-SN-R1 · F129 Day +36 Rising (WFI17 · 25.63 AB, 5.0 sigma)"
   - src: findings/assets/roman-pfac-sn-r1/r1_f106_diff.png
     label: "PFAC-SN-R1 · F106 Difference (Day +61 minus Day +09 · red = new SN)"
-  - src: findings/assets/roman-pfac-sn-r1/r2_f158_before.png
-    label: "PFAC-SN-R2 · F158 Day +00 Before (WFI11 · 23.66 AB host)"
-  - src: findings/assets/roman-pfac-sn-r1/r2_f158_exploded.png
-    label: "PFAC-SN-R2 · F158 Day +61 Exploded (WFI02 · 23.19 AB, +17 sigma)"
-  - src: findings/assets/roman-pfac-sn-r1/r2_f158_diff.png
-    label: "PFAC-SN-R2 · F158 Difference (Day +61 minus Day +00 · 43.7 sigma)"
-  - src: findings/assets/roman-pfac-sn-r1/r3_f129_before.png
-    label: "PFAC-SN-R3 · F129 Day +02 Before (WFI03 · 0.7 sigma empty, host to W)"
-  - src: findings/assets/roman-pfac-sn-r1/r3_f129_exploded.png
-    label: "PFAC-SN-R3 · F129 Day +61 Exploded (WFI17 · 24.90 AB, 10.9 sigma)"
-  - src: findings/assets/roman-pfac-sn-r1/r3_f129_diff.png
-    label: "PFAC-SN-R3 · F129 Difference (Day +61 minus Day +02 · 9.6 sigma)"
   cutout_label: ROMAN WFI F106 (1.06 um · N up, E left)
   fov_arcsec: 8.5
   survey: ps1

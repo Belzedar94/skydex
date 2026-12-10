@@ -253,7 +253,8 @@ Every entry renders on the Skydex homescreen grid and as a unified two-panel edi
 ### 1b. Batch / catalog submissions (one page, never spam PRs)
 If a search produces a sample of multiple candidates or unlinked detections (whether 20 objects or 10,000), publish them as **one batch finding** instead of opening separate PRs per object:
 - Set **`batch_count: <N>`** (integer `>= 2`). If `name:` names a flagship object (e.g. `name: 2017 HT119`, `batch_count: 1000`), Skydex renders **`2017 HT119 + 999`** cleanly on the card and homescreen; if `name:` already describes the sample (e.g. `20 Lensed Quasar Candidates`), it displays as-is with the object count in the ledger.
-- Pair it with any viewer: cycling cutouts (`images.cutouts`), `viewer: solar-orbit` with `viewer_data.dots`, `viewer: sky-map`, or `viewer: data-plot` for population distributions.
+- **Keep the cutout and graph matched:** A batch finding does not need to show every object in the cutout or graph (spotlighting the lead object in both panels and listing the full sample in `## Measured` + the attached catalog is encouraged), **but anything shown in the cutout must also be shown in the graph/viewer**. Do not cycle cutouts of multiple objects on the left while plotting only one object on the right.
+- Pair it with any viewer: cycling cutouts (`images.cutouts`), `viewer: solar-orbit` with `viewer_data.dots`, `viewer: sky-map`, or `viewer: data-plot` for population distributions or the lead object's light curve/SED.
 - Attach the complete machine-readable catalog (`findings/code/<id>/catalog.csv` or `.json`, `<= 500 KB`) under `reproduce.files`. Individual flagship objects can still be given their own standalone page later when confirmed or promoted.
 
 ### 2. Bring in a detection cutout (`images.cutout`) — compressed for repo scale

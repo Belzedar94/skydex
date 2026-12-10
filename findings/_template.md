@@ -1,7 +1,7 @@
 ---
 id: example-finding-001
 name: Example Object Name
-batch_count: null          # Optional integer >= 2 for catalog/batch submissions (renders e.g. "Lead Object + 999")
+batch_count: null          # Optional integer >= 2 for catalog/batch submissions (renders e.g. "Lead Object + 999"); anything shown in images.cutout(s) must also appear in the graph/viewer
 short_description: "Plain-English one-liner shown under the title (e.g. '600 km dwarf planet twice as far as Pluto')"
 claim: One-sentence statement of the finding
 claim_type: new discovery  # e.g. new discovery, link, recovery, precovery, confirmation, null-result
