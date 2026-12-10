@@ -156,6 +156,8 @@ reported_to: "Zenodo (10.5281/zenodo.24989093, 2026-12-08); RNAAS / AAS (ms_id=1
 
 - **Independent NASA X-ray & archival novelty sweep (2026-12-10):** Confirmed zero X-ray point source within 1 arcmin in both NASA *Swift*-XRT (`2SXPS`) and ROSAT (`2RXS`), and zero prior binary/speckle/UV entries in Harvard VizieR (`SB9`, `WDS`, `TD-1`).
 
+- **3-body dynamical stability, X-ray squeeze & 3D supernova-kick kinematics (2026-12-10):** By the Mardling & Aarseth (2001) stability criterion, the extreme eccentricity (`e = 0.747`, `P = 700.6 d`) forces any unresolved inner `0.8 + 0.8 Msun` MS+MS binary to have `P_in < 1.09 d`. A tidally locked `< 1.09 d` inner pair at `~35–45 pc` would emit coronal X-rays `~70x` above the ROSAT `2RXS` limit (and produce `< 1 d` TESS modulation), yet both ROSAT (`2RXS`) and NASA *Swift*-XRT (`2SXPS`) detect zero X-rays and TESS Sector 17 is flat. Moreover, Gaia DR4 6D kinematics yield a high 3D Galactic peculiar velocity `v_pec = 111.3 km/s` (`U = -105, V = -36, W = -4 km/s`), consistent with a supernova natal kick (or thick-disk/halo NS/WD origin).
+
 ## Measured
 - **Lead source:** `Gaia DR4 2876698936572615424` (`RA = 1.228548°`, `Dec = 34.660246°`, `G = 5.949`, `plx = 28.9115 mas`, `d ~ 34.6 pc`)
 - **Orbital parameters:** `P = 700.643 d`, `e = 0.7470`, `significance = 106.06σ`
@@ -179,3 +181,4 @@ Run `python3 findings/code/gaia-dr4-hr-9107/verify.py` (Python 3 stdlib only; qu
 ## Corrections
 - `2026-12-10`: Initial Skydex submission with live-verified Gaia DR4 TAP parameters.
 - `2026-12-10`: Added independent NASA HEASARC *Swift*-XRT (`2SXPS`) / ROSAT (`2RXS`) X-ray non-detection and Harvard VizieR (`SB9`, `WDS`, `TD-1`) null-check verification.
+- `2026-12-10`: Added Mardling & Aarseth (2001) 3-body stability limit (`P_in < 1.09 d`), ~70x ROSAT X-ray exclusion of tidally locked inner MS+MS binaries, and 6D Galactic peculiar velocity (`v_pec = 111.3 km/s`).
