@@ -14,7 +14,7 @@ discoverer: "Your Name (@github-handle)"
 discovered_date: "YYYY-MM-DD"
 
 # Declare the right-hand panel for skydex.org/<id> (cutout goes on the left automatically):
-#   solar-orbit  -> 3D Solar System view: fitted orbit (viewer_data.el + obs_jd), unlinked dots (viewer_data.dots), or both
+#   solar-orbit  -> 3D Solar System view: single orbit (viewer_data.el + obs_jd), multi-orbit batch (viewer_data.orbits or viewer_data.orbits_file CSV/JSON), unlinked dots (viewer_data.dots), or any combination
 #   data-plot    -> real measured graph: light curve, SED, spectrum, residuals (supply viewer_data.plot.series)
 #   sky-cutout   -> real telescope plate(s) only (auto-fetches PS1 / Legacy DR10 / DSS2 / unWISE from coords)
 #   sky-map      -> Mollweide all-sky footprints & points (supply viewer_data.sky_map)

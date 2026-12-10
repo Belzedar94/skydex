@@ -44,6 +44,7 @@ summary_rows:
     dim: "archival W84 astrometry"
 viewer_data:
   export_pill: "2 TNO candidates · archival DECam · high ecliptic latitude"
+  orbits_file: findings/code/decam-nsc-highlat-tnos-mpc-2026-11-17/orbits.json
   el:
     a: 45.274114
     e: 0.349035

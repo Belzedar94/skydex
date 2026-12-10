@@ -61,6 +61,7 @@ summary_rows:
     dim: "archival W84 astrometry"
 viewer_data:
   export_pill: "11 TNO candidates · archival DECam · PBFP08 a ≈ 310 AU"
+  orbits_file: findings/code/decam-archive-tnos-mpc-2026-11-15/orbits.json
   el:
     a: 309.88443
     e: 0.88144

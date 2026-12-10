@@ -32,6 +32,7 @@ summary_rows:
     dim: "listed in catalog.csv, column also_reported_by"
 viewer_data:
   export_pill: "407 TNOs and Centaurs · archival DECam, CFHT, HSC · lead GCT0136 retrograde"
+  orbits_file: findings/code/gct-archive-407-tnos/catalog.csv
   el:
     a: 214.669879
     e: 0.8938037

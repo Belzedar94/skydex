@@ -244,7 +244,8 @@ Every entry renders on the Skydex homescreen grid and as a unified two-panel edi
 ### 1. Choose the right-hand panel (`viewer:`)
 - **Solar System object or detection batch:** set `viewer: solar-orbit`.
   - With a fitted orbit: include `viewer_data.el` (`a, e, i, node, peri, M0, n, epoch`) and `viewer_data.obs_jd`.
-  - Without a fitted orbit (e.g. unlinked detections / tracklets): include `viewer_data.dots` as a list of `[ra_deg, dec_deg, r_au]`, `[ra_deg, dec_deg]` (uses `viewer_data.default_r_au`, default `45` AU), or `{ x, y, z }` heliocentric ecliptic AU. You can also supply both a flagship `el` and `dots` together.
+  - With **multiple fitted orbits** (batch catalogs): include `viewer_data.orbits` (inline list of `{ a, e, i, node, peri, label?, color? }`) **or** `viewer_data.orbits_file` pointing to a repo-relative CSV/JSON catalog (e.g. `findings/code/<id>/catalog.csv` with `a_au, e, i_deg, node_deg, peri_deg` or `orbits.json`). Skydex renders every orbit in 3D, the homepage tile, OG card, and PNG/video exports using its multi-orbit color palette (and overlays `viewer_data.el` on top if you also spotlight a lead object).
+  - Without a fitted orbit (e.g. unlinked detections / tracklets): include `viewer_data.dots` as a list of `[ra_deg, dec_deg, r_au]`, `[ra_deg, dec_deg]` (uses `viewer_data.default_r_au`, default `45` AU), or `{ x, y, z }` heliocentric ecliptic AU. You can also supply a flagship `el`, `orbits`/`orbits_file`, and `dots` together.
 - **Otherwise, provide real measured data for a graph:** set `viewer: data-plot` (alias: `graph`) and populate `viewer_data.plot` (`mode`: `timeseries | phase | spectrum | scatter`, `x_label`, `y_label`, optional `invert_y`, `x_log`, `y_ref`, `highlight_x`, and `series[*].points` as real `[x, y]` or `[x, y, yerr]` rows).
 - **Extended sky regions / coverage nulls:** set `viewer: sky-map` with `viewer_data.sky_map` (`footprints` and/or `points`).
 - **Pre-rendered custom figure:** if you already have a publication plot (e.g. FRB waterfall, MCMC corner plot, JWST stamp), set `viewer: figure` and attach it under `images.figure` (`<= 150 KB`).
@@ -283,7 +284,7 @@ We strongly encourage attaching a real detection cutout (when the survey's data-
 
 | `viewer:` | Required fields | Left panel | Right panel |
 |---|---|---|---|
-| `solar-orbit` | `viewer_data.el` + `obs_jd` or `viewer_data.dots` | Detection cutout (or live sky plate) | Interactive 3D orbit and/or Solar System dots |
+| `solar-orbit` | `viewer_data.el` + `obs_jd`, `viewer_data.orbits` / `orbits_file`, or `viewer_data.dots` | Detection cutout (or live sky plate) | Interactive 3D single/multi-orbit view and/or Solar System dots |
 | `data-plot` (`graph`) | `viewer_data.plot.series[*].points` | Detection cutout (or live sky plate) | Real-data plot (light curve / SED / spectrum / scatter) |
 | `sky-cutout` | `coords` or `images.cutout` | Detection cutout / survey plate | Second archival epoch (if `blink_surveys`) or single plate |
 | `sky-map` | `viewer_data.sky_map` | Optional cutout if `coords` set | Mollweide all-sky footprints & points |
