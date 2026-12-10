@@ -81,6 +81,20 @@ viewer_data:
   - 2460100.648067
   - 2460100.649468
   - 2460103.616512
+images:
+  cutouts:
+  - src: findings/assets/gct-archive-407-tnos/2019-04-05_VR.webp
+    label: "GCT0136 · DECam VR · 2019-04-05 · 380 s · S/N 26.7"
+    crosshair: [0.5, 0.5]
+  - src: findings/assets/gct-archive-407-tnos/2023-03-22_r.webp
+    label: "GCT0136 · DECam r · 2023-03-22 · 70 s · S/N 10.2"
+    crosshair: [0.5, 0.5]
+  - src: findings/assets/gct-archive-407-tnos/2023-04-27_r.webp
+    label: "GCT0136 · DECam r · 2023-04-27 · 70 s · S/N 14.1"
+    crosshair: [0.5, 0.5]
+  - src: findings/assets/gct-archive-407-tnos/2023-05-25_r.webp
+    label: "GCT0136 · DECam r · 2023-05-25 · 70 s · S/N 10.3"
+    crosshair: [0.5, 0.5]
 reproduce:
   command: null
   files:
@@ -138,3 +152,4 @@ AI disclosure: the search, the fits and the checks were run with AI agents (Clau
 ## Corrections
 - 2026-12-10: first posting.
 - 2026-12-10: added the ADES files sent to the MPC on 2026-12-10 (submissions 2026-12-10T20:12:25.155_0000COa5; 5 objects). MPC count updated to 56 of 407.
+- 2026-12-10: added DECam cutouts of the lead object GCT0136 (2019 and 2023, single exposures, object at the centre; each frame checked against an earlier exposure of the same spot without the object).
