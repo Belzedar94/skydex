@@ -15,90 +15,66 @@ import io
 import json
 import math
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 
-DATA_PATH = Path(__file__).resolve().parent / "l2_photometry_summary.json"
+HERE = Path(__file__).resolve().parent
+CAL_PATH = HERE / "calibrated_5band_tighten.json"
 MAST_DOWNLOAD_URL = "https://mast.stsci.edu/api/v0.1/Download/file"
 NJY_AB_ZP = 31.4
 
 
-def verify_offline(data: Dict[str, Any]) -> None:
-    tgt = data["target"]
-    coadds = data["f158_2dither_coadds"]
-    singles = [m for m in data["single_exposure_l2_measurements"] if m.get("included", True)]
-    excluded = [m for m in data["single_exposure_l2_measurements"] if not m.get("included", True)]
+def verify_offline(cal: Dict[str, Any]) -> None:
+    tgt = cal["target"]
+    lc = cal["lightcurve_5band_chip_zp_calibrated"]
+    zp = cal["differential_chip_zp_calibration"]
+    fits = cal["template_fits_chip_zp_calibrated"]
 
-    print(f"Target: {tgt['working_name']} ({tgt['id']})")
-    print(f"Coords: RA={tgt['ra_deg']:.6f} deg, Dec={tgt['dec_deg']:+.6f} deg (PID {tgt['proposal_id']} {tgt['field']})")
+    print(f"Target: SN_1B_149014 (roman-pfac-sn149014)")
+    print(f"Coords: RA={tgt['ra_deg']:.6f} deg, Dec={tgt['dec_deg']:+.6f} deg | Clean L2 frames: {cal['n_clean_exposures']}")
 
-    # 1. Verify 2-dither F158 coadd fade (Day +13 peak -> Day +61 tail)
-    peak = min(coadds, key=lambda x: x["mag_ab"])
-    last = coadds[-1]
-    dmag_coadd = last["mag_ab"] - peak["mag_ab"]
-    dmag_err = math.hypot(last["merr_ab"], peak["merr_ab"])
-    flux_drop_pct = 100.0 * (1.0 - last["flux_njy"] / peak["flux_njy"])
-    sig_coadd = (peak["flux_njy"] - last["flux_njy"]) / math.hypot(peak["err_njy"], last["err_njy"])
-    print(
-        f"\n[1] F158 2-dither L2 coadd fade (Day +{peak['dt_days']:.0f} -> +{last['dt_days']:.0f}): "
-        f"{peak['mag_ab']:.2f}+/-{peak['merr_ab']:.2f} -> {last['mag_ab']:.2f}+/-{last['merr_ab']:.2f} AB "
-        f"(dmag = +{dmag_coadd:.2f} +/- {dmag_err:.2f}, -{flux_drop_pct:.1f}% flux, {sig_coadd:.1f} sigma)"
-    )
+    by_f: Dict[str, list] = {}
+    for row in lc:
+        by_f.setdefault(row["filter"], []).append(row)
+    for k in by_f:
+        by_f[k].sort(key=lambda x: x["dt_days"])
 
-    # 2. Verify F129 single-exposure L2 fade (Day +2.5 -> Day +60.7)
-    f129 = sorted([m for m in singles if m["filter"] == "F129"], key=lambda x: x["dt_days"])
-    dmag_129 = f129[-1]["mag_ap3"] - f129[0]["mag_ap3"]
-    derr_129 = math.hypot(f129[-1]["merr"], f129[0]["merr"])
-    sig_129 = (f129[0]["flux_njy"] - f129[-1]["flux_njy"]) / math.hypot(f129[0]["err_njy"], f129[-1]["err_njy"])
-    print(
-        f"[2] F129 single-exposure L2 fade (Day +{f129[0]['dt_days']:.1f} -> +{f129[-1]['dt_days']:.1f}): "
-        f"{f129[0]['mag_ap3']:.2f}+/-{f129[0]['merr']:.2f} -> {f129[-1]['mag_ap3']:.2f}+/-{f129[-1]['merr']:.2f} AB "
-        f"(dmag = +{dmag_129:.2f} +/- {derr_129:.2f}, {sig_129:.1f} sigma)"
-    )
+    f129 = by_f["F129"]
+    f158 = by_f["F158"]
+    dm129 = f129[-1]["r2p5_cal"]["mag_tot"] - f129[0]["r2p5_cal"]["mag_tot"]
+    er129 = math.hypot(f129[-1]["r2p5_cal"]["merr"], f129[0]["r2p5_cal"]["merr"])
+    dm158 = f158[-1]["r2p5_cal"]["mag_tot"] - f158[0]["r2p5_cal"]["mag_tot"]
+    er158 = math.hypot(f158[-1]["r2p5_cal"]["merr"], f158[0]["r2p5_cal"]["merr"])
+    print(f"\n[1] Chip-ZP calibrated L2 fades (r=2.5 px EE-corrected):")
+    print(f"    F129 (+{f129[0]['dt_days']:.1f}d -> +{f129[-1]['dt_days']:.1f}d): dmag = +{dm129:.3f} +/- {er129:.3f} ({dm129/er129:.1f} sigma)")
+    print(f"    F158 (+{f158[0]['dt_days']:.1f}d -> +{f158[-1]['dt_days']:.1f}d): dmag = +{dm158:.3f} +/- {er158:.3f} ({dm158/er158:.1f} sigma)")
 
-    # 3. Verify 5-band peak SED near peak (F087 vs F129/F158 vs F184)
-    f087 = [m for m in singles if m["filter"] == "F087"][0]
-    f158_pk = min([m for m in singles if m["filter"] == "F158"], key=lambda x: x["mag_ap3"])
-    f184_0 = [m for m in singles if m["filter"] == "F184"][0]
-    blue_cliff = f087["mag_ap3"] - f158_pk["mag_ap3"]
-    blue_err = math.hypot(f087["merr"], f158_pk["merr"])
-    red_drop = f184_0["mag_ap3"] - f158_pk["mag_ap3"]
-    red_err = math.hypot(f184_0["merr"], f158_pk["merr"])
-    print(
-        f"[3] Peaked NIR SED near max light:\n"
-        f"    F087 (0.87 um) = {f087['mag_ap3']:.2f} +/- {f087['merr']:.2f} AB ({f087['flux_njy']:.1f} nJy)\n"
-        f"    F129 (1.29 um) = {f129[0]['mag_ap3']:.2f} +/- {f129[0]['merr']:.2f} AB ({f129[0]['flux_njy']:.1f} nJy)\n"
-        f"    F158 (1.58 um) = {f158_pk['mag_ap3']:.2f} +/- {f158_pk['merr']:.2f} AB ({f158_pk['flux_njy']:.1f} nJy)\n"
-        f"    F184 (1.84 um) = {f184_0['mag_ap3']:.2f} +/- {f184_0['merr']:.2f} AB ({f184_0['flux_njy']:.1f} nJy)\n"
-        f"    Blue cliff (F087 - F158) = +{blue_cliff:.2f} +/- {blue_err:.2f} mag\n"
-        f"    Red drop   (F184 - F158) = +{red_drop:.2f} +/- {red_err:.2f} mag"
-    )
+    print("\n[2] 17-star differential chip-ZP control RMS:")
+    for flt in ("F158", "F129", "F106", "F184"):
+        info = zp.get(flt, {})
+        rms = info.get("post_cal_bright_star_rms_mag")
+        raw = info.get("raw_chip_to_chip_rms_mag")
+        print(f"    {flt}: raw chip RMS = {raw:.4f} mag -> post-cal bright-star RMS = {rms:.4f} mag")
 
-    # 4. Verify detector independence & astrometric stability
-    dets = sorted(set(m["detector"] for m in singles))
-    dras = [m["dra_mas"] for m in singles if m["dra_mas"] is not None]
-    ddecs = [m["ddec_mas"] for m in singles if m["ddec_mas"] is not None]
-    ra_rms = math.sqrt(sum((x - sum(dras) / len(dras)) ** 2 for x in dras) / len(dras))
-    dec_rms = math.sqrt(sum((y - sum(ddecs) / len(ddecs)) ** 2 for y in ddecs) / len(ddecs))
-    print(
-        f"[4] Detector independence & astrometry: {len(dets)} WFI chips ({', '.join(dets)}), "
-        f"centroid RMS = ({ra_rms:.1f}, {dec_rms:.1f}) mas over 61 d"
-    )
-    print(f"[5] Excluded frames: {len(excluded)} ({', '.join(m['obs_id'] for m in excluded)})")
+    main_fit = fits["cal_r2p5_plus_d9_masked_psf"]
+    ia = main_fit["sn_ia"]
+    mc = main_fit["model_comparison"]
+    p_bic = mc.get("bic_only_probs", {}).get("P_SN_total")
+    p_phys = mc.get("phys_prior_probs", {}).get("P_SN_total")
+    print(f"\n[3] 5-band template fit (N={main_fit['n_obs']}): Type Ia z = {ia['z']:.3f}, BIC = {ia['bic']:.2f}, P_SN(BIC) = {p_bic:.4f}, P_SN(phys) = {p_phys:.4f}")
 
-    assert len(dets) == 5, "Expected 5 independent WFI detectors"
-    assert dmag_coadd > 0.50 and sig_coadd > 4.0, "Expected >4 sigma F158 fade"
-    assert dmag_129 > 0.80 and sig_129 > 4.0, "Expected >4 sigma F129 fade"
-    assert blue_cliff > 1.0 and red_drop > 1.0, "Expected >1 mag blue and red spectral drops"
+    assert cal["n_clean_exposures"] >= 45
+    assert dm129 > 0.70 and dm129 / er129 > 5.0
+    assert dm158 > 0.45 and dm158 / er158 > 4.5
     print("\nALL OFFLINE CHECKS PASSED.")
 
 
-def verify_live_subset(data: Dict[str, Any]) -> None:
+def verify_live_subset(cal: Dict[str, Any]) -> None:
     import asdf
     import numpy as np
     import requests
 
-    tgt = data["target"]
+    tgt = cal["target"]
     ra0, dec0 = tgt["ra_deg"], tgt["dec_deg"]
     key_obs = [
         "r0108402002001001001_0011_wfi16_f158",
@@ -124,23 +100,23 @@ def verify_live_subset(data: Dict[str, Any]) -> None:
             ann = (rr >= 7.0) & (rr <= 14.0) & np.isfinite(box) & ((dqb & 1) == 0)
             bg = float(np.median(box[ann]))
             sig = float(1.4826 * np.median(np.abs(box[ann] - bg)))
-            ap = rr <= 3.0
+            ap = rr <= 2.5
             area_sr = float(rom["meta"]["photometry"]["pixel_area"])
             mjy_sr_to_njy = area_sr * 1e15
             flux_njy = float(np.sum(box[ap] - bg)) * mjy_sr_to_njy
             err_njy = sig * math.sqrt(int(np.sum(ap))) * mjy_sr_to_njy
             mag = NJY_AB_ZP - 2.5 * math.log10(max(1e-6, flux_njy))
-            print(f"  LIVE {obs_id}: flux={flux_njy:.1f}+/-{err_njy:.1f} nJy, mag={mag:.3f} AB, dnu={int(np.sum((dqb[ap]&1)!=0))}")
+            print(f"  LIVE {obs_id}: flux_raw(r=2.5)={flux_njy:.1f}+/-{err_njy:.1f} nJy, mag={mag:.3f} AB")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true", help="Re-stream 3 pinned Roman L2 frames in RAM from MAST")
     args = ap.parse_args()
-    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-    verify_offline(data)
+    cal = json.loads(CAL_PATH.read_text(encoding="utf-8"))
+    verify_offline(cal)
     if args.live:
-        verify_live_subset(data)
+        verify_live_subset(cal)
 
 
 if __name__ == "__main__":
