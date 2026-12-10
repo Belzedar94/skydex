@@ -21,7 +21,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE
-ASSETS = HERE.parent.parent / "assets" / "elghamry-2-j141627"
+ASSETS = HERE.parent.parent / "assets" / "elg-2-j141627"
 FIGS = HERE
 FIGS.mkdir(exist_ok=True)
 

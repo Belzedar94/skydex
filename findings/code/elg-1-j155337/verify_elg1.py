@@ -22,7 +22,7 @@ from scipy.optimize import minimize
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE
-ASSETS = HERE.parent.parent / "assets" / "elghamry-1-j155337"
+ASSETS = HERE.parent.parent / "assets" / "elg-1-j155337"
 FIGS = HERE
 FIGS.mkdir(exist_ok=True)
 
