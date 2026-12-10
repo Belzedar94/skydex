@@ -155,6 +155,8 @@ reported_to: "RNAAS manuscript packaged (Paper 17, 2026-12-10)"
 - **Isolation & artifact rejection:** Zero Gaia neighbors within 5 arcsec (`nbrs5 = 0`), `ipd_frac_multi_peak = 0%`, and clean AllWISE infrared colors.
 - **Physical highlight:** 65932871892708480 (K-dwarf m1 = 0.73 Msun, m2 = 2.84 Msun, i = 87.8 deg) is independently confirmed at 13.1 sigma in blind Gaia DR4 EpochAstrometry with rock-flat TESS S43-S44 photometry (MAD = 0.55%).
 
+- **Independent NASA X-ray & TESS phase check (2026-12-10):** Confirmed zero X-ray point source within 1 arcmin for both systems in NASA *Swift*-XRT (`2SXPS`) and ROSAT (`2RXS`). For `65932871892708480` (`i = 87.8°`), periastron (`JD 2459520.93`) landed inside TESS Sector 44 (`68.5%` orbital phase coverage across S43–S44 at `0.55%` MAD), ruling out deep stellar eclipses across two-thirds of the orbit.
+
 ## Measured
 - **Lead source:** `Gaia DR4 5270815309109405696` (`RA = 120.159656°`, `Dec = -68.682173°`, `G = 15.169`, `plx = 1.0113 mas`, `d ~ 988.8 pc`)
 - **Orbital parameters:** `P = 48.327 d`, `e = 0.3175`, `significance = 10.97σ`
@@ -177,3 +179,4 @@ Run `python3 findings/code/gaia-dr4-mass-gap-bh-pair/verify.py` (Python 3 stdlib
 
 ## Corrections
 - `2026-12-10`: Initial Skydex submission with live-verified Gaia DR4 TAP parameters.
+- `2026-12-10`: Added independent NASA HEASARC *Swift*-XRT (`2SXPS`) / ROSAT (`2RXS`) X-ray non-detection for both systems and TESS S43–S44 orbital phase-coverage verification for `65932871892708480`.

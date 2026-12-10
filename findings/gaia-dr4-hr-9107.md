@@ -154,6 +154,8 @@ reported_to: "Zenodo (10.5281/zenodo.24989093, 2026-12-08); RNAAS / AAS (ms_id=1
 - **Isolation & artifact rejection:** Zero Gaia neighbors within 5 arcsec (`nbrs5 = 0`), `ipd_frac_multi_peak = 0%`, and clean AllWISE infrared colors.
 - **Physical highlight:** Flat TESS Sector 17 light curve, AllWISE W1-W3 = -0.045, nbrs5 = 0, a0 = 29.55 mas, f_M,ast = 0.627 Msun.
 
+- **Independent NASA X-ray & archival novelty sweep (2026-12-10):** Confirmed zero X-ray point source within 1 arcmin in both NASA *Swift*-XRT (`2SXPS`) and ROSAT (`2RXS`), and zero prior binary/speckle/UV entries in Harvard VizieR (`SB9`, `WDS`, `TD-1`).
+
 ## Measured
 - **Lead source:** `Gaia DR4 2876698936572615424` (`RA = 1.228548°`, `Dec = 34.660246°`, `G = 5.949`, `plx = 28.9115 mas`, `d ~ 34.6 pc`)
 - **Orbital parameters:** `P = 700.643 d`, `e = 0.7470`, `significance = 106.06σ`
@@ -176,3 +178,4 @@ Run `python3 findings/code/gaia-dr4-hr-9107/verify.py` (Python 3 stdlib only; qu
 
 ## Corrections
 - `2026-12-10`: Initial Skydex submission with live-verified Gaia DR4 TAP parameters.
+- `2026-12-10`: Added independent NASA HEASARC *Swift*-XRT (`2SXPS`) / ROSAT (`2RXS`) X-ray non-detection and Harvard VizieR (`SB9`, `WDS`, `TD-1`) null-check verification.
