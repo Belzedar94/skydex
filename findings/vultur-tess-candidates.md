@@ -10,14 +10,21 @@ kind: exoplanet transit candidates
 moving: false
 discoverer: "Gilang Adam (@bO-05)"
 discovered_date: "2026-12-01"
-viewer: sky-map
+viewer: data-plot
 images:
   cutout: null
+  cutouts:
+    - src: "findings/assets/vultur-tess-candidates/cutout-465453262.webp"
+      label: "DSS2 Red - TIC 465453262, flagship periodic (N up, E left)"
+    - src: "findings/assets/vultur-tess-candidates/cutout-262708210.webp"
+      label: "DSS2 Red - TIC 262708210, cleanest-core single (N up, E left)"
+    - src: "findings/assets/vultur-tess-candidates/cutout-208411530.webp"
+      label: "DSS2 Red - TIC 208411530, cleanest-core single (N up, E left)"
   cutout_label: null
-  fov_arcsec: 36
+  fov_arcsec: 216
   survey: auto
   blink_surveys: []
-  scale_label: null
+  scale_label: "216 arcsec field"
   figure: null
   figure_caption: null
 coords:
@@ -61,8 +68,13 @@ summary_rows:
   - label: status
     value: "candidates - no false-positive probability computed yet, not confirmed planets"
 viewer_data:
-  sky_map:
-    points: [[126.864841, -55.011185], [100.36868, -74.674063], [244.678515, -57.925838], [24.417758, -58.998987], [353.391657, -64.229806], [222.835988, -68.949645], [135.530923, -74.431208], [134.952084, -74.364158], [217.798658, -58.148658], [242.290866, -63.202374], [127.825268, -67.061774], [184.098855, -67.432379], [329.803623, -67.297827], [191.883234, -70.707931], [121.233208, -57.779963], [140.236722, -62.404634], [251.329601, -71.051105], [195.176421, -61.765742], [142.476048, -56.02898], [252.507267, -64.885181], [170.391399, -59.331043], [282.351744, -59.420591], [151.160928, -59.512807], [163.385412, -64.372591]]
+  plot:
+    mode: phase
+    x_label: "Phase (P = 1.32069 d)"
+    y_label: "Relative flux (ppm)"
+    series:
+      - label: "TIC 465453262 - QLP sectors 37+38, 120 phase bins (median)"
+        points: [[0.0, 727.8, 451.8], [0.0083, 1312.0, 449.2], [0.0167, 1116.6, 470.9], [0.025, 2124.4, 471.4], [0.0333, 230.9, 491.1], [0.0417, 540.9, 455.4], [0.05, 1172.1, 502.7], [0.0583, 1009.7, 485.7], [0.0667, 1757.9, 511.1], [0.075, 1881.5, 491.5], [0.0833, 1458.2, 432.1], [0.0917, 2119.5, 526.2], [0.1, 1524.7, 530.6], [0.1083, 1311.9, 541.0], [0.1167, 595.6, 537.7], [0.125, 1549.7, 474.9], [0.1333, 1737.4, 499.1], [0.1417, 110.9, 556.6], [0.15, 1899.5, 453.4], [0.1583, 1040.7, 526.6], [0.1667, 1718.4, 478.4], [0.175, 917.0, 452.5], [0.1833, 1530.3, 544.0], [0.1917, 491.3, 435.3], [0.2, 1284.4, 445.2], [0.2083, 714.8, 482.0], [0.2167, 968.6, 438.9], [0.225, 1231.4, 487.8], [0.2333, 1361.1, 473.5], [0.2417, 614.0, 439.7], [0.25, 41.7, 549.9], [0.2583, 1719.1, 401.2], [0.2667, 215.5, 450.4], [0.275, 1038.6, 517.2], [0.2833, 1283.5, 527.3], [0.2917, 477.9, 515.1], [0.3, 2211.8, 567.0], [0.3083, 1020.7, 497.0], [0.3167, 953.8, 508.8], [0.325, 747.1, 549.0], [0.3333, 1005.3, 483.8], [0.3417, 1545.9, 588.9], [0.35, 1511.3, 530.5], [0.3583, 871.2, 520.9], [0.3667, 1056.1, 581.6], [0.375, -192.8, 525.5], [0.3833, 2381.4, 551.6], [0.3917, 851.4, 514.4], [0.4, 953.0, 546.3], [0.4083, 260.1, 556.5], [0.4167, 181.7, 502.5], [0.425, -866.7, 489.4], [0.4333, -1294.9, 525.2], [0.4417, -3951.8, 543.1], [0.45, -5529.6, 467.5], [0.4583, -7373.1, 477.2], [0.4667, -8022.4, 513.2], [0.475, -12026.3, 498.5], [0.4833, -11561.9, 545.4], [0.4917, -13746.4, 520.5], [0.5, -15096.4, 521.7], [0.5083, -14518.6, 520.4], [0.5167, -13741.6, 507.3], [0.525, -13164.3, 513.9], [0.5333, -12373.7, 481.0], [0.5417, -11935.9, 474.1], [0.55, -9260.7, 543.5], [0.5583, -7205.4, 528.5], [0.5667, -5984.7, 537.0], [0.575, -4261.6, 526.9], [0.5833, -3338.3, 480.1], [0.5917, -1560.9, 539.2], [0.6, -1212.8, 485.6], [0.6083, 1176.5, 512.5], [0.6167, 850.9, 495.7], [0.625, 494.2, 444.9], [0.6333, 74.0, 553.6], [0.6417, 820.9, 506.7], [0.65, 1146.4, 501.6], [0.6583, 1194.2, 481.9], [0.6667, 1151.2, 467.2], [0.675, 397.1, 464.2], [0.6833, 612.4, 510.5], [0.6917, 580.4, 499.1], [0.7, 608.0, 544.7], [0.7083, 1323.9, 484.0], [0.7167, 1357.9, 444.0], [0.725, 1039.3, 486.7], [0.7333, 1069.4, 473.6], [0.7417, 1791.1, 475.8], [0.75, 1287.9, 511.2], [0.7583, 390.8, 531.9], [0.7667, 874.8, 457.6], [0.775, 528.0, 556.5], [0.7833, 1686.0, 480.2], [0.7917, 1049.6, 454.9], [0.8, 1709.0, 486.2], [0.8083, 971.1, 447.5], [0.8167, 761.7, 495.0], [0.825, 1501.4, 526.2], [0.8333, 1690.7, 469.7], [0.8417, 774.3, 481.1], [0.85, -202.7, 482.9], [0.8583, 743.0, 402.3], [0.8667, 1523.0, 510.5], [0.875, 1092.4, 441.2], [0.8833, 776.1, 493.2], [0.8917, 369.8, 505.5], [0.9, 2005.8, 445.1], [0.9083, 1453.3, 539.6], [0.9167, 701.8, 514.6], [0.925, 1231.7, 495.3], [0.9333, 796.6, 488.6], [0.9417, 970.0, 469.8], [0.95, 974.9, 498.4], [0.9583, 912.3, 490.7], [0.9667, 1319.9, 485.4], [0.975, 657.9, 563.1], [0.9833, 126.4, 468.7], [0.9917, 1267.4, 514.6]]
 reproduce:
   command: null
   files:
@@ -131,6 +143,8 @@ Depths, durations and SNR are pipeline measurements on SPOC/QLP light curves; pe
 | TIC 462454008 | single | single event at BTJD 1566.8885 | 4259.0 | 2.5 | 15.4 | 9 | 10.87 | no | CLEAN | 0.96 |
 | TIC 465453262 | periodic | P = 1.32069 d, 20.0 transits | 9208.0 | 3.17 | 43.2 | 10 | 9.52 | no | CLEAN |  |
 
+One cross-check worth recording: for the flagship periodic TIC 465453262, the public MAST QLP light curves (sectors 10 and 37+38 independently) fold to a dip of about 15,000 ppm, deeper than the pipeline's fitted 9,208 ppm in the table - the pipeline's own apertures dilute depths, so table depths should be read as conservative lower-end estimates, consistent with the control-test caveat in Inferred.
+
 Disclosed exceptions inside this batch: TIC 438467637 is an ephemeris-match SUSPECT (its odd transits are ~2.9x deeper than its even transits, consistent with an eclipsing binary at twice the measured period) and is the weakest member of the batch. TIC 235013992 (RUWE 3.98), TIC 363933313 (RUWE 3.02) and TIC 456609929 (RUWE 8.18, also a 2x-only TCE period match) have Gaia DR4 RUWE > 1.4 and are astrometric binary suspects. The 15-object cleanest core - no catalogue flag, no SPOC TCE, clean ephemeris - is: TIC 208411530, 230981701, 235013992, 262708210, 282090844, 291436895, 297958526, 314001570, 327669298, 341731802, 359278618, 438342844, 447447071, 462454008, 465453262 (TIC 235013992 keeps its RUWE caveat).
 
 ## Inferred
@@ -149,3 +163,4 @@ A second transit for any of the 18 singles (in later TESS sectors or archival da
 Public evidence repo (scan log, vetting tables, catalogue cross-matches, pipeline-gap register): https://github.com/bO-05/project-vultur-remeasurement - pinned commit in the reproduce block above. The attached catalog.csv is the complete 79-survivor ledger with per-object measurements and every flag applied through 2026-12-08. Parent sample: TIC v8.2, Tmag <= 13.0, 1,879,371 stars in 200 contiguous shards; light curves are public at MAST.
 
 ## Corrections
+2026-12-10 - Visual upgrade only: added DSS2 Red cutouts for three cleanest-core members and replaced the sky-map with the flagship periodic's phase-folded QLP light curve (TIC 465453262, sectors 37+38) as the data plot; added the QLP depth cross-check note in Measured. No measurements, membership, or claims changed.
