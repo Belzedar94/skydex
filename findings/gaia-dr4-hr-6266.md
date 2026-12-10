@@ -174,6 +174,7 @@ reported_to: "Zenodo (10.5281/zenodo.24964203, 2026-12-08); RNAAS / AAS (ms_id=1
 - **Clean isolation & photometry:** Zero Gaia DR4 neighbors within 5 arcsec (`nbrs5 = 0`), `vari_summary = False`, `vari_eclipsing_binary = False`, and AllWISE `W1 - W2 = +0.268`, `W1 - W4 = +0.071`.
 - **Zero optical flux ratio:** `gaiadr4.nss_masses_supp` (`combination_method = ASTROSPECTROSB1_M1`) measures `fluxratio = -0.0036 [-0.0208, +0.0139]`, consistent with a dark companion in the Gaia `G` band.
 - **Absent from official BH table:** Confirmed absent from `gaiadr4.bh_two_body_orbit` via live TAP query on 2026-12-10.
+- **Independent NASA X-ray non-detection:** Live HEASARC queries confirm zero X-ray point source within 1 arcmin in both the NASA *Swift*-XRT Point Source Catalog (`2SXPS`, covering 1,064 s of archival *Swift* exposure on MJD 56111, `obs_id 00043202001`/`00043203001`) and the Second ROSAT All-Sky Survey (`2RXS`), confirming the companion is X-ray quiet (dormant).
 
 ## Measured
 - **Position (ICRS, DR4 NSS):** `RA = 253.61225330° ± 0.0276 mas`, `Dec = -42.47892904° ± 0.0237 mas`
@@ -201,3 +202,4 @@ Run `python3 findings/code/gaia-dr4-hr-6266/verify_hr6266.py` (Python 3 stdlib o
 
 ## Corrections
 - `2026-12-10`: Initial Skydex submission with live-verified Gaia DR4 TAP parameters and same-day SIMBAD/BH-table check.
+- `2026-12-10`: Added independent NASA HEASARC *Swift*-XRT (`2SXPS`, 1,064 s archival exposure) and ROSAT (`2RXS`) X-ray non-detection verification.
