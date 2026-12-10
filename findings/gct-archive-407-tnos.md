@@ -1,0 +1,136 @@
+---
+id: gct-archive-407-tnos
+name: "GCT survey (lead: GCT0136)"
+batch_count: 407
+short_description: "407 distant Solar System objects found by one amateur in public telescope archives"
+claim: "407 trans-Neptunian objects and Centaurs, each with an orbit from at least two oppositions, found in public archival images (mainly DECam, plus CFHT MegaCam and Subaru HSC) and not identified with any known object at registration; 51 have been submitted to the MPC and 2 are now designated (2026 WM7, 2026 XB1)."
+claim_type: new discovery
+status: candidate
+kind: trans-neptunian-object-candidates
+moving: true
+discoverer: "Gioele Cerati (@gioelecerati)"
+discovered_date: "2026-10-30"
+viewer: solar-orbit
+identifiers:
+  - "GCT/GCP internal survey numbers (full list in catalog.csv)"
+  - "arXiv:2611.14330"
+summary_rows:
+  - label: objects
+    value: "407 with orbits from ≥ 2 oppositions"
+    dim: "median arc 4.8 yr · 3–76 nights each"
+  - label: classes
+    value: "125 hot classical · 68 scattered disk · 53 plutinos · 36 cold classical"
+    dim: "34 scattering · 27 detached · 24 other resonant · 11 Centaurs · 7 extreme TNOs · 6 Neptune Trojans · 2 retrograde"
+  - label: lead object
+    value: "GCT0136: retrograde, i 110°, a ≈ 208 AU (barycentric), q 22.8 AU"
+    dim: "Find_Orb, 38 positions 2015–2023, rms 0.10″"
+  - label: MPC
+    value: "51 of 407 submitted (Oct–Dec 2026)"
+    dim: "2 designated: 2026 WM7, 2026 XB1 · others pending"
+  - label: overlap
+    value: "13 also posted here by others"
+    dim: "listed in catalog.csv, column also_reported_by"
+viewer_data:
+  export_pill: "407 TNOs and Centaurs · archival DECam, CFHT, HSC · lead GCT0136 retrograde"
+  el:
+    a: 214.669879
+    e: 0.8938037
+    i: 110.38132
+    node: 198.54692
+    peri: 51.71898
+    M0: 358.98376039
+    n: 0.00031336
+    epoch: 2460103.5
+  obs_jd:
+  - 2457131.667968
+  - 2457133.680816
+  - 2457134.666703
+  - 2457134.669938
+  - 2458578.628477
+  - 2458584.762044
+  - 2458584.779547
+  - 2459291.772905
+  - 2459299.729025
+  - 2459299.73161
+  - 2460019.819043
+  - 2460019.820078
+  - 2460022.80846
+  - 2460022.809677
+  - 2460025.822703
+  - 2460031.800831
+  - 2460034.828973
+  - 2460037.754095
+  - 2460037.75531
+  - 2460043.776748
+  - 2460046.767053
+  - 2460061.734925
+  - 2460061.735977
+  - 2460062.67046
+  - 2460062.671674
+  - 2460064.752985
+  - 2460064.754398
+  - 2460076.703697
+  - 2460079.687351
+  - 2460082.666626
+  - 2460082.667661
+  - 2460085.674254
+  - 2460085.675469
+  - 2460089.676494
+  - 2460089.677515
+  - 2460100.648067
+  - 2460100.649468
+  - 2460103.616512
+reproduce:
+  command: null
+  files:
+    - path: findings/code/gct-archive-407-tnos/catalog.csv
+      label: "Catalog of the 407 objects: class, a, e, i, q, Q, node, argument of perihelion, H, arc, nights, MPC status, overlaps"
+  repo: "https://github.com/gioelecerati/OrbitSift/tree/v0.1.0"
+  data_inputs: "NOIRLab Astro Data Archive (DECam images, NSC DR2), CADC (CFHT MegaCam), SMOKA and HSC-SSP PDR (Subaru HSC); Rubin public alerts for a few arc extensions"
+credit:
+  observed_by: "Archival public programs: DECam/Blanco (W84, 372 objects), CFHT MegaCam (568, 67), Subaru HSC (T09, 35)"
+  measured_by: "Gioele Cerati"
+  found_by: "Gioele Cerati (@gioelecerati)"
+data:
+  survey: "DECam archival images 2013–2026, NOIRLab Source Catalog DR2, CFHT MegaCam and Subaru HSC archives"
+  release: "Public archive data as of Oct–Dec 2026"
+  usage_rules: "Public archival data; credit to the original programs, NOIRLab, CADC and NAOJ"
+known_check:
+  date: "2026-12-10"
+  sources: ["MPCORB.DAT and Distant.txt (MPC), MPC comet list, checked per object at registration (Oct–Dec 2026) with orbit fits counted", "Skydex findings (orbit and same-exposure position match, 2026-12-10)"]
+  result: "No identification with known numbered or designated objects at registration. 13 objects match candidates later or independently posted on Skydex by others (see catalog.csv)."
+reported_to: "MPC: 51 of 407 submitted (2 designated: 2026 WM7, 2026 XB1; the rest pending). The other 356: not yet."
+---
+
+## Evidence
+All objects come from my own linking of moving sources in public archival data, mostly DECam: the NOIRLab Source Catalog DR2 for 2013–2019 and my own catalogs of DECam images for 2020–2026, with CFHT MegaCam and Subaru HSC archives for other fields and for precoveries. Every link was refitted with Find_Orb (DE440) and kept only with a bound orbit at sub-arcsecond residuals (typically 0.05–0.15″).
+
+Since mid-November 2026, every new candidate and every unusual orbit was also checked on the images: a sum of the exposures along the predicted track, compared with off-track control sums, and a check that the source is absent from the same position on other nights. In the main DECam 2020–2026 run, control runs on shifted data gave 0 false links in 26,514 trials for the link classes that were kept.
+
+The method and the first part of the sample are described in arXiv:2611.14330. The linking code is public (OrbitSift).
+
+## Measured
+For each object, catalog.csv lists the orbital elements (a, e, i, longitude of node, argument of perihelion), H_V, the date range of the observations, the number of nights and positions, and the MPC submission status. The full 3D orbit is shown here only for the lead object, GCT0136 (heliocentric osculating elements from Find_Orb; the catalog gives barycentric elements).
+
+## Inferred
+Dynamical classes come from the osculating orbits, plus short integrations for the resonant and detached objects. They are marked "(provisional)" where the integration or the orbit is not yet decisive. Diameters assume an albedo between 0.05 and 0.15.
+
+## Confidence
+The orbits are well determined (≥ 2 oppositions). The identification check is a judgment based on counted orbit fits against the MPC catalogs. Some objects may have been designated by others after my check.
+
+## Left out
+- Mean anomalies, epochs and the measured positions are not published here, except for the lead object. The other objects keep their astrometry until it is submitted to the MPC.
+- Objects with a single opposition or an undetermined orbit (38) are not included.
+- Objects that turned out to be earlier sightings of objects designated by others (precoveries) are not included: they are not discoveries.
+
+## Open questions
+- Follow-up astrometry to confirm the extreme and retrograde orbits.
+- Long-term integrations to confirm the resonant classes.
+
+## Reproduce
+OrbitSift v0.1.0 (https://github.com/gioelecerati/OrbitSift, Zenodo record 24568670). Input data come from the public NOIRLab archive.
+
+AI disclosure: the search, the fits and the checks were run with AI agents (Claude and Gemini) under my direction. Every object was checked against the images and the MPC catalogs before registration.
+
+## Corrections
+- 2026-12-10: first posting.
