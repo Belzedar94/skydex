@@ -21,14 +21,12 @@ identifiers:
 images:
   cutout: findings/assets/roman-pfac-sn-r1/cutout.png
   cutouts:
-  - src: findings/assets/roman-pfac-sn-r1/r1_f106_exploded.png
-    label: "PFAC-SN-R1 · F106 Day +61 Exploded (WFI01 · 24.10 AB, 26.3 sigma)"
   - src: findings/assets/roman-pfac-sn-r1/r1_f106_before.png
     label: "PFAC-SN-R1 · F106 Day +09 Before (WFI18 · 1.1 sigma empty sky)"
   - src: findings/assets/roman-pfac-sn-r1/r1_f129_rising.png
     label: "PFAC-SN-R1 · F129 Day +36 Rising (WFI17 · 25.63 AB, 5.0 sigma)"
-  - src: findings/assets/roman-pfac-sn-r1/r1_f106_diff.png
-    label: "PFAC-SN-R1 · F106 Difference (Day +61 minus Day +09 · red = new SN)"
+  - src: findings/assets/roman-pfac-sn-r1/r1_f106_exploded.png
+    label: "PFAC-SN-R1 · F106 Day +61 Exploded (WFI01 · 24.10 AB, 26.3 sigma)"
   cutout_label: ROMAN WFI F106 (1.06 um · N up, E left)
   fov_arcsec: 8.5
   survey: ps1
