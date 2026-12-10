@@ -52,27 +52,29 @@ viewer_data:
     mode: timeseries
     x_label: Days Since First Roman Epoch (MJD 61314.42)
     y_label: Aperture Flux (nJy, r = 3 px)
-    y_suffix: ' nJy'
     x_min: -3
     x_max: 65
     y_min: 0
     y_max: 430
     legend_pos: top-right
     annotations:
-    - x: 13.0
-      y: 365
-      text: 'Peak: 25.06 AB (F158)'
-      align: center
-    - x: 12.8
-      y: 95
-      text: 'F087 optical cliff (26.19 AB)'
+    - x: 2.5
+      y: 371.25
+      text: 'Peak · 24.98 AB'
       align: left
-    - x: 60.8
-      y: 125
-      text: 'Day +61: -58% in F129'
+      color: '#2563eb'
+    - x: 12.81
+      y: 121.52
+      text: 'F087 optical cliff · 26.19 AB'
+      align: center
+      color: '#059669'
+    - x: 60.74
+      y: 154.51
+      text: '-58% by Day +61'
       align: right
+      color: '#2563eb'
     series:
-    - label: F158 1.58 um (2x L2 coadds)
+    - label: F158 · 1.58 um (2x L2)
       color: '#d97706'
       style: line+points
       points:
@@ -84,7 +86,7 @@ viewer_data:
         - 203.2
       - - 61.0
         - 190.5
-    - label: F129 1.29 um (L2 real pixels)
+    - label: F129 · 1.29 um (L2)
       color: '#2563eb'
       style: line+points
       points:
@@ -94,7 +96,7 @@ viewer_data:
         - 326.52
       - - 60.74
         - 154.51
-    - label: F184 1.84 um (L2 real pixels)
+    - label: F184 · 1.84 um (L2)
       color: '#9333ea'
       style: line+points
       points:
@@ -102,7 +104,7 @@ viewer_data:
         - 117.41
       - - 60.84
         - 86.1
-    - label: F087 0.87 um (peak optical check)
+    - label: F087 · 0.87 um (peak)
       color: '#059669'
       style: points
       points:
