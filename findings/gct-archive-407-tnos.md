@@ -25,7 +25,7 @@ summary_rows:
     value: "GCT0136: retrograde, i 110°, a ≈ 208 AU (barycentric), q 22.8 AU"
     dim: "Find_Orb, 38 positions 2015–2023, rms 0.10″"
   - label: MPC
-    value: "107 of 407 submitted (Oct–Dec 2026)"
+    value: "112 of 407 submitted (Oct–Dec 2026)"
     dim: "2 designated: 2026 WM7, 2026 XB1 · others pending"
   - label: overlap
     value: "13 also posted here by others"
@@ -110,6 +110,8 @@ reproduce:
       label: "ADES (PSV) as sent to the MPC, submission 2026-12-10T20:43:36.041_0000COaE: 19 objects (GCT0048, GCT0050, GCT0051, GCT0054, GCT0056, GCT0057, GCT0101, GCT0107, GCT0109, GCT0111, GCT0112, GCT0114, GCT0116, GCT0119, GCT0126, GCT0128, GCT0129, GCT0130, GCT0137) (rows of objects in this catalog only)"
     - path: findings/code/gct-archive-407-tnos/mpc_all_20261210_wave2_part4_part2_catalog_objects.psv
       label: "ADES (PSV) as sent to the MPC, submission 2026-12-10T20:43:43.068_0000COaF: 18 objects (GCT0138, GCT0148, GCT0159, GCT0160, GCT0161, GCT0162, GCT0163, GCT0164, GCT0172, GCT0191, GCT0203, GCT0205, GCT0210, GCT0213, GCT0225, GCT0232, GCT0389, GCT0419) (rows of objects in this catalog only)"
+    - path: findings/code/gct-archive-407-tnos/mpc_all_20261210_wave2_part5_part1_catalog_objects.psv
+      label: "ADES (PSV) as sent to the MPC, submission 2026-12-10T20:57:36.738_0000COaI: 5 objects (2026 XB1, GCT0110, GCT0220, GCT0338, GCT0367) (rows of objects in this catalog only)"
   repo: "https://github.com/gioelecerati/OrbitSift/tree/v0.1.0"
   data_inputs: "NOIRLab Astro Data Archive (DECam images, NSC DR2), CADC (CFHT MegaCam), SMOKA and HSC-SSP PDR (Subaru HSC); Rubin public alerts for a few arc extensions"
 credit:
@@ -124,7 +126,7 @@ known_check:
   date: "2026-12-10"
   sources: ["MPCORB.DAT and Distant.txt (MPC), MPC comet list, checked per object at registration (Oct–Dec 2026) with orbit fits counted", "Skydex findings (orbit and same-exposure position match, 2026-12-10)"]
   result: "No identification with known numbered or designated objects at registration. 13 objects match candidates later or independently posted on Skydex by others (see catalog.csv)."
-reported_to: "MPC: 107 of 407 submitted (2 designated: 2026 WM7, 2026 XB1; the rest pending). The other 300: not yet."
+reported_to: "MPC: 112 of 407 submitted (2 designated: 2026 WM7, 2026 XB1; the rest pending). The other 295: not yet."
 ---
 
 ## Evidence
@@ -164,3 +166,4 @@ AI disclosure: the search, the fits and the checks were run with AI agents (Clau
 - 2026-12-10: added the ADES files sent to the MPC on 2026-12-10 (submissions 2026-12-10T20:17:26.683_0000COa6; 10 objects). MPC count updated to 66 of 407.
 - 2026-12-10: added the ADES files sent to the MPC on 2026-12-10 (submissions 2026-12-10T20:30:27.399_0000COa8; 4 objects). MPC count updated to 70 of 407.
 - 2026-12-10: added the ADES files sent to the MPC on 2026-12-10 (submissions 2026-12-10T20:43:36.041_0000COaE, 2026-12-10T20:43:43.068_0000COaF; 37 objects). MPC count updated to 107 of 407.
+- 2026-12-10: added the ADES files sent to the MPC on 2026-12-10 (submissions 2026-12-10T20:57:36.738_0000COaI; 5 objects). MPC count updated to 112 of 407.
