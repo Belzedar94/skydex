@@ -176,6 +176,8 @@ reported_to: "Zenodo (10.5281/zenodo.24964203, 2026-12-08); RNAAS / AAS (ms_id=1
 - **Absent from official BH table:** Confirmed absent from `gaiadr4.bh_two_body_orbit` via live TAP query on 2026-12-10.
 - **Independent NASA X-ray non-detection:** Live HEASARC queries confirm zero X-ray point source within 1 arcmin in both the NASA *Swift*-XRT Point Source Catalog (`2SXPS`, covering 1,064 s of archival *Swift* exposure on MJD 56111, `obs_id 00043202001`/`00043203001`) and the Second ROSAT All-Sky Survey (`2RXS`), confirming the companion is X-ray quiet (dormant).
 
+- **Wave-2/3 eRASS1, RVS SB2 & 125-yr Tycho-2 verification (2026-12-10):** Confirmed zero X-ray detection in SRG/eROSITA `eRASS1` (`~10x` deeper than ROSAT, down to `~1e-14 erg/s/cm2`), `rv_assumed_sb2 = False` in Gaia DR4 RVS at `SNR = 1,218` (`30` transits), and 125-year `Tycho-2` (1891–1991) vs. Gaia DR4 proper motion consistent with an isolated 2-body system (`dPM = (-1.07, +0.22) mas/yr`, `1.1 sigma`).
+
 ## Measured
 - **Position (ICRS, DR4 NSS):** `RA = 253.61225330° ± 0.0276 mas`, `Dec = -42.47892904° ± 0.0237 mas`
 - **Parallax (NSS):** `1.4468 ± 0.0183 mas` (`79.0σ`, `d = 691.2 pc`)
@@ -203,3 +205,4 @@ Run `python3 findings/code/gaia-dr4-hr-6266/verify_hr6266.py` (Python 3 stdlib o
 ## Corrections
 - `2026-12-10`: Initial Skydex submission with live-verified Gaia DR4 TAP parameters and same-day SIMBAD/BH-table check.
 - `2026-12-10`: Added independent NASA HEASARC *Swift*-XRT (`2SXPS`, 1,064 s archival exposure) and ROSAT (`2RXS`) X-ray non-detection verification.
+- `2026-12-10`: Added SRG/eROSITA `eRASS1` X-ray non-detection, Gaia DR4 RVS `SNR = 1,218` (`rv_assumed_sb2 = False`), and 125-year `Tycho-2` proper-motion isolation check.

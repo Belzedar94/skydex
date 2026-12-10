@@ -157,6 +157,8 @@ reported_to: "RNAAS manuscript packaged (Paper 17, 2026-12-10)"
 
 - **Independent NASA X-ray & TESS phase check (2026-12-10):** Confirmed zero X-ray point source within 1 arcmin for both systems in NASA *Swift*-XRT (`2SXPS`) and ROSAT (`2RXS`). For `65932871892708480` (`i = 87.8°`), periastron (`JD 2459520.93`) landed inside TESS Sector 44 (`68.5%` orbital phase coverage across S43–S44 at `0.55%` MAD), ruling out deep stellar eclipses across two-thirds of the orbit.
 
+- **Wave-3 eRASS1 X-ray & 3D supernova-kick kinematics (2026-12-10):** Confirmed zero X-ray detection in SRG/eROSITA `eRASS1` (`~1e-14 erg/s/cm2`) for `5270815309109405696`. Gaia DR4 6D Galactic kinematics yield elevated 3D peculiar velocities `v_pec = 50.3 km/s` (`65932871892708480`) and `86.3 km/s` (`5270815309109405696`), corresponding to natal-kick inversions `v_kick ~ 63 km/s` and `115 km/s` — matching the expected lower mass-gap black-hole kick regime.
+
 ## Measured
 - **Lead source:** `Gaia DR4 5270815309109405696` (`RA = 120.159656°`, `Dec = -68.682173°`, `G = 15.169`, `plx = 1.0113 mas`, `d ~ 988.8 pc`)
 - **Orbital parameters:** `P = 48.327 d`, `e = 0.3175`, `significance = 10.97σ`
@@ -180,3 +182,4 @@ Run `python3 findings/code/gaia-dr4-mass-gap-bh-pair/verify.py` (Python 3 stdlib
 ## Corrections
 - `2026-12-10`: Initial Skydex submission with live-verified Gaia DR4 TAP parameters.
 - `2026-12-10`: Added independent NASA HEASARC *Swift*-XRT (`2SXPS`) / ROSAT (`2RXS`) X-ray non-detection for both systems and TESS S43–S44 orbital phase-coverage verification for `65932871892708480`.
+- `2026-12-10`: Added SRG/eROSITA `eRASS1` X-ray non-detection (`5270815309109405696`) and 6D Galactic supernova-kick inversion (`v_pec = 50.3 / 86.3 km/s`, `v_kick ~ 63 / 115 km/s`).

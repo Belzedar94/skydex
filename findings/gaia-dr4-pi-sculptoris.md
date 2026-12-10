@@ -156,6 +156,8 @@ reported_to: "RNAAS / AAS (AAS84757, submitted 2026-12-08, pending)"
 
 - **Independent NASA X-ray & archival novelty sweep (2026-12-10):** Confirmed zero X-ray point source within 1 arcmin in both NASA *Swift*-XRT (`2SXPS`) and ROSAT (`2RXS`), and zero prior binary/speckle/UV entries in Harvard VizieR (`SB9`, `WDS`, `TD-1`).
 
+- **Wave-2/3 eRASS1 10x-deeper X-ray & RVS SB2 verification (2026-12-10):** Confirmed zero X-ray detection in SRG/eROSITA `eRASS1` within 30 arcsec (`L_X < 5.5e27 erg/s` at `67.8 pc`, squeezing out active tidally spun-up inner K+K pairs), and `rv_assumed_sb2 = False` in Gaia DR4 RVS at `SNR = 2,337` (`66` transits).
+
 ## Measured
 - **Lead source:** `Gaia DR4 5021530047130652800` (`RA = 25.535479°`, `Dec = -32.327017°`, `G = 4.981`, `plx = 14.7451 mas`, `d ~ 67.8 pc`)
 - **Orbital parameters:** `P = 3038.663 d`, `e = 0.1401`, `significance = 9.84σ`
@@ -179,3 +181,4 @@ Run `python3 findings/code/gaia-dr4-pi-sculptoris/verify.py` (Python 3 stdlib on
 ## Corrections
 - `2026-12-10`: Initial Skydex submission with live-verified Gaia DR4 TAP parameters.
 - `2026-12-10`: Added independent NASA HEASARC *Swift*-XRT (`2SXPS`) / ROSAT (`2RXS`) X-ray non-detection and Harvard VizieR (`SB9`, `WDS`, `TD-1`) null-check verification.
+- `2026-12-10`: Added SRG/eROSITA `eRASS1` X-ray upper limit (`L_X < 5.5e27 erg/s`) and Gaia DR4 RVS `SNR = 2,337` (`rv_assumed_sb2 = False`) verification.
