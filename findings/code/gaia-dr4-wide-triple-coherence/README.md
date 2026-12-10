@@ -5,6 +5,7 @@ Companion analysis code, public-archive fetch pipeline, verified machine-readabl
 
 ## Committed Files
 
+- `paper.pdf` — Compiled 5-page ApJ-Letters-style research paper (185 KB).
 - `paper.tex` — Standalone 5-page ApJ-Letters-style LaTeX manuscript (builds `paper.pdf` cleanly with `pdflatex`).
 - `make_figures.py` — Generates the publication two-panel vector figure (`fig_coherence.pdf`) directly from `results.json`.
 - `fetch_catalogs.py` — End-to-end public-archive fetcher pulling ESA Gaia DR4 TAP (`gaiadr4.nss_resolved_pair`, `nss_two_body_orbit`, `gaia_source`, `ap_rvs`, `optical_pair`) and VizieR CfA (`J/MNRAS/506/2269/catalog`) to regenerate the full local CSV catalogs.
