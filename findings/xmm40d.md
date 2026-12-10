@@ -43,6 +43,9 @@ summary_rows:
   - label: arc
     value: "9.26 yr (2017-09-01 to 2026-12-02)"
     dim: "41 W84 + 6 X05 · 5 oppositions · RMS 0.165\""
+  - label: dynamics (200 Myr)
+    value: "25/25 survive +-100 Myr · q 37.4-42.8 AU · no Kozai/MMR"
+    dim: "Gladman 10-Myr (1.5 AU): nom 1.39 AU (6/25 Det), med 1.79 AU; P_om 22.9 Myr"
   - label: blind & null
     value: "63/63 positive · blind 2024 (26/26) & 2017 (4/4)"
     dim: "template -0.73 sigma · 160 nulls max +2.30 sigma"
@@ -163,7 +166,11 @@ reproduce:
     - path: findings/code/xmm40d/XMM40D_X05_Rubin.ades.psv
       label: "ADES v2022 PSV — 6 public Vera C. Rubin (X05) discovery alerts (Nov-Dec 2026)"
     - path: findings/code/xmm40d/verify_xmm40d.py
-      label: "Standalone verification script (counts, zero-singleton check, photometry)"
+      label: "Standalone verification script (counts, zero-singleton check, photometry, 200-Myr dynamics)"
+    - path: findings/code/xmm40d/hybrid_symplectic.c
+      label: "Hybrid Democratic Heliocentric symplectic + adaptive DOPRI5 C integrator (Sun+inner+JSUN)"
+    - path: findings/code/xmm40d/dynamics_100myr_summary.json
+      label: "Derived +-10 Myr MMR scan and +-100 Myr 25-clone secular stability metrics"
   repo: null
   data_inputs: "Public Vera C. Rubin / Fink LSST orphan alerts (X05, XMM-LSS) and public NOIRLab CTIO DECam (W84) InstCal FITS (2012B-0001 DES, 2024B-388081, 2024A-755342, 2024B-763968)"
 credit:
@@ -183,7 +190,7 @@ known_check:
     - "Gaia DR3 & Pan-STARRS DR2 (0/41 W84 static sources within 3.0\")"
     - "Skydex existing findings/*.md"
   result: "0 matches in JPL SBDB (3 objects in tight box all have q <= 37.8 AU and Delta-omega >= 28.7 deg), IMCCE SkyBoT, MPChecker, PCCP, or Skydex. 6/6 Rubin detections carry ssObjectId = 0."
-reported_to: "Prepared for direct MPC W84 zero-singleton submission & Rubin community coordination (2026-12-10)"
+reported_to: "DECam (W84) astrometry accepted for processing by the Minor Planet Center on 2026-12-10 (Submission ID 2026-12-10T08:33:19.132_0000COUx; 36 W84 obs across 12 nights, 4 oppositions, 0 X05; ACK 08:33:47 UTC). Observation checks are pending."
 ---
 
 ## Evidence
@@ -203,7 +210,10 @@ reported_to: "Prepared for direct MPC W84 zero-singleton submission & Rubin comm
 - **Photometry:** DECam PS1 AB `g = 23.98`, `r = 23.64`, `i = 23.35`, `z = 22.67` (`g - r = +0.35`, `r - i = +0.28`); Rubin `X05` `i = 23.24`, `z = 23.15`.
 
 ## Inferred
-- **Dynamical class:** Detached Extreme Trans-Neptunian Object (`a ~ 97 AU`, `q = 40.0 AU` well detached from Neptune, `Q = 153.5 AU`, `P = 950.5 yr`), caught just past perihelion (`r ~ 40.8 AU`, `M = 4.09 deg`).
+- **Dynamical class & 200-Myr hybrid symplectic stability (`[-100, +100] Myr`, 25 covariance clones, Sun+inner+JSUN):** `XMM40D` (`a = 96.71 AU`, `q = 39.97 AU`, `Q = 153.5 AU`, `P = 950.5 yr`) sits right on the **detached / weakly-diffusing eTNO boundary**:
+  - **Exact Gladman et al. (2008) 10-Myr forward test (`1.5 AU` absolute max–min threshold, `dt = 100 d`, `2-kyr` sampling):** The nominal orbit is formally **Detached** (`a_max - a_min = 1.386 AU < 1.5 AU`), while clone-by-clone across all `25` clones **`6/25` (`24%`) stay `< 1.5 AU` (Detached)** and **`19/25` (`76%`) exceed `1.5 AU`** (`median = 1.792 AU`, range `1.03–4.56 AU` — formally **Weakly Scattering**). Zero clones librate in any Neptune MMR (`0/25` across `5:1` to `6:1` up to 7th order).
+  - **200-Myr survival & `sqrt(t)` random-walk diffusion (`dt = 150 d`, `max|dE/E| = 2.07e-6`, `max|dL/L| = 8.17e-9`):** **`25/25` survive backward (`-100 Myr`) and `25/25` survive forward (`+100 Myr`)** with `0` close planetary encounters (`d_min(Neptune) = 6.14 AU`). Weak distant Neptune kicks drive stochastic diffusion (`median Δa = 5.37 AU` over `+100 Myr`, `3.00× ≈ √10` larger than at `10 Myr`; `9.36 AU` over `200 Myr`), while perihelion stays stably elevated in **`q = 37.39–42.79 AU`** (nominal `37.61–41.32 AU`; `20/25` clones strictly `> 38.0 AU` for all `200 Myr`).
+  - **Directly resolved apsidal circulation (no Kozai-Lidov lock):** Across `200 Myr` (zero extrapolation), `omega` directly completes **`8.0–9.9` full prograde cycles** across `25/25` clones (median `P_omega = 22.9 Myr`), `Omega` completes `~5.7` retrograde cycles (`P_Omega = 36.3 Myr`), and `varpi = Omega + omega` completes `~3.3` prograde cycles (`P_varpi = 63.0 Myr`); Kozai integral `H_K` is conserved to `1.22%` (`i = 18.5–28.4 deg`). Full figure at `findings/assets/xmm40d/xmm40d_100myr_dynamics.webp` and interactive plot in follow-up `symplectic-100myr-dynamics`.
 - **Physical size (not directly measured):** `H_r(0) = 7.54 +/- 0.05`, `H_V(0) = 7.68 +/- 0.04` -> **`D ~ 123 km`** (`p_V = 0.10`; `112-137 km` for `p_V = 0.08-0.12`, `100-194 km` for `p_V = 0.04-0.15`).
 - **2027 recovery (`X05`, Nov 1 2027):** RA `37.22064 deg`, Dec `-4.68438 deg` (`1-sigma = 0.070" x 0.029"`, `i ~ 23.36`).
 
@@ -215,8 +225,8 @@ High (computed multi-opposition blind verification: `63/63` DECam exposures posi
 - 5 single-exposure W84 nights dropped from `XMM40D_W84_NO_SINGLETONS.ades.psv` (leaving **36 obs across 12 tracklet nights spanning all 4 DECam oppositions 2017-2025**) and retained in `XMM40D_W84_FULL.ades.psv`.
 
 ## Open questions
-- Official MPC designation via W84 zero-singleton tracklet submission (`36` obs across 4 oppositions) and Rubin `X05` coordination.
-- Long-term dynamical integration to test whether XMM40D is permanently detached or near a high-order mean-motion resonance (`5:1` / `6:1`).
+- Official MPC observation checks and provisional designation following W84 zero-singleton tracklet submission (`2026-12-10T08:33:19.132_0000COUx`; 36 W84 obs across 12 nights, 0 `X05`) and Rubin `X05` coordination.
+- Gyr-scale stability and sensitivity of `varpi` precession to Galactic tides or any distant planetary perturber.
 
 ## Reproduce
 ```bash
@@ -225,3 +235,4 @@ python3 findings/code/xmm40d/verify_xmm40d.py
 
 ## Corrections
 - `2026-12-10`: Initial Skydex submission.
+- `2026-12-10`: Recorded MPC processing acknowledgement `2026-12-10T08:33:19.132_0000COUx` (ACK `08:33:47 UTC`, 36 `W84` obs across 12 nights, 0 `X05`; observation checks pending; status remains `candidate`) and added `±10 Myr` (Gladman+2008 `1.5 AU` clone-by-clone & MMR audit) and `±100 Myr` (25-clone secular/Kozai/survival) hybrid symplectic dynamics.

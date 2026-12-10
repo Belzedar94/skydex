@@ -247,7 +247,7 @@ known_check:
     - "Gaia DR3 & Pan-STARRS DR2 (0/53 W84 static sources within 3.0\")"
     - "Skydex existing findings/*.md"
   result: "0 matches in JPL SBDB, IMCCE SkyBoT, MPChecker, PCCP, or Skydex. 26/26 Rubin detections carry ssObjectId = 0."
-reported_to: "Prepared for direct MPC W84 zero-singleton submission & Rubin community coordination (2026-12-10)"
+reported_to: "DECam (W84) astrometry accepted for processing by the Minor Planet Center on 2026-12-10 (Submission ID 2026-12-10T08:33:22.114_0000COUy; 47 W84 obs across 17 nights, 4 oppositions, 0 X05; ACK 08:33:52 UTC). Observation checks are pending."
 ---
 
 ## Evidence
@@ -287,3 +287,4 @@ python3 findings/code/xmm38a/verify_xmm38a.py
 
 ## Corrections
 - `2026-12-10`: Initial Skydex submission.
+- `2026-12-10`: Recorded MPC processing acknowledgement `2026-12-10T08:33:22.114_0000COUy` (ACK `08:33:52 UTC`) for the DECam `W84` zero-singleton batch (47 obs across 17 nights, 0 `X05`). Observation checks are pending; status remains `candidate`.

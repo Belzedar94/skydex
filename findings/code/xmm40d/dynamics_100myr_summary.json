@@ -1,0 +1,196 @@
+{
+  "object": "XMM40D",
+  "integrator": "Democratic Heliocentric 2nd-order symplectic + adaptive DOPRI5 close-encounter handover (Sun+inner + J,S,U,N)",
+  "hires_10myr": {
+    "span_myr": [
+      -10.0,
+      10.0
+    ],
+    "n_clones": 25,
+    "alive_fwd_10myr": 25,
+    "alive_bwd_10myr": 25,
+    "max_dE_rel": 9.718553945829316e-07,
+    "max_dL_rel": 9.952523002247511e-11,
+    "enc_cnt_total": 0,
+    "gladman_10myr_fwd": {
+      "da_nom_au": 1.3857,
+      "da_median_au": 1.7918,
+      "da_min_max_au": [
+        1.0342,
+        4.5624
+      ],
+      "n_clones_da_lt_1p5AU": 6,
+      "dq_median_au": 1.0541,
+      "q_range_all_au": [
+        39.043,
+        40.576
+      ],
+      "i_range_all_deg": [
+        24.335,
+        26.053
+      ]
+    },
+    "gladman_10myr_bwd": {
+      "da_nom_au": 2.5614,
+      "da_median_au": 2.7749,
+      "da_min_max_au": [
+        1.7859,
+        4.0131
+      ],
+      "n_clones_da_lt_1p5AU": 0
+    },
+    "da_20myr_median_au": 3.0889,
+    "precession_rates_deg_per_myr": {
+      "domega_dt": 14.151,
+      "dOmega_dt": -9.301,
+      "dvarpi_dt": 4.85,
+      "P_omega_myr": 25.44,
+      "P_Omega_myr": 38.7,
+      "P_varpi_myr": 74.23
+    },
+    "kozai_integral_nom": {
+      "mean": 0.736332,
+      "rel_std": 0.00508324647375743
+    },
+    "dmin_neptune_all_au": 8.228,
+    "mmr_scan_10myr": {
+      "5:1": {
+        "a_res_au": 88.55,
+        "n_librating_fwd": 0,
+        "n_sticky_gt1p5Myr": 0,
+        "min_window_span_deg": 162.3
+      },
+      "11:2": {
+        "a_res_au": 94.36,
+        "n_librating_fwd": 0,
+        "n_sticky_gt1p5Myr": 0,
+        "min_window_span_deg": 321.0
+      },
+      "17:3": {
+        "a_res_au": 96.26,
+        "n_librating_fwd": 0,
+        "n_sticky_gt1p5Myr": 0,
+        "min_window_span_deg": 155.8
+      },
+      "23:4": {
+        "a_res_au": 97.2,
+        "n_librating_fwd": 0,
+        "n_sticky_gt1p5Myr": 0,
+        "min_window_span_deg": 168.5
+      },
+      "29:5": {
+        "a_res_au": 97.76,
+        "n_librating_fwd": 0,
+        "n_sticky_gt1p5Myr": 0,
+        "min_window_span_deg": 204.9
+      },
+      "35:6": {
+        "a_res_au": 98.14,
+        "n_librating_fwd": 0,
+        "n_sticky_gt1p5Myr": 0,
+        "min_window_span_deg": 164.3
+      },
+      "40:7": {
+        "a_res_au": 96.8,
+        "n_librating_fwd": 0,
+        "n_sticky_gt1p5Myr": 0,
+        "min_window_span_deg": 158.3
+      },
+      "41:7": {
+        "a_res_au": 98.41,
+        "n_librating_fwd": 0,
+        "n_sticky_gt1p5Myr": 0,
+        "min_window_span_deg": 342.6
+      },
+      "6:1": {
+        "a_res_au": 100.0,
+        "n_librating_fwd": 0,
+        "n_sticky_gt1p5Myr": 0,
+        "min_window_span_deg": 131.0
+      },
+      "16:3": {
+        "a_res_au": 92.45,
+        "n_librating_fwd": 0,
+        "n_sticky_gt1p5Myr": 0,
+        "min_window_span_deg": 334.5
+      }
+    }
+  },
+  "longterm_100myr": {
+    "span_myr": [
+      -100.0,
+      100.0
+    ],
+    "n_clones": 25,
+    "survived_fwd_100myr": 25,
+    "survived_bwd_100myr": 25,
+    "max_dE_rel": 2.066497053502074e-06,
+    "max_dL_rel": 8.16894546507851e-09,
+    "enc_cnt_total": 0,
+    "da_100myr_fwd": {
+      "nom": 3.7299,
+      "median": 5.3741,
+      "p16_p84": [
+        3.6557,
+        7.0937
+      ],
+      "min_max": [
+        2.6675,
+        11.5869
+      ]
+    },
+    "da_200myr_total": {
+      "nom": 8.3928,
+      "median": 9.3596,
+      "p16_p84": [
+        7.7429,
+        14.0978
+      ],
+      "min_max": [
+        5.8775,
+        26.9966
+      ],
+      "n_strictly_detached_da_lt_1p5_q_gt_38": 0,
+      "n_strictly_detached_100fwd": 0,
+      "n_mild_diff_1p5_to_5": 0,
+      "n_strong_diff_ge_5": 25
+    },
+    "secular_ranges_200myr": {
+      "q_nom_au": [
+        37.614,
+        41.321
+      ],
+      "q_all_clones_au": [
+        37.39,
+        42.788
+      ],
+      "e_nom": [
+        0.566,
+        0.6154
+      ],
+      "inc_nom_deg": [
+        20.183,
+        27.475
+      ],
+      "inc_all_clones_deg": [
+        18.531,
+        28.432
+      ]
+    },
+    "kozai_and_precession_200myr": {
+      "omega_circulating_clones": "25/25",
+      "P_omega_myr_med": 22.87,
+      "P_Omega_myr_med": 36.28,
+      "P_varpi_myr_med": 62.98,
+      "corr_q_inc_med": 0.453,
+      "HK_rel_std_med": 0.012208145601930415
+    },
+    "dmin_planets_200myr_au": [
+      37.408,
+      33.107,
+      28.993,
+      16.884,
+      6.139
+    ]
+  }
+}

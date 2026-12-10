@@ -8,6 +8,7 @@ opposition span, multi-exposure tracklet nights (zero-singleton check), and phot
 from __future__ import annotations
 
 import datetime as dt
+import json
 import statistics
 from collections import Counter
 from pathlib import Path
@@ -51,6 +52,17 @@ def main() -> None:
                 by_b.setdefault(r["band"].lstrip("L"), []).append(float(r["mag"]))
         print(f"  {label} median mags: " + ", ".join(f"{b}={statistics.median(v):.2f} (N={len(v)})" for b, v in sorted(by_b.items())))
     print("  Summary:", 'Retrograde 1:-1 Neptune co-orbital (a_bary=29.95 AU, i=136.32 deg, 11.72 yr arc, 7 opp stacked)')
+    dyn_p = HERE / "dynamics_100myr_summary.json"
+    if dyn_p.exists():
+        dyn = json.loads(dyn_p.read_text(encoding="utf-8"))
+        e2 = dyn["hires_2myr"]
+        e100 = dyn["longterm_100myr"]
+        print(f"  2-Myr high-res (51 clones): Uranus flyby median d_min={e2['uranus_min_dist_2myr_au']['bwd_median']:.3f} AU bwd / {e2['uranus_min_dist_2myr_au']['fwd_median']:.3f} AU fwd; "
+              f"dOmega/dt=+{e2['nodal_precession_local_deg_per_myr']:.1f} deg/Myr")
+        sf = e100["forward_100myr"]["end_states"].get("survived_100Myr", 0)
+        sb = e100["backward_100myr"]["end_states"].get("survived_100Myr", 0)
+        print(f"  200-Myr dynamics ([-100,+100] Myr, {e100['n_clones']} clones): "
+              f"survived {sb}/{e100['n_clones']} bwd & {sf}/{e100['n_clones']} fwd (tau_1/2 >> 100 Myr)")
 
 
 if __name__ == "__main__":

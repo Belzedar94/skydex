@@ -8,6 +8,7 @@ opposition span, multi-exposure tracklet nights (zero-singleton check), and phot
 from __future__ import annotations
 
 import datetime as dt
+import json
 import statistics
 from collections import Counter
 from pathlib import Path
@@ -51,6 +52,17 @@ def main() -> None:
                 by_b.setdefault(r["band"].lstrip("L"), []).append(float(r["mag"]))
         print(f"  {label} median mags: " + ", ".join(f"{b}={statistics.median(v):.2f} (N={len(v)})" for b, v in sorted(by_b.items())))
     print("  Summary:", 'Detached Extreme TNO (a_bary=96.71 AU, q=39.97 AU, Q=153.5 AU, i=24.72 deg, 9.26 yr arc, 5 opp)')
+    dyn_p = HERE / "dynamics_100myr_summary.json"
+    if dyn_p.exists():
+        dyn = json.loads(dyn_p.read_text(encoding="utf-8"))
+        x10 = dyn["hires_10myr"]
+        x100 = dyn["longterm_100myr"]
+        print(f"  Gladman+2008 10-Myr fwd (1.5 AU): nom={x10['gladman_10myr_fwd']['da_nom_au']:.3f} AU, "
+              f"med={x10['gladman_10myr_fwd']['da_median_au']:.3f} AU ({x10['gladman_10myr_fwd']['n_clones_da_lt_1p5AU']}/{x10['n_clones']} Detached)")
+        print(f"  200-Myr dynamics ([-100,+100] Myr, {x100['n_clones']} clones): "
+              f"survived {x100['survived_bwd_100myr']}/{x100['n_clones']} bwd & {x100['survived_fwd_100myr']}/{x100['n_clones']} fwd, "
+              f"q={x100['secular_ranges_200myr']['q_all_clones_au'][0]:.2f}-{x100['secular_ranges_200myr']['q_all_clones_au'][1]:.2f} AU, "
+              f"P_omega={x100['kozai_and_precession_200myr']['P_omega_myr_med']:.1f} Myr (circulating {x100['kozai_and_precession_200myr']['omega_circulating_clones']})")
 
 
 if __name__ == "__main__":

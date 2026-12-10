@@ -187,7 +187,7 @@ known_check:
     - "Gaia DR3 (19,556 stars) & Pan-STARRS DR2 (0/49 static sources within 3.0\")"
     - "Skydex existing findings/*.md"
   result: "0 matches in JPL SBDB (nearest 2020 BD155 is 9.8 deg away in longitude and 3.8 deg in Omega), IMCCE SkyBoT, MPChecker, PCCP, or Skydex. 10/10 Rubin detections carry ssObjectId = 0."
-reported_to: "Prepared for direct MPC W84 zero-singleton submission & Rubin community coordination (2026-12-10)"
+reported_to: "DECam (W84) astrometry accepted for processing by the Minor Planet Center on 2026-12-10 (Submission ID 2026-12-10T08:33:27.028_0000COV1; 33 W84 obs across 10 nights, 2 oppositions, 0 X05; ACK 08:34:16 UTC). Observation checks are pending."
 ---
 
 ## Evidence
@@ -229,3 +229,4 @@ python3 findings/code/xmm41c/verify_xmm41c.py
 
 ## Corrections
 - `2026-12-10`: Initial Skydex submission.
+- `2026-12-10`: Recorded MPC processing acknowledgement `2026-12-10T08:33:27.028_0000COV1` (ACK `08:34:16 UTC`) for the DECam `W84` zero-singleton batch (33 obs across 10 nights, 0 `X05`). Observation checks are pending; status remains `candidate`.

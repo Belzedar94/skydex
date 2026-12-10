@@ -177,7 +177,7 @@ known_check:
     - "MPC Isolated Tracklet File (ITF) replica cross-check by Anton Sibilev (2026-12-09)"
     - "Pan-STARRS DR2 (3\" static-source check at all 31 W84 epochs) & Gaia DR3"
   result: "0 catalogued matches in JPL SBDB (4 objects in the element box sit near perihelion at M~325-11 deg vs M=171 deg for VRG52A), IMCCE SkyBoT, MPChecker, or PCCP. Independent cross-check against an MPC database replica by Anton Sibilev confirmed that 44 of 126 Feb 2026 Rubin detections exist as unlinked MPC ITF (status I) observations, confirming the object is not yet linked or provisionally designated."
-reported_to: "MPC W84 zero-singleton tracklets ACCEPTED 2026-12-10 (receipt 2026-12-10T07:07:58.229_0000COUF; 10 W84 obs across 5 nights, 3 oppositions, 0 X05); SARC review requested; shared with Vera C. Rubin community (community.lsst.org) & Fink on 2026-12-09"
+reported_to: "DECam (W84) astrometry accepted for processing by the Minor Planet Center on 2026-12-10 (Submission ID 2026-12-10T07:07:58.229_0000COUF; 10 W84 obs across 5 nights, 3 oppositions, 0 X05; ACK 07:08:22 UTC). Observation checks are pending. SARC review requested; shared with Vera C. Rubin community (community.lsst.org) & Fink on 2026-12-09."
 ---
 
 ## Evidence
@@ -229,4 +229,4 @@ Both ADES v2022 PSV files (`findings/code/vrg52a/VRG52A_W84_3opp.ades.psv` and `
 
 ## Corrections
 - `2026-12-09`: Initial Skydex submission incorporating the 3-opposition DECam (`W84`) recovery, Rubin (`X05`) discovery alerts, and Anton Sibilev's independent 112-detection Rubin archive & MPC ITF verification.
-- `2026-12-10`: Updated `reported_to` with official MPC intake acceptance receipt `2026-12-10T07:07:58.229_0000COUF` for the zero-singleton 3-opposition DECam `W84` tracklet file (10 obs across 5 nights, 0 `X05`).
+- `2026-12-10`: Recorded MPC processing acknowledgement `2026-12-10T07:07:58.229_0000COUF` (ACK `07:08:22 UTC`) for the zero-singleton 3-opposition DECam `W84` tracklet batch (10 obs across 5 nights; observation checks pending; no Rubin `X05` observations covered by this receipt; supersedes earlier rejected receipt). Status remains `candidate`.

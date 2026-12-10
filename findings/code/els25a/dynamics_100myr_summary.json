@@ -1,0 +1,153 @@
+{
+  "object": "ELS25A",
+  "integrator": "Democratic Heliocentric 2nd-order symplectic + adaptive DOPRI5 close-encounter handover (Sun+inner + J,S,U,N)",
+  "hires_2myr": {
+    "span_myr": [
+      -2.0,
+      2.0
+    ],
+    "n_clones": 51,
+    "alive_bwd_2myr": 51,
+    "alive_fwd_2myr": 51,
+    "max_dE_rel": 2.9773836995336955e-07,
+    "max_dL_rel": 2.66423969118778e-12,
+    "enc_cnt_bwd": 407026,
+    "enc_cnt_fwd": 630350,
+    "current_1m1_capture": {
+      "nominal_start_kyr": -88.0,
+      "nominal_end_kyr": 104.0,
+      "nominal_duration_kyr": 192.0,
+      "start_kyr_p16_p50_p84": [
+        -150.0,
+        -76.0,
+        -64.0
+      ],
+      "end_kyr_p16_p50_p84": [
+        103.0,
+        104.0,
+        105.0
+      ],
+      "duration_kyr_p16_p50_p84": [
+        169.0,
+        179.0,
+        255.0
+      ],
+      "duration_kyr_min_max": [
+        166.0,
+        664.0
+      ],
+      "frac_clones_captured_ge_100kyr": 1.0
+    },
+    "uranus_min_dist_2myr_au": {
+      "bwd_median": 0.0772,
+      "bwd_p16_p84": [
+        0.0384,
+        0.1373
+      ],
+      "fwd_median": 0.0733,
+      "fwd_p16_p84": [
+        0.0417,
+        0.1714
+      ],
+      "frac_bwd_lt_Rhill_0p47": 1.0,
+      "frac_fwd_lt_Rhill_0p47": 1.0
+    },
+    "neptune_min_dist_2myr_au": {
+      "bwd_median": 5.578,
+      "fwd_median": 6.219
+    },
+    "n_clones_recaptured_1m1_fwd_2myr": 5,
+    "mean_coorbital_time_frac_4myr": 0.615,
+    "nodal_precession_local_deg_per_myr": 129.866
+  },
+  "longterm_100myr": {
+    "span_myr": [
+      -99.97532845995893,
+      99.97532845995893
+    ],
+    "n_clones": 31,
+    "max_dE_rel": 1.758298658244412e-06,
+    "max_dL_rel": 7.866809172999833e-09,
+    "enc_cnt_total": 30597585,
+    "forward_100myr": {
+      "median_lifetime_myr": 100.0,
+      "iqr_lifetime_myr": [
+        100.0,
+        100.0
+      ],
+      "nominal_lifetime_myr": 100.0,
+      "nominal_status": "survived_100Myr",
+      "survival_fraction": {
+        "1Myr": 1.0,
+        "2Myr": 1.0,
+        "5Myr": 1.0,
+        "10Myr": 1.0,
+        "20Myr": 1.0,
+        "50Myr": 1.0,
+        "100Myr": 1.0
+      },
+      "end_states": {
+        "survived_100Myr": 31
+      },
+      "ever_jupiter_crossing_q_lt_5p2": "0/31",
+      "ever_saturn_crossing_q_lt_10": "3/31",
+      "ever_flipped_prograde_i_lt_90": "0/31",
+      "ever_scattered_a_gt_100AU": "1/31",
+      "dmin_median_au": [
+        13.3268,
+        7.865,
+        3.3371,
+        0.0135,
+        0.0315
+      ]
+    },
+    "backward_100myr": {
+      "median_lifetime_myr": 100.0,
+      "iqr_lifetime_myr": [
+        100.0,
+        100.0
+      ],
+      "nominal_lifetime_myr": 100.0,
+      "nominal_status": "survived_100Myr",
+      "survival_fraction": {
+        "1Myr": 1.0,
+        "2Myr": 1.0,
+        "5Myr": 1.0,
+        "10Myr": 1.0,
+        "20Myr": 1.0,
+        "50Myr": 1.0,
+        "100Myr": 1.0
+      },
+      "end_states": {
+        "survived_100Myr": 31
+      },
+      "ever_jupiter_crossing_q_lt_5p2": "0/31",
+      "ever_saturn_crossing_q_lt_10": "2/31",
+      "ever_flipped_prograde_i_lt_90": "0/31",
+      "ever_scattered_a_gt_100AU": "0/31",
+      "dmin_median_au": [
+        13.1157,
+        7.6274,
+        2.8176,
+        0.0155,
+        0.0295
+      ]
+    },
+    "niku_drac_plane": {
+      "dOmega_dt_deg_per_myr_med": 151.68,
+      "dOmega_dt_p16_p84": [
+        141.61,
+        161.61
+      ],
+      "P_Omega_myr_med": 2.37,
+      "time_in_25deg_corridor_fwd_myr_med": 0.18,
+      "time_in_25deg_corridor_bwd_myr_med": 0.18,
+      "total_plane_coherence_myr_med": 0.35
+    },
+    "recurrent_retrograde_zones_fwd": {
+      "revisit_1m1_neptune_after_1Myr": "28/31",
+      "visit_1m1_uranus_zone": "0/31",
+      "visit_1m2_neptune_zone": "1/31"
+    }
+  }
+}

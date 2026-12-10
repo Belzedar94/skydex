@@ -37,9 +37,9 @@ summary_rows:
   - label: orbit (bary)
     value: "a 29.95 AU · e 0.336 · i 136.32 deg (RETROGRADE)"
     dim: "q 19.87 AU · Q 40.02 AU · P 163.8 yr · Omega 250.48 deg"
-  - label: dynamics
-    value: "Temporary 1:-1 Neptune co-orbital (>=173 kyr)"
-    dim: "5/5 clones librate phi* (P_lib 66.2 kyr); Niku/Drac plane"
+  - label: dynamics (200 Myr)
+    value: "31/31 survive +-100 Myr · 1:-1 capture med 3.6 Myr"
+    dim: "32.4 Myr cumulative in 1:-1 (200 Myr); Uranus-triggered; dOm/dt +130 deg/Myr"
   - label: arc
     value: "11.72 yr (2014-12-17 to 2026-09-05)"
     dim: "47 X05 + 23 W84 · 7 opp stacked · RMS 0.146\""
@@ -209,7 +209,11 @@ reproduce:
     - path: findings/code/els25a/ELS25A_X05_Rubin.ades.psv
       label: "ADES v2022 PSV — 47 public Vera C. Rubin (X05) alerts (26 nights, Nov 2025-Jan 2026)"
     - path: findings/code/els25a/verify_els25a.py
-      label: "Standalone verification script (counts, zero-singleton check, photometry)"
+      label: "Standalone verification script (counts, zero-singleton check, photometry, 200-Myr dynamics)"
+    - path: findings/code/els25a/hybrid_symplectic.c
+      label: "Hybrid Democratic Heliocentric symplectic + adaptive DOPRI5 C integrator (Sun+inner+JSUN)"
+    - path: findings/code/els25a/dynamics_100myr_summary.json
+      label: "Derived +-2 Myr (51-clone) and +-100 Myr (31-clone) dynamical stability & resonance metrics"
   repo: null
   data_inputs: "Public Vera C. Rubin / Fink LSST orphan alerts (X05, ELAIS-S1) and public NOIRLab CTIO DECam (W84) InstCal FITS (DES 2014-2018 & 2025-2026 programs)"
 credit:
@@ -229,7 +233,7 @@ known_check:
     - "Gaia DR3 (all-sky static-star veto: 0/23 within 3.0\", nearest 9.4\") & Legacy Surveys DR10"
     - "Skydex existing findings/*.md"
   result: "0 matches in JPL SBDB (none of the 16 known i >= 100 deg, q >= 10 AU bodies match), IMCCE SkyBoT, MPChecker, PCCP, or Skydex. 47/47 Rubin detections carry ssObjectId = 0."
-reported_to: "Prepared for direct MPC W84 zero-singleton submission & Rubin community coordination (2026-12-10)"
+reported_to: "DECam (W84) astrometry accepted for processing by the Minor Planet Center on 2026-12-10 (Submission ID 2026-12-10T08:33:16.446_0000COUv; 10 W84 obs across 4 nights, 2025-2026, 0 X05; ACK 08:34:00 UTC). Observation checks are pending."
 ---
 
 ## Evidence
@@ -251,8 +255,10 @@ reported_to: "Prepared for direct MPC W84 zero-singleton submission & Rubin comm
 - **Rubin `X05` photometry (`r_h ~ 25.0 AU`):** `g = 24.32`, `r = 23.73`, `i = 23.46`, `z = 23.06` (`g - r = +0.59`, `r - i = +0.27`, `g - i = +0.86`).
 
 ## Inferred
-- **Retrograde `1:-1` Neptune co-orbital resonance (200-kyr 5-body symplectic integration, 5/5 covariance clones):** Barycentric `a = 29.947 AU` sits within `0.015 AU` of Neptune (`29.962 AU`). All `5/5` clones show temporary capture into Neptune's retrograde `1:-1` co-orbital resonance starting `~73 kyr` ago and persisting past `+100 kyr` (`>= 173 kyr` continuous capture), with coherent libration of the Morais & Namouni (2013) resonant angle `phi* = M - lambda_N + Omega - omega` across `[-150.8, +48.9] deg` (`P_lib = 66.2 kyr`) and minimum Neptune distance `8.97 AU`.
-- **Orbital plane:** Its ascending node (`Omega = 250.48 deg`) lies directly inside the Chen et al. (2016) Niku/Drac retrograde orbital plane between `(471325) Taowu` (`243.9 deg`) and `(528219) 2008 KV42` (`261.1 deg`).
+- **Multi-scale retrograde `1:-1` Neptune co-orbital dynamics (hybrid Democratic Heliocentric symplectic + adaptive `DOPRI5` close-encounter handover, Sun+inner+JSUN):**
+  - **Uranus-triggered Myr-scale capture (`[-2, +2] Myr`, 51 covariance clones, `dt = 50 d`, 1.04M `DOPRI5` handovers):** Because `ELS25A`'s ascending node sits at `r_asc = 20.09 AU` (within `0.9 AU` of Uranus), `100%` of clones undergo Uranus Hill-sphere encounters (`median d_min = 0.077 AU` bwd / `0.073 AU` fwd). In the nominal orbit, a `~0.10 AU` Uranus flyby at `t ~ -88 kyr` injects `ELS25A` from `a ~ 33.4 AU` into Neptune's `1:-1` co-orbital resonance, where `phi* = M - lambda_N + Omega - omega` executes coherent libration cycles (`P_lib ~ 66 kyr`) punctuated by single-cycle separatrix slips while `omega` stays locked near `~346 deg`. Across all 51 clones, **`100%` remain co-orbital at `+200 kyr`**, **`67%` at `+1 Myr`**, and **`59%` at `+2 Myr`**.
+  - **200-Myr longevity & recurrent `1:-1` stickiness (`[-100, +100] Myr`, 31 clones, `dt = 120 d`, `30.6M` `DOPRI5` handovers, `max|dE/E| = 1.76e-6`, `max|dL/L| = 7.87e-9`):** **`31/31` (`100%`) survive bound** both backward (`-100 Myr`) and forward (`+100 Myr`, `tau_1/2 >> 100 Myr`), with **`0/31` ejections, `0/31` Jupiter-crossing orbits (`q < 5.2 AU`), and `0/31` prograde flips** (`i = 114.1–179.9 deg`, `q = 5.74–30.72 AU`), protected by high retrograde encounter speeds (`v_rel ~ 12.5 km/s`). Untruncated across `200 Myr`, the present continuous `1:-1` capture episode has **median duration `3.60 Myr`** (`IQR 0.57–7.94 Myr`, max `15.8 Myr`), and clones spend a **median cumulative `32.4 Myr` out of `200 Myr` (`16%`, max `89.7 Myr`)** inside Neptune's `1:-1` co-orbital zone (`28/31` revisit `1:-1` past `+1 Myr`). Full figure at `findings/assets/els25a/els25a_100myr_dynamics.webp` and interactive plot in follow-up `symplectic-100myr-dynamics`.
+- **Transient Niku/Drac orbital plane membership & JPL SBDB uniqueness:** Its ascending node (`Omega = 250.48 deg`) currently sits directly inside the Chen et al. (2016) Niku/Drac plane between `(471325) Taowu` (`243.9 deg`) and `(528219) 2008 KV42` (`261.1 deg`), but under pure 4-giant-planet perturbations `Omega` precesses prograde at **`+129.9 deg/Myr`** (`P_Omega ~ 2.4–2.8 Myr`), crossing the `+/-25 deg` corridor in only **`~0.35 Myr`**. In JPL SBDB (queried 2026-12-10), all 10 known retrograde bodies with `a in [28, 32] AU` are low-perihelion Damocloids/comets (`q <= 7.62 AU`), making `ELS25A` (`q = 19.87 AU`) the **first high-perihelion retrograde `1:-1` Neptune co-orbital candidate** and the innermost of all 11 known `i >= 90 deg, q >= 15 AU` bodies (`5.7 AU` inside Taowu).
 - **Physical size (not directly measured):** `H_r(G=0.15) = 9.48`, `H_V = 9.72` -> **`D ~ 53.5 km`** (`p_V = 0.08`; `43.7-61.8 km` for `p_V = 0.06-0.12`, `39.1-75.7 km` for `p_V = 0.04-0.15`).
 
 ## Confidence
@@ -264,8 +270,8 @@ High (computed multi-opposition blind verification + 12-year physical inverse-sq
 - In `ELS25A_W84_FULL.ades.psv` (23 obs), 4 nights are multi-exposure tracklets (`10` obs in 2025-2026, isolated into `ELS25A_W84_NO_SINGLETONS.ades.psv`) while 13 historical DES nights are single-exposure nights reserved for SARC archival review.
 
 ## Open questions
-- Official MPC designation via W84 tracklet submission + SARC review of the 2014-2018 DES archival precoveries and Rubin `X05` linkage.
-- Longer-term (Myr-scale) symplectic stability and comparison with known retrograde Neptune co-orbitals / Niku-Drac plane members.
+- Official MPC observation checks and provisional designation following W84 zero-singleton tracklet submission (`2026-12-10T08:33:16.446_0000COUv`; 10 W84 obs across 4 nights, 0 `X05`) + SARC review of the 2014-2018 DES archival precoveries and Rubin `X05` linkage.
+- Gyr-scale dynamical lifetime (`tau_1/2 >> 100 Myr`) and sensitivity of its retrograde nodal precession to Galactic tides or any distant planetary perturber.
 
 ## Reproduce
 ```bash
@@ -274,3 +280,4 @@ python3 findings/code/els25a/verify_els25a.py
 
 ## Corrections
 - `2026-12-10`: Initial Skydex submission.
+- `2026-12-10`: Recorded MPC processing acknowledgement `2026-12-10T08:33:16.446_0000COUv` (ACK `08:34:00 UTC`, 10 `W84` obs across 4 nights, 0 `X05`; observation checks pending; status remains `candidate`) and added `±2 Myr` (51-clone) & `±100 Myr` (31-clone, 30.6M adaptive `DOPRI5` handovers) hybrid symplectic dynamics plus live JPL SBDB comparative context.
