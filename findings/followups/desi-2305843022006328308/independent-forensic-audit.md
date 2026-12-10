@@ -3,7 +3,7 @@ parent: desi-2305843022006328308
 id: independent-forensic-audit
 title: Independent multi-archive audit strengthens HVS case and narrows compact-binary window
 kind: audit
-author: Joshua Wolk (@joshuawolk)
+author: Joshua Wolk (@WoshuaJolk)
 date: 2026-12-09
 summary: Independent checks of SPARCL DESI DR1 pixels, Gaia DR3/DR4 TAP, differential PS1 DR2 (2009-2014), ZTF, IRSA SED, and 3D orbits confirm the +503 km/s single-lined F star, rule out WD/1.4 Msun NS circular binaries, and refine the disk kick to 551-696 km/s.
 evidence:
