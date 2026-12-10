@@ -13,8 +13,8 @@ discoverer: Joshua Wolk (@WoshuaJolk)
 discovered_date: '2026-12-02'
 viewer: data-plot
 coords:
-  ra_deg: 292.18
-  dec_deg: 24.42
+  ra_deg: 2.6297967
+  dec_deg: 56.2951055
   epoch_mjd: 58760.0
 identifiers:
 - Gaia DR4 420785642573832576
@@ -22,7 +22,7 @@ images:
   cutout: findings/assets/gaia-blackout-420/cutout.webp
   cutout_label: PAN-STARRS1 COLOR PHOTO (N up, E left)
   fov_arcsec: 33.7
-  scale_label: 10" (~14,000 AU)
+  scale_label: 10" (~4,200 AU)
 summary_rows:
 - label: depth
   value: 94% blackout
@@ -34,7 +34,7 @@ summary_rows:
   value: 130 Gaia DR4 + 1835 ZTF zr
   dim: independent space + ground
 - label: coords
-  value: RA 292.1800° · Dec +24.4200°
+  value: RA 2.6298° · Dec +56.2951°
 viewer_data:
   export_pill: 94% blackout (135 days) · Gaia + ZTF
   plot:
@@ -4014,8 +4014,9 @@ reported_to: not yet
 ---
 
 ## Evidence
-Independent space-based (Gaia DR4 G-band) and ground-based (ZTF DR23 zr-band) epoch photometry both record a coherent ~94% flux drop (6% light remaining) lasting ~135 days between October 2019 and February 2020, returning cleanly to the flat 11.2-year baseline before and after.
+Independent space-based (Gaia DR4 G-band) and ground-based (ZTF DR23 zr-band) epoch photometry both record a coherent ~94% flux drop (6% light remaining) lasting ~135 days between October 2019 and February 2020, followed by a secondary episode of brief dips between May and November 2020 and otherwise flat baseline photometry across 2014–2025.
 
 ## Measured
 - Baseline magnitudes: G0 = 17.8173 mag (Gaia DR4), r0 = 18.2918 mag (ZTF zr).
 - Real photometry points plotted: all Gaia DR4 G-band and ZTF zr epochs from `420_gaia_ep_phot.json` and `ztf_snad_and_sed_420785642573832576.json`.
+- Erratum (2026-12-09): Coordinates and distance scale bar corrected from the originally posted RA 292.1800°, Dec +24.4200° and 10" (~14,000 AU) to the Gaia DR4 Cassiopeia position (RA 2.6297967°, Dec +56.2951055°, ~420 pc, where 10" ≈ 4,200 AU) matching the Pan-STARRS1 cutout.
