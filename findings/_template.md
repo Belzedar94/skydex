@@ -25,8 +25,13 @@ viewer: data-plot
 # Compress to 512x512 WebP q=82 or JPEG q=85 (<= 150 KB) under findings/assets/<id>/
 # If cutout is omitted, skydex automatically fetches a live public cutout from coords.
 images:
-  cutout: null             # e.g. "findings/assets/example-finding-001/cutout.webp"
+  cutout: null             # e.g. "findings/assets/example-finding-001/cutout.webp" (upload clean pixels; Skydex draws a native center crosshair when moving: false)
   cutout_label: null       # e.g. "DECam r-band · 2025-07-02 (N up, E left)"
+  # cutouts:               # Optional multi-epoch sequence; for moving: true, pass per-frame native crosshair: [x, y] in 0..1 (or { ra_deg, dec_deg })
+  #   - src: "findings/assets/example-finding-001/epoch1.webp"
+  #     label: "2025-07-02 · r"
+  #     crosshair: [0.50, 0.50]
+  # crosshair: true        # Defaults to true when moving: false, false when moving: true; accepts bool, [x, y] in 0..1, or { ra_deg, dec_deg }
   fov_arcsec: 36           # Angular width of cutout in arcseconds
   survey: auto             # auto | ps1 | legacy | dss2 | unwise (used when cutout is null)
   blink_surveys: []        # e.g. ["dss2", "ps1", "legacy", "unwise"]

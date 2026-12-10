@@ -268,6 +268,16 @@ We strongly encourage attaching a real detection cutout (when the survey's data-
   # Or Python Pillow:
   python3 -c 'from PIL import Image; Image.open("raw_stamp.png").convert("RGB").resize((512,512)).save("findings/assets/<id>/cutout.webp", "WEBP", quality=82, method=6)'
   ```
+- **Crosshairs on cutouts (`images.crosshair` and per-frame `crosshair`):**
+  - For **stationary findings (`moving: false`)**, Skydex draws its native vector crosshair at the center automatically — upload **clean raw cutouts** without baking a second crosshair or circle into the pixels. Set `images.crosshair: false` only if your cutout already carries baked-in annotations, or `images.crosshair: [x, y]` (`0..1` from top-left) for an off-center feature.
+  - For **moving findings (`moving: true`)**, Skydex suppresses the static center crosshair by default so it never clashes with a moving target. To use Skydex's native crosshair cleanly (recommended over baking marks into `.webp` pixels), upload clean frames and add per-frame `crosshair` coordinates to each entry in `images.cutouts`:
+    ```yaml
+    images:
+      cutouts:
+        - src: findings/assets/<id>/epoch1.webp
+          label: "2026-09-30 16:38 UTC"
+          crosshair: [0.76, 0.52]   # normalized [x, y] in 0..1 from top-left (or { ra_deg, dec_deg } for N-up E-left tangent stamps)
+    ```
 - **No custom cutout?** Leave `images.cutout` empty and include `coords: { ra_deg, dec_deg }` — Skydex will automatically pull a real live public cutout from Pan-STARRS1, Legacy Survey DR10, DSS2, or unWISE (and let viewers blink epochs via `images.blink_surveys`).
 - **No cutout and no point coordinates?** Skydex cleanly displays only the orbit, graph, or sky-map without an empty left box.
 
