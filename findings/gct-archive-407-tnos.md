@@ -25,7 +25,7 @@ summary_rows:
     value: "GCT0136: retrograde, i 110°, a ≈ 208 AU (barycentric), q 22.8 AU"
     dim: "Find_Orb, 38 positions 2015–2023, rms 0.10″"
   - label: MPC
-    value: "56 of 407 submitted (Oct–Dec 2026)"
+    value: "66 of 407 submitted (Oct–Dec 2026)"
     dim: "2 designated: 2026 WM7, 2026 XB1 · others pending"
   - label: overlap
     value: "13 also posted here by others"
@@ -102,6 +102,8 @@ reproduce:
       label: "Catalog of the 407 objects: class, a, e, i, q, Q, node, argument of perihelion, H, arc, nights, MPC status, overlaps"
     - path: findings/code/gct-archive-407-tnos/mpc_all_20261210_wave2_part2_part1.psv
       label: "ADES (PSV) as sent to the MPC, submission 2026-12-10T20:12:25.155_0000COa5: 5 objects (GCT0049, GCT0052, GCT0053, GCT0118, GCT0208)"
+    - path: findings/code/gct-archive-407-tnos/mpc_all_20261210_wave2_part1_part1.psv
+      label: "ADES (PSV) as sent to the MPC, submission 2026-12-10T20:17:26.683_0000COa6: 10 objects (GCT0098, GCT0113, GCT0174, GCT0177, GCT0185, GCT0199, GCT0238, GCT0314, GCT0373, GCT0416)"
   repo: "https://github.com/gioelecerati/OrbitSift/tree/v0.1.0"
   data_inputs: "NOIRLab Astro Data Archive (DECam images, NSC DR2), CADC (CFHT MegaCam), SMOKA and HSC-SSP PDR (Subaru HSC); Rubin public alerts for a few arc extensions"
 credit:
@@ -116,7 +118,7 @@ known_check:
   date: "2026-12-10"
   sources: ["MPCORB.DAT and Distant.txt (MPC), MPC comet list, checked per object at registration (Oct–Dec 2026) with orbit fits counted", "Skydex findings (orbit and same-exposure position match, 2026-12-10)"]
   result: "No identification with known numbered or designated objects at registration. 13 objects match candidates later or independently posted on Skydex by others (see catalog.csv)."
-reported_to: "MPC: 56 of 407 submitted (2 designated: 2026 WM7, 2026 XB1; the rest pending). The other 351: not yet."
+reported_to: "MPC: 66 of 407 submitted (2 designated: 2026 WM7, 2026 XB1; the rest pending). The other 341: not yet."
 ---
 
 ## Evidence
@@ -153,3 +155,4 @@ AI disclosure: the search, the fits and the checks were run with AI agents (Clau
 - 2026-12-10: first posting.
 - 2026-12-10: added the ADES files sent to the MPC on 2026-12-10 (submissions 2026-12-10T20:12:25.155_0000COa5; 5 objects). MPC count updated to 56 of 407.
 - 2026-12-10: added DECam cutouts of the lead object GCT0136 (2019 and 2023, single exposures, object at the centre; each frame checked against an earlier exposure of the same spot without the object).
+- 2026-12-10: added the ADES files sent to the MPC on 2026-12-10 (submissions 2026-12-10T20:17:26.683_0000COa6; 10 objects). MPC count updated to 66 of 407.
