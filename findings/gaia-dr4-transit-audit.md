@@ -2,8 +2,8 @@
 id: gaia-dr4-transit-audit
 name: "TESS Transit Audit of 60 Bright Gaia DR4 Exoplanet Candidates (Project VULTUR)"
 batch_count: 60
-short_description: "60 bright Gaia DR4 candidates folded in TESS: 4 eclipse (stellar-mass), 45 depth-limited, 11 inconclusive"
-claim: "Of the 60 brightest Gaia DR4 astrometric exoplanet candidates with periods 1-30 d (G <= 12, Tmag <= 12.5), 4 eclipse at the Gaia period in TESS light curves and all 4 are stellar-mass eclipsing binaries, 45 show no transit down to a measured 3-sigma depth limit (median 113 ppm) below the shallowest plausible transit for the implied companion, and 11 are inconclusive. Non-transits are geometry, not refutations of the Gaia solutions."
+short_description: "60 bright Gaia DR4 candidates folded in TESS: 4 eclipse, 45 depth-limited, 11 inconclusive"
+claim: "Of the 60 brightest Gaia DR4 astrometric exoplanet candidates with periods 1-30 d (G <= 12, Tmag <= 12.5), 4 eclipse at the Gaia period in TESS light curves (2 with stellar-mass Gaia companions, 1 with a brown-dwarf-range mass floor, 1 with planetary-mass Gaia bounds but an on-target eclipse and secondary - see Corrections), 45 show no transit down to a measured 3-sigma depth limit (median 113 ppm) below the shallowest plausible transit for the implied companion, and 11 are inconclusive. Non-transits are geometry, not refutations of the Gaia solutions."
 claim_type: audit
 status: candidate
 kind: transit audit of Gaia DR4 candidates
@@ -40,7 +40,7 @@ summary_rows:
   - label: sample
     value: "60 brightest Gaia DR4 astrometric exoplanet candidates, period 1-30 d, G <= 12, Tmag <= 12.5 (from 9,595 candidates; 140 period/brightness-eligible)"
   - label: result
-    value: "4 eclipse at the Gaia period (all stellar-mass EBs), 45 no transit to measured depth limits, 11 inconclusive"
+    value: "4 eclipse at the Gaia period (3 centroid-clean, 1 inconclusive), 45 no transit to measured depth limits, 11 inconclusive"
   - label: controls
     value: "10 known TOI planets: 8/10 depths recovered within factor 3; 10 field stars: 0/10 false alarms"
   - label: status
@@ -86,16 +86,20 @@ light curves at the Gaia period for the 60 brightest astrometric candidates with
 
 ## Result
 
-- **4 of 60 eclipse at the Gaia period.** All four are stellar-mass systems, so these are
-  eclipsing-binary confirmations of Gaia candidates, not planets:
+- **4 of 60 eclipse at the Gaia period.** Two have stellar-mass Gaia companions and are
+  eclipsing-binary confirmations; the other two have substellar Gaia mass bounds (below):
   - Gaia-ASOI-07908 / TIC 256640207, P = 1.183 d, primary 194,861 ppm, secondary 119,515 ppm,
     companion mass about 1.14 solar masses. Fold plotted above.
   - Gaia-ASOI-07766 / TIC 240671326, P = 5.515 d, primary 38,671 ppm, secondary 4,334 ppm,
     companion mass lower bound 0.52 solar masses.
   - Gaia-ASOI-08151 / TIC 287887120, P = 1.629 d, primary 16,442 ppm, secondary 22,533 ppm
-    (broad box).
+    (broad box). Gaia companion mass is a lower bound only: 0.046 solar masses, no upper bound.
   - Gaia-ASOI-07751 / TIC 446089922, P = 1.438 d, primary 7,281 ppm, secondary 2,972 ppm
-    (broad box).
+    (broad box). Gaia companion mass bounds are planetary: 0.0075-0.0114 solar masses
+    (7.9-12.0 Jupiter masses), yet the eclipse is on-target with a secondary, and per-sector
+    fold depth is unstable (2,526 / 24,040 / 45,723 ppm). Either Gaia's bounds are wrong here
+    or the astrometric solution mis-weighs a luminous companion. This is the one system in the
+    audit that warrants spectroscopic follow-up.
 - **45 of 60 show no transit**, with a measured 3-sigma depth limit (median 113 ppm across the
   59 targets with light curves) below the shallowest plausible transit for the implied companion.
   This is geometry, not refutation: inclination is known for 21 of 60, and the impact parameter
@@ -127,3 +131,16 @@ parameters, fold metrics, depth limits, and per-target verdict reasons is attach
 audit.csv.
 
 Audit run by Project VULTUR (Gilang Adam), an independent search of NASA's public TESS archive.
+
+## Corrections
+
+- 2026-12-11: the original claim "all 4 are stellar-mass" was wrong against this entry's own
+  ledger and is corrected above: TIC 256640207 (1.144 solar masses) and TIC 240671326 (lower
+  bound 0.522) are stellar; TIC 287887120 has a 0.046 solar-mass lower bound only; TIC 446089922
+  has planetary-mass bounds (7.9-12.0 Jupiter masses). Centroid vetting added the same day
+  (TESSCut/SPOC difference imaging, CLEAN = offset < 0.5 px and < 3 sigma): TIC 256640207 CLEAN
+  (0.008 px, 0.2 arcsec), TIC 240671326 CLEAN (0.211 px, 4.4 arcsec), TIC 446089922 CLEAN
+  (0.056 px, 1.2 arcsec), TIC 287887120 INCONCLUSIVE (0.208 px, 4.4 arcsec, 12.5 sigma formal;
+  inside one pixel, not neighbour-EB scale, but not centroid-clean). No eclipse sits on a
+  neighbour at pixel scale. Gaia neighbour census within 1 px not checked (Gaia TAP unreachable
+  that day).
