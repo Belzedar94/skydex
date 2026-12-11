@@ -648,6 +648,10 @@
       "at": "2026-12-11T03:56:28Z",
       "sha": "dfbab63"
     },
+    "gaia-dr4-comovers-to-spectroscopic-ultracool-dwarfs": {
+      "at": "2026-12-11T23:08:51Z",
+      "sha": "1342d37"
+    },
     "gaia-dr4-compact-object-claims-audit": {
       "at": "2026-12-11T20:37:57Z",
       "sha": "c4f956b"
