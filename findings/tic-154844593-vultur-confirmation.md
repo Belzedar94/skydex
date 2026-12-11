@@ -3,7 +3,7 @@ id: tic-154844593-vultur-confirmation
 name: "Independent QLP confirmation of TIC 154844593"
 batch_count: null
 short_description: "Independent follow-up check with the Project VULTUR vetting stack"
-claim: "Follow-up to https://skydex.org/tic-154844593-transit-candidate by Tim Lantin: confirms (weak, qlp only) - see Evidence."
+claim: "Follow-up to https://skydex.org/tic-154844593-transit-candidate by Tim Lantin: not contradicted (QLP fold 5,514 ppm at z=3.1, shallower than claimed; below confirmation threshold) - see Evidence."
 claim_type: confirmation
 status: candidate
 kind: TESS follow-up check
@@ -73,3 +73,8 @@ As in the original finding.
 Re-run the catalogue queries listed in known_check and fold the public QLP/SPOC light curve at the claimed period/epoch with a median box estimator and random-phase controls.
 
 ## Corrections
+
+
+## Corrections
+
+- 2026-12-11: claim wording downgraded after self-audit against a z>=5 confirmation threshold. Measurements unchanged.

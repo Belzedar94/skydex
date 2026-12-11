@@ -3,7 +3,7 @@ id: tic-435680606-vultur-confirmation
 name: "Independent QLP confirmation of TIC 435680606"
 batch_count: null
 short_description: "Independent follow-up check with the Project VULTUR vetting stack"
-claim: "Follow-up to https://skydex.org/tess-red-dwarf-eclipsers-batch by Yuvraj Fowdar: confirms (headline, phase-scanned) - see Evidence."
+claim: "Follow-up to https://skydex.org/tess-red-dwarf-eclipsers-batch by Yuvraj Fowdar: consistent with the claimed two-eclipse structure at phase-scanned level only; claimed ~40% eclipse depth NOT reproduced (measured 5,083/4,234 ppm boxes, heavily diluted) - see Evidence."
 claim_type: confirmation
 status: candidate
 kind: TESS follow-up check
@@ -73,3 +73,8 @@ As in the original finding.
 Re-run the catalogue queries listed in known_check and fold the public QLP/SPOC light curve at the claimed period/epoch with a median box estimator and random-phase controls.
 
 ## Corrections
+
+
+## Corrections
+
+- 2026-12-11: claim wording downgraded after self-audit against a z>=5 confirmation threshold. Measurements unchanged.
