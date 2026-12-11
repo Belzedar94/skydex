@@ -36,6 +36,9 @@ except ImportError:
     SSL_CTX = ssl.create_default_context()
 
 MAINTAINER_ASSOCS = {"OWNER", "MEMBER", "COLLABORATOR"}
+# Lowercase GitHub logins explicitly exempted from the open-PR rate limit
+# (still subject to ownership, deletion, findings/** scope, and payload guardrails).
+RATE_LIMIT_WHITELIST = {"pharaouk"}
 HANDLE_RE = re.compile(r"@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)")
 MAX_PR_FILES = 100
 MAX_PR_TOTAL_BYTES = 5 * 1024 * 1024  # 5 MB total per PR for non-maintainers
@@ -264,7 +267,7 @@ def main() -> int:
         else:
             print(f"OK: @{args.pr_author} authorized to update existing finding '{slug}'.")
 
-    if not is_maintainer and args.max_open_prs > 0:
+    if not is_maintainer and author_lc not in RATE_LIMIT_WHITELIST and args.max_open_prs > 0:
         rl_err = check_open_pr_rate_limit(args.repo, args.pr_author, args.max_open_prs)
         if rl_err:
             errors.append(rl_err)

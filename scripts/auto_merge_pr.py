@@ -35,6 +35,9 @@ except ImportError:
     SSL_CTX = ssl.create_default_context()
 
 MAINTAINER_ASSOCS = {"OWNER", "MEMBER", "COLLABORATOR"}
+# Lowercase GitHub logins explicitly exempted from the per-24h auto-merge cap
+# (still subject to findings/** scope, file count, and account age guardrails).
+RATE_LIMIT_WHITELIST = {"pharaouk"}
 MIN_ACCOUNT_AGE_DAYS = 7
 MAX_MERGES_PER_24H = 10
 MAX_PR_FILES = 100
@@ -266,24 +269,25 @@ def main() -> int:
             )
             return 0
 
-        # 4. Daily per-author merge rate limit (< 5 merged PRs in last 24h)
-        since_iso = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        q = urllib.parse.quote(f"repo:{repo} is:pr is:merged author:{pr_author} merged:>{since_iso}")
-        scode, search_res = gh_json("GET", f"/search/issues?q={q}&per_page=1", token)
-        if scode == 200 and isinstance(search_res, dict):
-            recent_merges = int(search_res.get("total_count") or 0)
-            if recent_merges >= MAX_MERGES_PER_24H:
-                reason = f"`@{pr_author}` reached the {MAX_MERGES_PER_24H}/24h auto-merge cap"
-                note(f"Auto-merge held for maintainer review on PR #{pr_number}: {reason}.")
-                post_pr_comment(
-                    repo,
-                    pr_number,
-                    token,
-                    f"All automated checks passed. Live preview: {preview_url}\n\n"
-                    f"Auto-merge is held for a quick maintainer review ({reason}).",
-                    dedup_marker=preview_url,
-                )
-                return 0
+        # 4. Daily per-author merge rate limit (< MAX_MERGES_PER_24H merged PRs in last 24h)
+        if pr_author.lower() not in RATE_LIMIT_WHITELIST:
+            since_iso = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            q = urllib.parse.quote(f"repo:{repo} is:pr is:merged author:{pr_author} merged:>{since_iso}")
+            scode, search_res = gh_json("GET", f"/search/issues?q={q}&per_page=1", token)
+            if scode == 200 and isinstance(search_res, dict):
+                recent_merges = int(search_res.get("total_count") or 0)
+                if recent_merges >= MAX_MERGES_PER_24H:
+                    reason = f"`@{pr_author}` reached the {MAX_MERGES_PER_24H}/24h auto-merge cap"
+                    note(f"Auto-merge held for maintainer review on PR #{pr_number}: {reason}.")
+                    post_pr_comment(
+                        repo,
+                        pr_number,
+                        token,
+                        f"All automated checks passed. Live preview: {preview_url}\n\n"
+                        f"Auto-merge is held for a quick maintainer review ({reason}).",
+                        dedup_marker=preview_url,
+                    )
+                    return 0
 
     # 5. Atomic squash merge locked to the exact checked commit SHA
     mcode, mres = gh_json(
