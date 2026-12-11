@@ -66,7 +66,7 @@ summary_rows:
   - label: cleanest core
     value: "11 of the 24: no catalogue flag incl. IJspeert, no SPOC TCE, clean ephemeris (was 15 at publication)"
   - label: status
-    value: "candidates - no false-positive probability computed yet, not confirmed planets"
+    value: "candidates - TRICERATOPS FPP computed 2026-12-11: none validated, 5 of 12 at FPP 1.000, best 0.18; not confirmed planets"
 viewer_data:
   plot:
     mode: phase
@@ -80,6 +80,8 @@ reproduce:
   files:
     - path: findings/code/vultur-tess-candidates/catalog.csv
       label: "Full 79-survivor ledger: measurements plus every catalogue-layer, TCE, ephemeris and Gaia DR4 flag (<= 500 KB)"
+    - path: findings/code/vultur-tess-candidates/fpp_table.csv
+      label: "TRICERATOPS FPP/NFPP for 12 core targets x 3 period aliases, 3 seeds each"
   repo: "https://github.com/bO-05/project-vultur-remeasurement/commit/ffd0b9bc06e8d86eeb9c296f6af76fb7ffbe2ade"
   data_inputs: "NASA TESS SPOC and QLP light curves and target pixel files via MAST; bright-star sample from TIC v8.2 (Tmag <= 13.0)"
 credit:
@@ -153,13 +155,13 @@ Disclosed exceptions inside this batch: TIC 438467637 is an ephemeris-match SUSP
 Implied companion radii rest on Gaia DR4 GSP-Phot host radii and the measured depths, assuming a dark companion crossing the target star: the batch spans roughly Neptune-scale to above-Jupiter-scale implied radii, and the largest (e.g. the 20,593 ppm single event on TIC 208411530) are more plausibly stellar than planetary. No radius is claimed per object here because recovered depths in our control tests ran below catalogue depths, so implied radii are approximate. For the 18 single-transit signals any period - and therefore any radius-via-duration or occurrence statement - is alias-conditional; no period is inferred for them.
 
 ## Confidence
-Judgment call, not a computed probability: these are candidates. No false-positive probability (TRICERATOPS or equivalent) has been computed for the 12 standing candidates yet; the five earlier finalists that did get FPP runs were all killed (FPP 1.0000), which is the base rate to keep in mind. Confidence is highest in the 11-object cleanest core and lowest in TIC 438467637. The follow-up base rate is now measured on this batch itself: an independent checker with one more catalogue layer and multi-sector timing killed or flagged 10 of 24 within two days of publication, which is the honest prior for the remaining 12. Injection-recovery testing so far is a small pilot (n = 6, mixed), so no completeness or false-positive rate is quoted for the parent scan.
+TRICERATOPS false-positive probabilities were computed for the 12 core targets on 2026-12-11 (alias-conditional: assumed periods 10/100/500 d, 3 seeds each, no imaging contrast curve; full table attached as fpp_table.csv). None is validated and none crosses FPP < 0.015 at any alias. Five are FPP = 1.000 at every alias (TIC 208411530, 327669298, 359278618, 438342844 - already killed - and effectively 235013992 and 447447071 at 0.91-1.00). The lowest FPP in the core is TIC 341731802 at 0.18-0.35 across aliases, still 12x above the validation bar; TIC 282090844 (0.30-0.47), TIC 314001570 (0.30-0.69), TIC 262708210 (0.22-1.00) and TIC 230981701 (0.38-1.00) follow. Most hosts are giants, so implied radii from ledger depths are stellar for most members, which alone bars validated language. These remain candidates in the catalogue-absence sense; the FPP results say most are probably false positives, consistent with the five earlier finalists killed at FPP 1.0000. The follow-up base rate is now measured on this batch itself: an independent checker with one more catalogue layer and multi-sector timing killed or flagged 10 of 24 within two days of publication, which is the honest prior for the remaining 12. Injection-recovery testing so far is a small pilot (n = 6, mixed), so no completeness or false-positive rate is quoted for the parent scan.
 
 ## Left out
 55 of the 79 survivors were flagged by at least one layer and are excluded from this batch but retained, with their flags and kill reasons, in the attached ledger (catalog.csv). Flags from the final 3 scan shards (10,912 flags) were vetted through the identical funnel on 2026-12-11: zero new survivors, so the batch membership is final for this scan. QLP-only failed TCEs are not available in bulk (they live only in the TESS Exoplanet Vetter interface), so the TCE layer covers SPOC runs only. Raw flags from the scan (751,095) were reduced by the vetting funnel; intermediate rejection lists are in the public evidence repo, not attached here.
 
 ## Open questions
-A second transit for any of the 18 singles (in later TESS sectors or archival data) would fix its period and is the single most valuable follow-up. TRICERATOPS false-positive probabilities for the 11-object core, full SPOC data-validation mining (weak secondary, ghost diagnostic, bootstrap false-alarm), and high-resolution imaging contrast curves would each kill or strengthen members of this batch. Any independent re-detection of these signals in a second reduction (e.g. TGLC) would raise confidence materially.
+A second transit for any of the 18 singles (in later TESS sectors or archival data) would fix its period and is the single most valuable follow-up. Full SPOC data-validation mining (weak secondary, ghost diagnostic, bootstrap false-alarm), and high-resolution imaging contrast curves would each kill or strengthen members of this batch. Any independent re-detection of these signals in a second reduction (e.g. TGLC) would raise confidence materially.
 
 ## Reproduce
 Public evidence repo (scan log, vetting tables, catalogue cross-matches, pipeline-gap register): https://github.com/bO-05/project-vultur-remeasurement - pinned commit in the reproduce block above. The attached catalog.csv is the complete 79-survivor ledger with per-object measurements and every flag applied through 2026-12-11. Parent sample: TIC v8.2, Tmag <= 13.0, 1,879,371 stars in 200 contiguous shards; light curves are public at MAST.
@@ -170,3 +172,10 @@ Public evidence repo (scan log, vetting tables, catalogue cross-matches, pipelin
 2026-12-11 - Second-event search and final-wave vetting. (1) Final 3 shards: 10,912 flags through the identical funnel added zero survivors (519 shortlisted; singles all died on epoch-cluster systematics; 8 centroid-core periodics all inconclusive). Scan membership is final. (2) All 14 standing singles searched for repeats across every QLP/SPOC sector with cadence-shuffle controls, independent fixed-window re-measurement, and TESSCut centroid comparison. TIC 447447071 gained an on-target second transit at BTJD 4160.474 (5,373 +/- 204 ppm; original epoch 6,743-7,089 ppm by the same estimator; centroids 3.4 and 4.7 arcsec, same vector; separation 1,044.616 d, period aliases 1044.616/k d unconstrained) and is now a two-transit candidate. TIC 438342844 (blended periodic EB, P = 28.8139 d, source 36.5 arcsec off-target) and TIC 329538966 (blended eccentric EB, P ~ 12.71 d, centroids ~30 arcsec off) are KILLED. TIC 89408968 and TIC 230981701 have possible but inconclusive repeats. The other nine have quantified no-repeat coverage in the ledger, strongest TIC 262708210 (13 sectors, 2,387 d). Net: 12 of the 24 stand, cleanest core 11.
 
 - 2026-12-11 - Internal-consistency pass after self-audit: stale cleanest-core list in Measured (still named killed TIC 438342844) corrected to the 11-object core; FPP sentence updated from 24 to the 12 standing. No measurements changed.
+
+- 2026-12-11 - TRICERATOPS FPP/NFPP for the 12 core targets (alias-conditional 10/100/500 d,
+  3 seeds, fpp_table.csv attached). None validated, none below FPP 0.015 at any alias; five at
+  FPP 1.000 everywhere; best TIC 341731802 at 0.18-0.35. Seed scatter is large for TIC 291436895,
+  447447071, 230981701 and 235013992 - quote min-max from the table, not means. No contrast curve,
+  so NFPP carries no imaging constraint. TIC 230981701 field-star geometry came from sector 68
+  (sector 29 TessCut empty); its NFPP = 0 carries that substitution.
