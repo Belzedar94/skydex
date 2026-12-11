@@ -3,7 +3,7 @@ id: vultur-variable-candidates
 name: 17 Uncatalogued Periodic Variable Candidates (Project VULTUR)
 batch_count: 17
 short_description: "17 centroid-clean periodic variables from TESS with no identity in VSX, SIMBAD, Gaia DR4, IJspeert or Kostov records"
-claim: "17 periodic variable stars (periods 0.62-5.51 d, fold depths 3,700-64,000 ppm) detected in TESS light curves are absent from the VSX, SIMBAD, Gaia DR4 variability, IJspeert et al. EB-candidate and Kostov records checked on 2026-12-11, and their dip centroids sit on the target stars. They are variable-star candidates, most plausibly eclipsing binaries. ASAS-SN variable catalogue checked 2026-12-11: absent (0/17); ZTF and ATLAS variable catalogues do not extend to these declinations (dec -83.5 to -55.2)."
+claim: "17 periodic variable stars (periods 0.62-5.51 d, sector-median fold depths 3,800-152,000 ppm) detected in TESS light curves are absent from the VSX, SIMBAD, Gaia DR4 variability, IJspeert et al. EB-candidate and Kostov records checked on 2026-12-11, and their dip centroids are consistent with the target stars (offsets 0.4-9.2 arcsec; bootstrap errors 0.6-13.7 arcsec, weakest for TIC 403405488). They are variable-star candidates, most plausibly eclipsing binaries. ASAS-SN variable catalogue checked 2026-12-11: absent (0/17); ZTF and ATLAS variable catalogues do not extend to these declinations (dec -83.5 to -55.2)."
 claim_type: new discovery
 status: candidate
 kind: periodic variable star candidates
@@ -55,7 +55,7 @@ summary_rows:
   - label: this batch
     value: "17 centroid-clean periodic variables with no catalogue identity in any layer checked (from a 480-object uncatalogued pool; full ledger attached)"
   - label: periods / depths
-    value: "0.62-5.51 d; QLP fold depths 3,700-64,000 ppm"
+    value: "0.62-5.51 d; QLP sector-median fold depths 3,800-152,000 ppm"
   - label: status
     value: "candidates - eclipsing-binary nature not spectroscopically confirmed; ASAS-SN absent, ZTF/ATLAS no coverage at these declinations"
 viewer_data:
@@ -69,6 +69,8 @@ viewer_data:
 reproduce:
   command: null
   files:
+    - path: findings/code/vultur-variable-candidates/strengthen_table.csv
+      label: "Multi-sector strengthening: per-object depths, centroid offsets with errors, refined periods, verdicts"
     - path: findings/code/vultur-variable-candidates/ledger_480.csv
       label: "Full 480-object uncatalogued pool: measurements plus every catalogue-layer, centroid and fold flag (<= 500 KB)"
   repo: "https://github.com/bO-05/project-vultur-remeasurement"
@@ -127,6 +129,22 @@ Two members need period care. TIC 260504147 folds to 63,998 ppm with odd/even 6.
 ## Inferred
 Depths of 3,700-64,000 ppm with flat-bottomed recurring dips and on-target centroids make eclipsing binaries the most plausible class for most of the 17; ellipsoidal or pulsating variables are not excluded for the shallowest members. No companion mass, radius, or spectral type is inferred: there is no spectroscopy, and several periods may be half the orbital period where primary and secondary eclipses look alike.
 
+
+Multi-sector strengthening (2026-12-11): SAP-flux folds across 156 sector light curves confirm
+repeating eclipses in 3-35 sectors per object; none is a single-sector artifact. KSPSAP/DET
+detrending suppresses these long eclipses, so SAP depths are the right scale. Seven objects
+fade by factors of 3-10 in sectors 99-103, tracking camera changes, consistent with aperture
+dilution. Refined periods and centroid errors are in the attached strengthen_table.csv;
+TIC 418659523's originally listed period was off by 0.36% (refined 4.44515 d). Secondary
+eclipses are present for 13 of 17 at 0.14-0.58 of primary depth. Three members are half-period
+aliases: TIC 260504147 (true period 8.418 d, alternate eclipses ~162,000 and ~85,000 ppm),
+TIC 447733375 (2.632 d, odd/even 1.67), TIC 174290965 (3.265 d, odd/even 1.43). TIC 318256100
+has no secondary and the broadest profile; an ellipsoidal or pulsating contribution is not
+excluded. Five members form a weaker second tier (weak centroid localisation plus latest-sector
+depth collapse): TIC 318256100, 174290965, 403405488, 447733375, 394444220. TIC 403405488 is
+the weakest: centroid offset 8.0 arcsec with +/-13.7 arcsec error, essentially unlocalised.
+The other 12 hold.
+
 ## Confidence
 Judgment call, not a computed probability. The catalogue-absence claim is control-verified (known matches recovered exactly, headline counts recomputed independently) but bounded: absence is claimed only for the records listed (ZTF/ATLAS catalogues do not reach these declinations), and a VSX-only control on known bright EBs showed catalogue absence is weak evidence on its own - which is why this batch requires centroid-clean status and a confirming fold, not absence alone. 105 clean-pool objects returned inconclusive centroids and are not claimed; they remain in the ledger for anyone with better pixels.
 
@@ -145,3 +163,7 @@ Public evidence repo: https://github.com/bO-05/project-vultur-remeasurement. The
 ## Corrections
 
 - 2026-12-11: ASAS-SN/ZTF/ATLAS layer added. ASAS-SN variable catalogue: 0/17 within 21 arcsec, 0 exact-TIC; pool 2/480 neighbour matches only. ZTF and ATLAS variable catalogues have no entries at these declinations (southernmost -20.78 and -35.00 deg vs batch -83.49 to -55.16 deg), so the earlier "unchecked" caveat is replaced by a coverage statement. No object changed status.
+
+- 2026-12-11: multi-sector strengthening added (SAP folds, centroid errors, refined periods,
+  secondary/odd-even analysis, five-object second tier). Claim centroid wording softened to
+  match measured errors; stale depth range corrected. No object removed.
