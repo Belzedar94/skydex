@@ -1756,6 +1756,10 @@
       "at": "2026-12-11T21:00:22Z",
       "sha": "316542d"
     },
+    "ztf-sgr-j193259-dwarf-nova-candidate": {
+      "at": "2026-12-11T22:49:16Z",
+      "sha": "9504dfc"
+    },
     "ztf-vul-j202404-dwarf-nova-candidate": {
       "at": "2026-12-11T15:54:38Z",
       "sha": "528d085"
