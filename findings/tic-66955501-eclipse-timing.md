@@ -19,14 +19,14 @@ images:
 summary_rows:
   - {label: "ASAS-SN timing error", value: "7.8 → 2.6 min", dim: "13 seasons, RMS"}
   - {label: "ZTF timing error", value: "13.3 → 4.4 min", dim: "6 seasons, RMS"}
-  - {label: "Dec 11 observing test", value: "19 min apart", dim: "10:29 vs 10:49 p.m. in Winnipeg"}
+  - {label: "Dec 12 observing test", value: "19 min apart", dim: "03:29 vs 03:49 UTC"}
 reproduce:
   command: python3 findings/code/tic-66955501-eclipse-timing/replay.py
   files:
     - {label: "Timing comparisons and figure", path: findings/code/tic-66955501-eclipse-timing/replay.py}
     - {label: "Measured seasonal eclipse timings", path: findings/code/tic-66955501-eclipse-timing/season-timings.csv}
     - {label: "Gaia orbits, TESS epochs and public data sources", path: findings/code/tic-66955501-eclipse-timing/orbit.json}
-    - {label: "December 11 forecast", path: findings/code/tic-66955501-eclipse-timing/forecast.py}
+    - {label: "December 12 UTC forecast", path: findings/code/tic-66955501-eclipse-timing/forecast.py}
     - {label: "Template for observers", path: findings/code/tic-66955501-eclipse-timing/eclipse-template.csv}
     - {label: "All twelve screening results", path: findings/code/tic-66955501-eclipse-timing/sample-results.csv}
     - {label: "Replay from public light curves", path: findings/code/tic-66955501-eclipse-timing/reduction/README.md}
@@ -69,12 +69,12 @@ TESS difference images in sectors 59 and 86 place the missing light from both ec
 
 The common timing shift supports a physical association between the eclipsing pair and the orbit Gaia measured. It is consistent with light taking longer to reach us when the pair is farther away along its orbit. The timing data leave the individual masses, the source of Gaia’s measured radial velocities and any dynamical contribution to the delay open.
 
-## December 11 observing window
+## December 12 observing window (UTC)
 
-**TIC 66955501** is at **05h31m16.82s, +41°03′46.03″** (ICRS). Observe the deeper eclipse from **Friday, December 11, 2026 at 8:50 p.m. to Saturday at 12:50 a.m. Winnipeg time**, or **December 12, 01:50–05:50 UTC**. The target stays above 40° from Winnipeg during that interval. [Manitoba time](https://www.gov.mb.ca/timechange/index.html)
+Observe the deeper eclipse on **December 12, 2026, 01:50–05:50 UTC**. TIC 66955501 is at **05h31m16.82s, +41°03′46.03″** (ICRS).
 
-- **Constant inner period.** Predicted template center at 10:29 p.m. Winnipeg time (03:29 UTC, BJD TDB 2461386.65151).
-- **Including the Gaia orbit.** Predicted template center at 10:49 p.m. Winnipeg time (03:49 UTC, BJD TDB 2461386.66487).
+- **Constant inner period.** Predicted template center at **03:29 UTC** (BJD TDB 2461386.65151).
+- **Including the Gaia orbit.** Predicted template center at **03:49 UTC** (BJD TDB 2461386.66487).
 
 The two predictions are **19.24 minutes apart** before rounding. Changing the ASAS-SN reduction moves the orbital prediction about four minutes earlier. The forecast uses phase 0.955 of the TESS template. Interpolating the template bottom moves both centers about three minutes later. Record both sides of the eclipse at roughly two-minute cadence or faster, use exposure-midpoint times, and fit a shift of the supplied template. A time with a few minutes’ uncertainty would test the prediction at this orbital phase. Report the fitted BJD TDB, uncertainty, filter and observatory location. [Observer template](code/tic-66955501-eclipse-timing/eclipse-template.csv) · [Forecast code](code/tic-66955501-eclipse-timing/forecast.py)
 
@@ -96,3 +96,5 @@ The analysis uses ESA Gaia mission data processed by DPAC, public NASA TESS phot
 ## Corrections
 
 Initial timing measurement and observing forecast, December 10, 2026.
+
+December 10, 2026. The observing window and forecast now use UTC throughout. The code gives arrival times at the geocenter.
