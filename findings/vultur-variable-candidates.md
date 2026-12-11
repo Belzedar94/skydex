@@ -3,7 +3,7 @@ id: vultur-variable-candidates
 name: 17 Uncatalogued Periodic Variable Candidates (Project VULTUR)
 batch_count: 17
 short_description: "17 centroid-clean periodic variables from TESS with no identity in VSX, SIMBAD, Gaia DR4, IJspeert or Kostov records"
-claim: "17 periodic variable stars (periods 0.62-5.51 d, fold depths 3,700-64,000 ppm) detected in TESS light curves are absent from the VSX, SIMBAD, Gaia DR4 variability, IJspeert et al. EB-candidate and Kostov records checked on 2026-12-11, and their dip centroids sit on the target stars. They are variable-star candidates, most plausibly eclipsing binaries; ASAS-SN/ZTF/ATLAS variable catalogues were not checked."
+claim: "17 periodic variable stars (periods 0.62-5.51 d, fold depths 3,700-64,000 ppm) detected in TESS light curves are absent from the VSX, SIMBAD, Gaia DR4 variability, IJspeert et al. EB-candidate and Kostov records checked on 2026-12-11, and their dip centroids sit on the target stars. They are variable-star candidates, most plausibly eclipsing binaries. ASAS-SN variable catalogue checked 2026-12-11: absent (0/17); ZTF and ATLAS variable catalogues do not extend to these declinations (dec -83.5 to -55.2)."
 claim_type: new discovery
 status: candidate
 kind: periodic variable star candidates
@@ -57,7 +57,7 @@ summary_rows:
   - label: periods / depths
     value: "0.62-5.51 d; QLP fold depths 3,700-64,000 ppm"
   - label: status
-    value: "candidates - eclipsing-binary nature not spectroscopically confirmed; ASAS-SN/ZTF/ATLAS unchecked"
+    value: "candidates - eclipsing-binary nature not spectroscopically confirmed; ASAS-SN absent, ZTF/ATLAS no coverage at these declinations"
 viewer_data:
   plot:
     mode: phase
@@ -90,7 +90,7 @@ known_check:
     - "SIMBAD via the Harvard mirror TAP (otype + neighbours)"
     - "IJspeert et al. 2024 EB-candidate catalog, J/A+A/691/A242/obaf-eb1 (bulk, exact-TIC)"
     - "Gaia DR4 variability classification, NSS orbits, RUWE (bulk TAP, 480/480 matched)"
-  result: "None of the 17 has a VSX entry, a non-plain SIMBAD identity, a Gaia DR4 variability class, an IJspeert EB-candidate listing, or a Kostov vetted/unvetted listing. Matching controls: the identical pipeline recovers exactly the known 28 VSX matches and 3/3 TOIs among VULTUR's 79 planet survivors. ASAS-SN, ZTF and ATLAS variable catalogues were not checked, so absence is claimed only for the records listed."
+  result: "None of the 17 has a VSX entry, a non-plain SIMBAD identity, a Gaia DR4 variability class, an IJspeert EB-candidate listing, or a Kostov vetted/unvetted listing. Matching controls: the identical pipeline recovers exactly the known 28 VSX matches and 3/3 TOIs among VULTUR's 79 planet survivors. ASAS-SN variable catalogue (VizieR II/366) checked 2026-12-11: 0/17 within 21 arcsec and 0 exact-TIC (controls: same 9 ASAS-SN hits recovered among the 79 planet survivors, all inside the 28 known VSX hits; field rate 3/20). ZTF (Chen et al. 2020, southernmost -20.78 deg) and ATLAS (Heinze et al. 2018, southernmost -35.00 deg) catalogues do not cover this declination band, so no absence is claimed for them."
 reported_to: "not yet"
 ---
 
@@ -128,15 +128,20 @@ Two members need period care. TIC 260504147 folds to 63,998 ppm with odd/even 6.
 Depths of 3,700-64,000 ppm with flat-bottomed recurring dips and on-target centroids make eclipsing binaries the most plausible class for most of the 17; ellipsoidal or pulsating variables are not excluded for the shallowest members. No companion mass, radius, or spectral type is inferred: there is no spectroscopy, and several periods may be half the orbital period where primary and secondary eclipses look alike.
 
 ## Confidence
-Judgment call, not a computed probability. The catalogue-absence claim is control-verified (known matches recovered exactly, headline counts recomputed independently) but bounded: ASAS-SN, ZTF and ATLAS variable catalogues were not checked, and a VSX-only control on known bright EBs showed catalogue absence is weak evidence on its own - which is why this batch requires centroid-clean status and a confirming fold, not absence alone. 105 clean-pool objects returned inconclusive centroids and are not claimed; they remain in the ledger for anyone with better pixels.
+Judgment call, not a computed probability. The catalogue-absence claim is control-verified (known matches recovered exactly, headline counts recomputed independently) but bounded: absence is claimed only for the records listed (ZTF/ATLAS catalogues do not reach these declinations), and a VSX-only control on known bright EBs showed catalogue absence is weak evidence on its own - which is why this batch requires centroid-clean status and a confirming fold, not absence alone. 105 clean-pool objects returned inconclusive centroids and are not claimed; they remain in the ledger for anyone with better pixels.
 
 ## Left out
 The other 463 pool objects are excluded from this batch but retained with flags in the attached ledger: 119 flagged by IJspeert/Gaia layers, 178 on Kostov's unvetted list, 22 centroid OFFSET blends, 105 centroid-inconclusive. Signals below the SNR/depth cut were not mined; the parent scan's periodic table is far larger than the 1,049-object high-confidence subset.
 
 ## Open questions
-Ground-based photometry would confirm periods and eclipse shapes cheaply at these magnitudes (Tmag 8.5-10.9); a single spectrum per target would settle the EB classification. Checking ASAS-SN/ZTF/ATLAS variable catalogues is the obvious next layer. The 105 centroid-inconclusive clean-pool objects are the follow-up queue if better difference imaging is applied.
+Ground-based photometry would confirm periods and eclipse shapes cheaply at these magnitudes (Tmag 8.5-10.9); a single spectrum per target would settle the EB classification. Newer southern releases of ZTF/ATLAS, if published, are the remaining catalogue layer. The 105 centroid-inconclusive clean-pool objects are the follow-up queue if better difference imaging is applied.
 
 ## Reproduce
 Public evidence repo: https://github.com/bO-05/project-vultur-remeasurement. The attached ledger_480.csv is the complete 480-object pool with per-object measurements and every flag applied through 2026-12-11. Parent sample: TIC v8.2, Tmag <= 13.0, 1,879,371 stars; light curves are public at MAST.
 
 ## Corrections
+
+
+## Corrections
+
+- 2026-12-11: ASAS-SN/ZTF/ATLAS layer added. ASAS-SN variable catalogue: 0/17 within 21 arcsec, 0 exact-TIC; pool 2/480 neighbour matches only. ZTF and ATLAS variable catalogues have no entries at these declinations (southernmost -20.78 and -35.00 deg vs batch -83.49 to -55.16 deg), so the earlier "unchecked" caveat is replaced by a coverage statement. No object changed status.
