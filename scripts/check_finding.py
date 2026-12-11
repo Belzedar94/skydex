@@ -968,6 +968,56 @@ def main() -> int:
                     f"`{rel}`: follow-up has insufficient substantive content ({substantive_len} chars; minimum 60)"
                 )
 
+            # Validate optional attached cutout/figure assets under `images:` (same rules as main findings)
+            fup_vdata = meta.get("viewer_data") if isinstance(meta.get("viewer_data"), dict) else {}
+            fup_images = meta.get("images") if isinstance(meta.get("images"), dict) else {}
+            fup_img_refs: list[tuple[str, str]] = []
+            for img_field in ("cutout", "figure"):
+                ref = str(fup_images.get(img_field) or fup_vdata.get(f"{img_field}_image") or "").strip()
+                if ref:
+                    fup_img_refs.append((f"images.{img_field}", ref))
+            fup_raw_seq = fup_images.get("cutouts") or fup_vdata.get("cutout_images") or []
+            if isinstance(fup_raw_seq, list):
+                for idx, item in enumerate(fup_raw_seq):
+                    if isinstance(item, str) and item.strip():
+                        fup_img_refs.append((f"images.cutouts[{idx}]", item.strip()))
+                    elif isinstance(item, dict):
+                        ref = str(item.get("src") or item.get("url") or item.get("path") or "").strip()
+                        if ref:
+                            fup_img_refs.append((f"images.cutouts[{idx}]", ref))
+
+            for img_label, img_ref in fup_img_refs:
+                if not img_ref.startswith(("http://", "https://")):
+                    img_path = (REPO_ROOT / img_ref.lstrip("./")).resolve()
+                    if not img_path.is_relative_to(REPO_ROOT):
+                        hard_errors.append(f"`{rel}`: `{img_label}` (`{img_ref}`) escapes repository root")
+                    elif not img_path.exists():
+                        hard_errors.append(f"`{rel}`: referenced `{img_label}` file `{img_ref}` not found in repo")
+                    elif img_path.suffix.lower() not in ALLOWED_IMAGE_EXTS:
+                        hard_errors.append(f"`{rel}`: `{img_label}` (`{img_ref}`) must be WebP, JPEG, PNG, or SVG")
+                    elif img_path.stat().st_size > MAX_IMAGE_BYTES:
+                        hard_errors.append(
+                            f"`{rel}`: `{img_label}` (`{img_ref}`, {img_path.stat().st_size/1024:.0f} KB) exceeds 150 KB — "
+                            f"compress to 512x512 WebP q=82 or JPEG q=85"
+                        )
+
+            fup_plot = meta.get("plot") or fup_vdata.get("plot")
+            fup_visual_bits: list[str] = []
+            if fup_plot is not None:
+                series = fup_plot.get("series") if isinstance(fup_plot, dict) else None
+                if not isinstance(series, list) or not series or not any(
+                    isinstance(s, dict) and isinstance(s.get("points"), list) and len(s["points"]) > 0
+                    for s in series
+                ):
+                    hard_errors.append(
+                        f"`{rel}`: `plot` requires real numeric points under `plot.series[*].points`"
+                    )
+                else:
+                    n_pts = sum(len(s.get("points", [])) for s in series if isinstance(s, dict))
+                    fup_visual_bits.append(f"plot ({len(series)} series, {n_pts} pts)")
+            if fup_img_refs:
+                fup_visual_bits.append(f"{len(fup_img_refs)} image(s)")
+
             # Validate optional attached reproduction files under findings/followups/<parent>/code/<slug>/
             fup_repro = meta.get("reproduce") if isinstance(meta.get("reproduce"), dict) else {}
             fup_repro_files = fup_repro.get("files") if isinstance(fup_repro.get("files"), list) else []
@@ -1003,6 +1053,8 @@ def main() -> int:
             md_lines.append("| --- | --- | --- |")
             md_lines.append(f"| Parent finding | **CLEAR** | `findings/{parent_id}.md` verified |")
             md_lines.append(f"| Follow-up schema | **CLEAR** | `{fkind}` by `{author}` ({len(ev_rows)} evidence row(s)) |")
+            if fup_visual_bits:
+                md_lines.append(f"| Visuals | **CLEAR** | {', '.join(fup_visual_bits)} |")
             if fup_repro_detail:
                 md_lines.append(f"| Code & calculations | **CLEAR** | {fup_repro_detail} |")
             md_lines.append("")
