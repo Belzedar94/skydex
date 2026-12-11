@@ -5,20 +5,38 @@ on:
     branches: [main]
     paths:
       - "findings/**"
+      - "!findings/_timestamps.json"
       - "report-astro-discovery.md"
 
 concurrency:
   group: revalidate-main
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   revalidate:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 3
     steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update immutable git timestamps index
+        run: |
+          python3 scripts/generate_timestamps.py
+          if ! git diff --quiet -- findings/_timestamps.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add findings/_timestamps.json
+            git commit -m "chore: update findings/_timestamps.json [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+          fi
+
       - name: Refresh skydex.org cache immediately
         env:
           REVALIDATE_SECRET: ${{ secrets.SKYDEX_REVALIDATE_SECRET }}

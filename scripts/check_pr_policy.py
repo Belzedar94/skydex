@@ -243,7 +243,11 @@ def main() -> int:
                 fexists, _ = base_followup_owners(args.base_ref, fkey[0], fkey[1], args.cwd)
                 if fexists:
                     touched_existing_followups.add(fkey)
-            elif p in ("findings/_template.md", "findings/followups/_template.md") and not is_maintainer:
+            elif p in (
+                "findings/_template.md",
+                "findings/followups/_template.md",
+                "findings/_timestamps.json",
+            ) and not is_maintainer:
                 errors.append(f"Only repository maintainers may modify `{p}`.")
 
     if not is_maintainer:
