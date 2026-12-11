@@ -8,8 +8,9 @@ Enforces:
      their OWN existing findings (matching `@handle` in `discoverer:` / `github:` on
      the base branch), but may NOT modify another author's finding, assets, or code.
   3. Non-maintainers may only touch files under `findings/`.
-  4. Per-user rate limit: max 3 open PRs at once for non-maintainers (nudge to use
-     `batch_count:` for multi-candidate samples).
+  4. Tiered per-user open PR rate limit for new findings (non-maintainers):
+     follow-ups and updates to existing findings are exempt; established contributors
+     (>= 5 merged PRs) get a higher open-PR cap (25 vs 10).
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ import re
 import ssl
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 from typing import Any
 
@@ -39,6 +41,8 @@ MAINTAINER_ASSOCS = {"OWNER", "MEMBER", "COLLABORATOR"}
 # Lowercase GitHub logins explicitly exempted from the open-PR rate limit
 # (still subject to ownership, deletion, findings/** scope, and payload guardrails).
 RATE_LIMIT_WHITELIST = {"pharaouk"}
+ESTABLISHED_MIN_MERGED_PRS = 5
+ESTABLISHED_MAX_OPEN_PRS = 25
 HANDLE_RE = re.compile(r"@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)")
 MAX_PR_FILES = 100
 MAX_PR_TOTAL_BYTES = 5 * 1024 * 1024  # 5 MB total per PR for non-maintainers
@@ -130,6 +134,20 @@ def base_finding_owners(base_ref: str, slug: str, cwd: str) -> tuple[bool, set[s
     return True, owners
 
 
+def count_author_merged_prs(repo: str, pr_author: str, headers: dict[str, str]) -> int | None:
+    q = urllib.parse.quote(f"repo:{repo} is:pr is:merged author:{pr_author}")
+    url = f"https://api.github.com/search/issues?q={q}&per_page=1"
+    try:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=12, context=SSL_CTX) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+        if isinstance(data, dict):
+            return int(data.get("total_count") or 0)
+    except Exception:
+        return None
+    return None
+
+
 def check_open_pr_rate_limit(repo: str, pr_author: str, max_open: int) -> str | None:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     headers = {
@@ -138,6 +156,12 @@ def check_open_pr_rate_limit(repo: str, pr_author: str, max_open: int) -> str | 
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
+    total_merged = count_author_merged_prs(repo, pr_author, headers)
+    effective_max = (
+        max(max_open, ESTABLISHED_MAX_OPEN_PRS)
+        if (total_merged is not None and total_merged >= ESTABLISHED_MIN_MERGED_PRS)
+        else max_open
+    )
     url = f"https://api.github.com/repos/{repo}/pulls?state=open&per_page=100"
     try:
         req = urllib.request.Request(url, headers=headers)
@@ -150,10 +174,10 @@ def check_open_pr_rate_limit(repo: str, pr_author: str, max_open: int) -> str | 
             if isinstance(p, dict)
             and str((p.get("user") or {}).get("login") or "").lower() == pr_author.lower()
         ]
-        if len(mine) > max_open:
+        if len(mine) > effective_max:
             return (
                 f"Rate limit: `@{pr_author}` currently has {len(mine)} open PRs "
-                f"(limit: {max_open}). Wait for existing PRs to be reviewed or bundle "
+                f"(limit: {effective_max}). Wait for existing PRs to be reviewed or bundle "
                 f"related candidates into a single batch finding (`batch_count:`)."
             )
     except Exception as exc:
@@ -182,6 +206,7 @@ def main() -> int:
     errors: list[str] = []
     touched_existing_slugs: set[str] = set()
     touched_existing_followups: set[tuple[str, str]] = set()
+    adds_new_finding = False
     non_finding_paths: list[str] = []
     changed_paths: list[str] = []
 
@@ -192,6 +217,8 @@ def main() -> int:
         status = parts[0]
         paths = parts[1:]
         changed_paths.extend(paths)
+        if status.startswith("A") and re.match(r"^findings/[^/_][^/]*\.md$", paths[0]):
+            adds_new_finding = True
         for p in paths:
             if not p.startswith("findings/"):
                 non_finding_paths.append(p)
@@ -267,7 +294,7 @@ def main() -> int:
         else:
             print(f"OK: @{args.pr_author} authorized to update existing finding '{slug}'.")
 
-    if not is_maintainer and author_lc not in RATE_LIMIT_WHITELIST and args.max_open_prs > 0:
+    if not is_maintainer and adds_new_finding and author_lc not in RATE_LIMIT_WHITELIST and args.max_open_prs > 0:
         rl_err = check_open_pr_rate_limit(args.repo, args.pr_author, args.max_open_prs)
         if rl_err:
             errors.append(rl_err)

@@ -10,10 +10,14 @@ Guardrails before squash-merging:
      This makes workflow tampering impossible because any PR modifying `.github/` is rejected.
   3. Author account age >= 7 days (brand-new accounts still get checks + live preview,
      but wait for a 1-click maintainer merge).
-  4. Author has < 5 merged PRs in the last 24 hours (for non-maintainers).
-  5. Squash-merges with atomic `sha` lock, posts a PR comment with the live
-     `https://skydex.org/<id>` link (so GitHub emails the author), and immediately
-     calls `skydex.org/api/revalidate` (since GITHUB_TOKEN merges do not fire `on: push`).
+  4. Tiered daily per-author merge rate limit for new findings (non-maintainers):
+     - Follow-ups (`findings/followups/**`) and updates to existing findings are exempt.
+     - Established contributors (>= 5 previously merged PRs): 40 merges / 24h.
+     - Newer contributors (< 5 previously merged PRs): 10 merges / 24h.
+  5. Squash-merges with atomic `sha` lock (with brief retry on HTTP 409 base-branch races),
+     posts a PR comment with the live `https://skydex.org/<id>` link (so GitHub emails
+     the author), and immediately calls `skydex.org/api/revalidate` (since GITHUB_TOKEN
+     merges do not fire `on: push`).
 """
 from __future__ import annotations
 
@@ -23,6 +27,7 @@ import os
 import re
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -39,7 +44,10 @@ MAINTAINER_ASSOCS = {"OWNER", "MEMBER", "COLLABORATOR"}
 # (still subject to findings/** scope, file count, and account age guardrails).
 RATE_LIMIT_WHITELIST = {"pharaouk"}
 MIN_ACCOUNT_AGE_DAYS = 7
-MAX_MERGES_PER_24H = 10
+ESTABLISHED_MIN_MERGED_PRS = 5
+MAX_MERGES_PER_24H_NEW = 10
+MAX_MERGES_PER_24H_ESTABLISHED = 40
+MERGE_RETRY_DELAYS = (3, 6, 9)
 MAX_PR_FILES = 100
 FINDING_MD_RE = re.compile(r"^findings/([^/_][^/]*)\.md$")
 FOLLOWUP_MD_RE = re.compile(r"^findings/followups/([^/_][^/]*)/([^/_][^/]*)\.md$")
@@ -183,6 +191,35 @@ def revalidate_site(secret: str) -> None:
         note(f"- Warning: `skydex.org` revalidate call failed ({exc}); ISR fallback will refresh within ~15s.")
 
 
+def is_followup_or_update_pr(files: list[dict[str, Any]]) -> bool:
+    """Return True when the PR only posts follow-ups or updates existing findings (no newly added findings/<slug>.md)."""
+    if not files:
+        return False
+    all_followups = all(
+        str(f.get("filename") or "").startswith("findings/followups/")
+        for f in files
+    )
+    if all_followups:
+        return True
+    adds_new_finding = any(
+        FINDING_MD_RE.match(str(f.get("filename") or ""))
+        and str(f.get("status") or "").lower() == "added"
+        for f in files
+    )
+    return not adds_new_finding
+
+
+def count_author_merged_prs(repo: str, pr_author: str, token: str, since_iso: str | None = None) -> int | None:
+    terms = [f"repo:{repo}", "is:pr", "is:merged", f"author:{pr_author}"]
+    if since_iso:
+        terms.append(f"merged:>{since_iso}")
+    q = urllib.parse.quote(" ".join(terms))
+    scode, search_res = gh_json("GET", f"/search/issues?q={q}&per_page=1", token)
+    if scode == 200 and isinstance(search_res, dict):
+        return int(search_res.get("total_count") or 0)
+    return None
+
+
 def main() -> int:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     repo = os.environ.get("REPO_FULL", "macrogrants/skydex").strip()
@@ -269,36 +306,53 @@ def main() -> int:
             )
             return 0
 
-        # 4. Daily per-author merge rate limit (< MAX_MERGES_PER_24H merged PRs in last 24h)
-        if pr_author.lower() not in RATE_LIMIT_WHITELIST:
+        # 4. Tiered daily per-author merge rate limit (follow-ups & updates to existing findings are exempt)
+        if pr_author.lower() not in RATE_LIMIT_WHITELIST and not is_followup_or_update_pr(files):
+            total_merged = count_author_merged_prs(repo, pr_author, token)
+            is_established = (
+                total_merged is not None and total_merged >= ESTABLISHED_MIN_MERGED_PRS
+            )
+            daily_cap = MAX_MERGES_PER_24H_ESTABLISHED if is_established else MAX_MERGES_PER_24H_NEW
             since_iso = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
-            q = urllib.parse.quote(f"repo:{repo} is:pr is:merged author:{pr_author} merged:>{since_iso}")
-            scode, search_res = gh_json("GET", f"/search/issues?q={q}&per_page=1", token)
-            if scode == 200 and isinstance(search_res, dict):
-                recent_merges = int(search_res.get("total_count") or 0)
-                if recent_merges >= MAX_MERGES_PER_24H:
-                    reason = f"`@{pr_author}` reached the {MAX_MERGES_PER_24H}/24h auto-merge cap"
-                    note(f"Auto-merge held for maintainer review on PR #{pr_number}: {reason}.")
-                    post_pr_comment(
-                        repo,
-                        pr_number,
-                        token,
-                        f"All automated checks passed. Live preview: {preview_url}\n\n"
-                        f"Auto-merge is held for a quick maintainer review ({reason}).",
-                        dedup_marker=preview_url,
-                    )
-                    return 0
+            recent_merges = count_author_merged_prs(repo, pr_author, token, since_iso=since_iso)
+            if recent_merges is not None and recent_merges >= daily_cap:
+                reason = f"`@{pr_author}` reached the {daily_cap}/24h auto-merge cap"
+                note(f"Auto-merge held for maintainer review on PR #{pr_number}: {reason}.")
+                post_pr_comment(
+                    repo,
+                    pr_number,
+                    token,
+                    f"All automated checks passed. Live preview: {preview_url}\n\n"
+                    f"Auto-merge is held for a quick maintainer review ({reason}).",
+                    dedup_marker=preview_url,
+                )
+                return 0
 
-    # 5. Atomic squash merge locked to the exact checked commit SHA
-    mcode, mres = gh_json(
-        "PUT",
-        f"/repos/{repo}/pulls/{pr_number}/merge",
-        token,
-        payload={
-            "merge_method": "squash",
-            "sha": head_sha,
-        },
-    )
+    # 5. Atomic squash merge locked to the exact checked commit SHA (retry briefly on concurrent 409 base-branch races)
+    mcode: int = 0
+    mres: Any = {}
+    for attempt in range(len(MERGE_RETRY_DELAYS) + 1):
+        mcode, mres = gh_json(
+            "PUT",
+            f"/repos/{repo}/pulls/{pr_number}/merge",
+            token,
+            payload={
+                "merge_method": "squash",
+                "sha": head_sha,
+            },
+        )
+        if mcode == 200 and isinstance(mres, dict) and mres.get("merged"):
+            break
+        err_lower = str(mres.get("message") if isinstance(mres, dict) else mres).lower()
+        retryable = mcode == 409 or (
+            mcode == 405 and "not mergeable" in err_lower
+        )
+        if retryable and attempt < len(MERGE_RETRY_DELAYS):
+            delay = MERGE_RETRY_DELAYS[attempt]
+            note(f"- Merge race on PR #{pr_number} (HTTP {mcode}); retrying in {delay}s...")
+            time.sleep(delay)
+            continue
+        break
     if mcode == 200 and isinstance(mres, dict) and mres.get("merged"):
         note(f"### Auto-merged PR #{pr_number}")
         note(f"- Squash-merged commit `{str(mres.get('sha') or '')[:8]}` after all checks passed.")
