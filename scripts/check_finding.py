@@ -80,7 +80,17 @@ LOCAL_PATH_PATTERNS = [
 ]
 
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-VALID_FOLLOWUP_KINDS = {"follow-up", "recovery", "precovery", "refinement", "audit", "refutation", "note"}
+VALID_FOLLOWUP_KINDS = {
+    "follow-up",
+    "correction",
+    # Legacy kinds accepted for backwards compatibility (rendered as follow-up / correction)
+    "recovery",
+    "precovery",
+    "refinement",
+    "audit",
+    "refutation",
+    "note",
+}
 FOLLOWUP_MD_RE = re.compile(r"^findings/followups/([^/_][^/]*)/([^/_][^/]*)\.md$")
 UA = {"User-Agent": "skydex-checker/1.0"}
 
@@ -938,7 +948,7 @@ def main() -> int:
                 )
             if fkind not in VALID_FOLLOWUP_KINDS:
                 hard_errors.append(
-                    f"`{rel}`: `kind` (`{fkind or 'missing'}`) must be one of: {', '.join(sorted(VALID_FOLLOWUP_KINDS))}"
+                    f"`{rel}`: `kind` (`{fkind or 'missing'}`) must be `follow-up` or `correction`"
                 )
             if not author or "Your Name" in author or "@your-github-handle" in author:
                 hard_errors.append(f"`{rel}`: missing or placeholder `author`")

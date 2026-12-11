@@ -6,7 +6,7 @@
 parent: example-finding-001                 # Required: existing findings/<parent>.md slug
 id: short-descriptive-slug                  # Required: unique lowercase slug under this parent
 title: Concise headline of your follow-up, audit, or refinement
-kind: follow-up                             # Required: follow-up | recovery | precovery | refinement | audit | refutation | note
+kind: follow-up                             # Required: follow-up | correction (use 'correction' if refuting or correcting a claim)
 author: Your Name (@your-github-handle)     # Required: name and GitHub handle (used for edit ownership)
 date: YYYY-MM-DD                            # Required: UTC date of follow-up
 summary: One or two sentences summarizing the concrete result, data checked, and conclusion (24-280 chars).
