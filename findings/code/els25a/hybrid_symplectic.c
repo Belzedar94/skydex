@@ -13,7 +13,14 @@
  *     barycentric Cartesian coordinates using adaptive 5th-order Dormand-Prince RK45
  *     (DOPRI5, rtol = 1e-12, atol = 1e-13).
  *
- * Units: AU, day, M_sun (k^2 = GM_sun = 2.959122082855911e-4 AU^3/day^2).
+ * Units: AU, day, M_sun (exact JPL DE440/DE441 GM constants in AU^3/day^2).
+ *
+ * Ephemeris requirement (2026-12-11 fix after Wolk & Shapley audits):
+ *   Initial planetary barycentric states in <input.bin> MUST come from JPL DE440/DE441
+ *   (e.g., live JPL Horizons DE441), NEVER from Astropy's builtin ERFA plan94 ephemeris
+ *   (which shifts Neptune's semi-major axis by -0.1075 AU / 11.75 m/s and creates spurious
+ *   present-day 1:-1 co-orbital libration). Startup prints initial barycentric a_U and a_N
+ *   and flags non-DE441 Neptune semi-major axes (< 30.02 AU or > 30.12 AU).
  */
 
 #include <stdio.h>
@@ -23,15 +30,15 @@
 #include <math.h>
 
 #define NP 5
-#define GM_SUN 2.959122082855911e-4
 
-/* Sun + inner terrestrial planets (Merc, Ven, EMB, Mars) + J, S, U, N (IAU 2015 / DE440) */
+/* Exact JPL DE440/DE441 GMs (AU^3/day^2): Sun+inner (Merc+Ven+EMB+Mars), J, S, U, N */
 static const double GMS[NP] = {
-    GM_SUN * (1.0 + 1.0/6023682.155592 + 1.0/408523.718658 + 1.0/328900.5596102 + 1.0/3098703.590291),
-    GM_SUN / 1047.348644,
-    GM_SUN / 3497.9018,
-    GM_SUN / 22902.951,
-    GM_SUN / 19412.26
+    2.9591220828411951e-4 + 4.9125001948893182e-11 + 7.2434523326441187e-10
+        + (8.8876924467071022e-10 + 1.0931894624024351e-11) + 9.5495488297258119e-11,
+    2.8253458252257917e-7,
+    8.4597059933762903e-8,
+    1.2920265649682399e-8,
+    1.5243573478851939e-8
 };
 
 /* Close-encounter trigger radii (AU): max(4.5 * R_Hill, 3.0 AU) for giant planets */
@@ -387,6 +394,20 @@ int main(int argc, char **argv) {
     }
     for (int i = 0; i < NP; i++) for (int d = 0; d < 3; d++) { pb[i][d] -= rcm[d]; vb[i][d] -= vcm[d]; }
     for (int k = 0; k < ntp; k++) for (int d = 0; d < 3; d++) { tp[3*k+d] -= rcm[d]; vt[3*k+d] -= vcm[d]; }
+
+    /* Verify initial barycentric semi-major axes of Uranus & Neptune (DE441 guard) */
+    double rU = sqrt(pb[3][0]*pb[3][0] + pb[3][1]*pb[3][1] + pb[3][2]*pb[3][2]);
+    double vU2 = vb[3][0]*vb[3][0] + vb[3][1]*vb[3][1] + vb[3][2]*vb[3][2];
+    double aU_init = 1.0 / (2.0 / rU - vU2 / mu_tot);
+    double rN = sqrt(pb[4][0]*pb[4][0] + pb[4][1]*pb[4][1] + pb[4][2]*pb[4][2]);
+    double vN2 = vb[4][0]*vb[4][0] + vb[4][1]*vb[4][1] + vb[4][2]*vb[4][2];
+    double aN_init = 1.0 / (2.0 / rN - vN2 / mu_tot);
+    if (aN_init < 30.02 || aN_init > 30.12) {
+        fprintf(stderr, "WARNING: Initial Neptune a_bary=%.5f AU (a_U=%.5f AU) outside DE441 range [30.02, 30.12] AU! Check for plan94 ephemeris error.\n",
+                aN_init, aU_init);
+    } else {
+        fprintf(stderr, "INIT_DE441_OK: a_U=%.5f AU a_N=%.5f AU\n", aU_init, aN_init);
+    }
 
     double E0, L0[3];
     compute_EL(pb, vb, &E0, L0);

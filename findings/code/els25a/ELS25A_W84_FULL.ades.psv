@@ -6,14 +6,9 @@
 ! name N. Louissi
 ! institution Independent Researcher
 # observers
-! name J. Frieman (Dark Energy Survey, 2012B-0001)
-! name G. Narayan
-! name A. Rest
-! name A. Palmese
-! name D. Brout
-! name S. Points
-! name A. Dey
-! name D. Schlegel
+! name Dark Energy Survey Collaboration (NOIRLab 2012B-0001; 2014-2018)
+! name DECam Public Archive Observers (NOIRLab 2024B-763968; Oct 2025-Jan 2026)
+! name DECam Public Archive Observers (NOIRLab 2025B-240381; Sep 2026)
 # measurers
 ! name N. Louissi
 # telescope
@@ -28,22 +23,21 @@
 ! photometry Custom Gaussian PSF Matched Filter Calibrated vs NOIRLab DES/DECam MAGZERO & Gaia DR3
 # comment
 ! line Archival precovery and recovery astrometry of uncatalogued
-! line temporary retrograde 1:-1 Neptune co-orbital TNO/Centaur ELS25A
-! line from public NOIRLab DECam W84 instcal CCDs across 6 single-exp / 7
-! line stacked oppositions (2014-2026, arc = 4280.19 d).
-! line 23 clean single-exposure W84 detections (0 Gaia DR3 or LS DR10
-! line static sources within 3.0"); 52-exp grand coadd = +12.28 sigma (IVW
-! line +14.60 sigma).
-! line Strictly blind 2014-2015 DES held-out test at (0", 0") from
-! line 2017-2026 orbit: 10/11 clean (10/10 clear) positive (+5.42 sigma
-! line IVW).
-! line Linked with 47 public Vera C. Rubin X05 alerts (Nov 2025 - Jan
-! line 2026): barycentric a=29.94707 AU, e=0.336474, q=19.8706 AU,
-! line i=136.31965 deg.
-! line Symplectic 5-body audit: captured ~73 kyr ago into Neptune 1:-1
-! line retrograde resonance (5/5 clones librate >=173 kyr, P_lib~66 kyr).
-! line Standalone W84-only 12-yr orbit (zero Rubin data) blindly predicts
-! line all 47 X05 observations to 0.130" 1D RMS.
+! line high-perihelion retrograde Centaur/TNO ELS25A near Neptune's 1:-1
+! line resonance from public NOIRLab DECam W84 instcal CCDs across 6
+! line single-exp / 7 stacked oppositions (2014-2026, arc = 4280.19 d).
+! line Programme breakdown: 7 obs from DES (2012B-0001, 2014-2018),
+! line 14 obs from 2024B-763968 (Oct 2025-Jan 2026), 2 obs from
+! line 2025B-240381 (Sep 2026); 30 Aug 2026 coadd frame from 2026B-483149.
+! line Linked with 47 public Vera C. Rubin X05 alerts (Nov 2025-Jan 2026)
+! line and 2 ESO VST (309) Nov 2017 precoveries (J. Guillochon): 72-obs
+! line JPL DE441 barycentric a=29.94725 AU, e=0.336481, q=19.87057 AU,
+! line i=136.319648 deg (1D RMS 0.1456").
+! line Under JPL DE441, ELS25A circulates near Neptune's 1:-1 resonance
+! line today (P_circ = 26.40 kyr; 0/65 clones librating at t=0) and
+! line undergoes recurrent temporary 1:-1 captures over +-2 and +-100 Myr.
+! line Standalone W84+VST orbit (zero Rubin X05) blindly predicts all 47
+! line X05 observations to 0.1294" 1D RMS.
 
 
 permID |provID |trkSub  |mode|stn |obsTime                 |ra         |dec        |rmsRA |rmsDec|astCat |mag   |rmsMag|band|photCat |logSNR|notes

@@ -1,12 +1,12 @@
 ---
 id: els25a
 name: ELS25A
-short_description: "Retrograde 1:-1 Neptune co-orbital TNO candidate (i = 136.3 deg, 11.7-yr Rubin + DECam arc)"
-subtitle: "Retrograde 1:-1 Neptune Co-Orbital · a = 29.95 AU · i = 136.32 deg · 7 oppositions (2014-2026)"
-claim: "Candidate retrograde 1:-1 Neptune co-orbital trans-Neptunian object (ELS25A, i = 136.32 deg, a_bary = 29.947 AU) linked in 47 public Vera C. Rubin (X05) orphan alerts and precovered across 7 oppositions in archival CTIO DECam (W84) images back to December 2014 (11.72-yr arc, 70 obs, RMS 0.146\")."
+short_description: "High-perihelion retrograde Centaur/TNO near Neptune's 1:-1 resonance (i = 136.3 deg, 11.7-yr Rubin + DECam + VST arc)"
+subtitle: "Retrograde Centaur/TNO near Neptune 1:-1 (Circulating Today) · a = 29.95 AU · i = 136.32 deg · 7 oppositions (2014-2026)"
+claim: "Candidate high-perihelion retrograde Centaur/trans-Neptunian object near Neptune's 1:-1 resonance (ELS25A, i = 136.32 deg, a_bary = 29.947 AU, q = 19.871 AU; currently circulating at P_circ = 26.40 kyr under JPL DE441 with recurrent temporary 1:-1 captures) linked in 47 public Vera C. Rubin (X05) orphan alerts and precovered across 7 oppositions in archival CTIO DECam (W84) and ESO VST (309) images back to December 2014 (11.72-yr arc, 72 obs, 1D RMS 0.1456\")."
 claim_type: new discovery
 status: candidate
-kind: retrograde-neptune-coorbital-tno-candidate
+kind: retrograde-high-q-centaur-tno-candidate
 moving: true
 discoverer: "Nassim Louissi (@OortCloudd)"
 discovered_date: "2026-12-10"
@@ -34,196 +34,200 @@ images:
   fov_arcsec: 10.25
   scale_label: '2" (~36,000 km at 25.0 AU)'
 summary_rows:
-  - label: orbit (bary)
+  - label: orbit (DE441)
     value: "a 29.95 AU · e 0.336 · i 136.32 deg (RETROGRADE)"
     dim: "q 19.87 AU · Q 40.02 AU · P 163.8 yr · Omega 250.48 deg"
-  - label: dynamics (200 Myr)
-    value: "31/31 survive +-100 Myr · 1:-1 capture med 3.6 Myr"
-    dim: "32.4 Myr cumulative in 1:-1 (200 Myr); Uranus-triggered; dOm/dt +130 deg/Myr"
-  - label: arc
+  - label: dynamics (DE441)
+    value: "Circulating today (0/65 in 1:-1, P_circ 26.4 kyr) · 32/32 survive +-50 Myr"
+    dim: "32/32 (+100 Myr) & 29/32 (-100 Myr) survive; 21.6 Myr cumulative true 1:-1 libration/200 Myr"
+  - label: arc (3 obs.)
     value: "11.72 yr (2014-12-17 to 2026-09-05)"
-    dim: "47 X05 + 23 W84 · 7 opp stacked · RMS 0.146\""
-  - label: blind & null
-    value: "2014-15 blind: 10/10 clear positive (+5.42 sigma)"
-    dim: "W84->X05 0.130\" · template -1.62 sigma · 144 nulls max +2.81 sigma"
+    dim: "47 X05 + 23 W84 + 2 ESO VST (309) · 72 obs · 1D RMS 0.1456\""
+  - label: blind & audits
+    value: "Zero-DES holdout: 0.434\" RMS on 7 DES (p < 1e-14)"
+    dim: "VST 2017 blind 9.0 sigma · W84+VST->X05 0.129\" · 13 unused DES on-silicon: 12/13 pos (+4.08 sigma)"
 viewer_data:
-  export_pill: "a = 29.95 AU · i = 136.3 deg (RETROGRADE 1:-1 Neptune) · 11.7 yr arc"
+  export_pill: "a = 29.95 AU · i = 136.3 deg (RETROGRADE near Neptune 1:-1, circulating) · 11.7 yr arc"
   el:
-    a: 30.006812
-    e: 0.338675
+    a: 30.007061
+    e: 0.338683
     i: 136.31101
-    node: 250.35001
-    peri: 342.91883
-    M0: 314.17550
-    n: 0.0059961748
+    node: 250.35002
+    peri: 342.91852
+    M0: 314.17650
+    n: 0.0059961003
     epoch: 2460671.29034
   obs_jd:
-    - 2457008.694035
-    - 2457034.613175
-    - 2457036.608121
-    - 2457361.632535
-    - 2457423.540060
-    - 2457996.851131
-    - 2458448.611200
-    - 2460961.678895
-    - 2460961.682534
-    - 2460967.678670
-    - 2460967.682346
-    - 2460970.706362
-    - 2460976.629378
-    - 2460979.566641
-    - 2460982.568011
-    - 2460988.623107
-    - 2460988.749636
-    - 2460989.709835
-    - 2460991.751799
-    - 2460994.583356
-    - 2460994.644358
-    - 2460998.722234
-    - 2460999.614215
-    - 2461001.557336
-    - 2461001.641518
-    - 2461002.576755
-    - 2461002.577228
-    - 2461005.719296
-    - 2461006.646515
-    - 2461006.647058
-    - 2461006.647617
-    - 2461007.573572
-    - 2461007.574031
-    - 2461008.554418
-    - 2461009.555250
-    - 2461010.637666
-    - 2461024.638165
-    - 2461024.638627
-    - 2461024.639289
-    - 2461024.639752
-    - 2461024.640217
-    - 2461026.687563
-    - 2461026.703359
-    - 2461026.705213
-    - 2461026.705676
-    - 2461026.706142
-    - 2461034.654439
-    - 2461036.545238
-    - 2461036.546142
-    - 2461036.548910
-    - 2461036.549973
-    - 2461039.554666
-    - 2461042.600431
-    - 2461042.600896
-    - 2461043.573115
-    - 2461045.566408
-    - 2461048.592782
-    - 2461050.587272
-    - 2461051.549669
-    - 2461051.565608
-    - 2461051.566832
-    - 2461056.613290
-    - 2461056.614453
-    - 2461056.614853
-    - 2461056.615956
-    - 2461058.564716
-    - 2461058.565148
-    - 2461060.562103
-    - 2461288.875980
-    - 2461288.885243
+    - 2457008.694813
+    - 2457034.613953
+    - 2457036.608898
+    - 2457361.633324
+    - 2457423.540850
+    - 2457996.851931
+    - 2458071.678302
+    - 2458074.683930
+    - 2458448.612001
+    - 2460961.679696
+    - 2460961.683334
+    - 2460967.679470
+    - 2460967.683146
+    - 2460970.707162
+    - 2460976.630179
+    - 2460979.567442
+    - 2460982.568812
+    - 2460988.623908
+    - 2460988.750437
+    - 2460989.710636
+    - 2460991.752599
+    - 2460994.584157
+    - 2460994.645159
+    - 2460998.723034
+    - 2460999.615015
+    - 2461001.558137
+    - 2461001.642319
+    - 2461002.577555
+    - 2461002.578028
+    - 2461005.720096
+    - 2461006.647316
+    - 2461006.647859
+    - 2461006.648418
+    - 2461007.574373
+    - 2461007.574831
+    - 2461008.555219
+    - 2461009.556051
+    - 2461010.638467
+    - 2461024.638966
+    - 2461024.639427
+    - 2461024.640090
+    - 2461024.640553
+    - 2461024.641017
+    - 2461026.688364
+    - 2461026.704159
+    - 2461026.706014
+    - 2461026.706477
+    - 2461026.706943
+    - 2461034.655239
+    - 2461036.546039
+    - 2461036.546943
+    - 2461036.549711
+    - 2461036.550774
+    - 2461039.555467
+    - 2461042.601232
+    - 2461042.601697
+    - 2461043.573916
+    - 2461045.567209
+    - 2461048.593583
+    - 2461050.588073
+    - 2461051.550469
+    - 2461051.566409
+    - 2461051.567633
+    - 2461056.614091
+    - 2461056.615253
+    - 2461056.615654
+    - 2461056.616757
+    - 2461058.565516
+    - 2461058.565949
+    - 2461060.562904
+    - 2461288.876781
+    - 2461288.886043
   nights:
-    - [2457008.694035, 0, W84]
-    - [2457034.613175, 0, W84]
-    - [2457036.608121, 0, W84]
-    - [2457361.632535, 0, W84]
-    - [2457423.540060, 0, W84]
-    - [2457996.851131, 0, W84]
-    - [2458448.611200, 0, W84]
-    - [2460961.678895, 0, W84]
-    - [2460961.682534, 0, W84]
-    - [2460967.678670, 0, W84]
-    - [2460967.682346, 0, W84]
-    - [2460970.706362, 0, W84]
-    - [2460976.629378, 0, W84]
-    - [2460979.566641, 0, W84]
-    - [2460982.568011, 0, W84]
-    - [2460988.623107, 0, X05]
-    - [2460988.749636, 0, X05]
-    - [2460989.709835, 0, X05]
-    - [2460991.751799, 0, X05]
-    - [2460994.583356, 0, X05]
-    - [2460994.644358, 0, X05]
-    - [2460998.722234, 0, X05]
-    - [2460999.614215, 0, X05]
-    - [2461001.557336, 0, X05]
-    - [2461001.641518, 0, X05]
-    - [2461002.576755, 0, X05]
-    - [2461002.577228, 0, X05]
-    - [2461005.719296, 0, X05]
-    - [2461006.646515, 0, X05]
-    - [2461006.647058, 0, X05]
-    - [2461006.647617, 0, X05]
-    - [2461007.573572, 0, X05]
-    - [2461007.574031, 0, X05]
-    - [2461008.554418, 0, X05]
-    - [2461009.555250, 0, X05]
-    - [2461010.637666, 0, X05]
-    - [2461024.638165, 0, X05]
-    - [2461024.638627, 0, X05]
-    - [2461024.639289, 0, X05]
-    - [2461024.639752, 0, X05]
-    - [2461024.640217, 0, X05]
-    - [2461026.687563, 0, X05]
-    - [2461026.703359, 0, X05]
-    - [2461026.705213, 0, X05]
-    - [2461026.705676, 0, X05]
-    - [2461026.706142, 0, X05]
-    - [2461034.654439, 0, X05]
-    - [2461036.545238, 0, W84]
-    - [2461036.546142, 0, W84]
-    - [2461036.548910, 0, W84]
-    - [2461036.549973, 0, W84]
-    - [2461039.554666, 0, W84]
-    - [2461042.600431, 0, X05]
-    - [2461042.600896, 0, X05]
-    - [2461043.573115, 0, X05]
-    - [2461045.566408, 0, X05]
-    - [2461048.592782, 0, X05]
-    - [2461050.587272, 0, X05]
-    - [2461051.549669, 0, W84]
-    - [2461051.565608, 0, X05]
-    - [2461051.566832, 0, X05]
-    - [2461056.613290, 0, X05]
-    - [2461056.614453, 0, X05]
-    - [2461056.614853, 0, X05]
-    - [2461056.615956, 0, X05]
-    - [2461058.564716, 0, X05]
-    - [2461058.565148, 0, X05]
-    - [2461060.562103, 0, X05]
-    - [2461288.875980, 0, W84]
-    - [2461288.885243, 0, W84]
+    - [2457008.694813, 0, W84]
+    - [2457034.613953, 0, W84]
+    - [2457036.608898, 0, W84]
+    - [2457361.633324, 0, W84]
+    - [2457423.540850, 0, W84]
+    - [2457996.851931, 0, W84]
+    - [2458071.678302, 0, 309]
+    - [2458074.683930, 0, 309]
+    - [2458448.612001, 0, W84]
+    - [2460961.679696, 0, W84]
+    - [2460961.683334, 0, W84]
+    - [2460967.679470, 0, W84]
+    - [2460967.683146, 0, W84]
+    - [2460970.707162, 0, W84]
+    - [2460976.630179, 0, W84]
+    - [2460979.567442, 0, W84]
+    - [2460982.568812, 0, W84]
+    - [2460988.623908, 0, X05]
+    - [2460988.750437, 0, X05]
+    - [2460989.710636, 0, X05]
+    - [2460991.752599, 0, X05]
+    - [2460994.584157, 0, X05]
+    - [2460994.645159, 0, X05]
+    - [2460998.723034, 0, X05]
+    - [2460999.615015, 0, X05]
+    - [2461001.558137, 0, X05]
+    - [2461001.642319, 0, X05]
+    - [2461002.577555, 0, X05]
+    - [2461002.578028, 0, X05]
+    - [2461005.720096, 0, X05]
+    - [2461006.647316, 0, X05]
+    - [2461006.647859, 0, X05]
+    - [2461006.648418, 0, X05]
+    - [2461007.574373, 0, X05]
+    - [2461007.574831, 0, X05]
+    - [2461008.555219, 0, X05]
+    - [2461009.556051, 0, X05]
+    - [2461010.638467, 0, X05]
+    - [2461024.638966, 0, X05]
+    - [2461024.639427, 0, X05]
+    - [2461024.640090, 0, X05]
+    - [2461024.640553, 0, X05]
+    - [2461024.641017, 0, X05]
+    - [2461026.688364, 0, X05]
+    - [2461026.704159, 0, X05]
+    - [2461026.706014, 0, X05]
+    - [2461026.706477, 0, X05]
+    - [2461026.706943, 0, X05]
+    - [2461034.655239, 0, X05]
+    - [2461036.546039, 0, W84]
+    - [2461036.546943, 0, W84]
+    - [2461036.549711, 0, W84]
+    - [2461036.550774, 0, W84]
+    - [2461039.555467, 0, W84]
+    - [2461042.601232, 0, X05]
+    - [2461042.601697, 0, X05]
+    - [2461043.573916, 0, X05]
+    - [2461045.567209, 0, X05]
+    - [2461048.593583, 0, X05]
+    - [2461050.588073, 0, X05]
+    - [2461051.550469, 0, W84]
+    - [2461051.566409, 0, X05]
+    - [2461051.567633, 0, X05]
+    - [2461056.614091, 0, X05]
+    - [2461056.615253, 0, X05]
+    - [2461056.615654, 0, X05]
+    - [2461056.616757, 0, X05]
+    - [2461058.565516, 0, X05]
+    - [2461058.565949, 0, X05]
+    - [2461060.562904, 0, X05]
+    - [2461288.876781, 0, W84]
+    - [2461288.886043, 0, W84]
 reproduce:
   command: "python3 findings/code/els25a/verify_els25a.py"
   files:
     - path: findings/code/els25a/ELS25A_W84_NO_SINGLETONS.ades.psv
-      label: "ADES v2022 PSV — 10 W84 zero-singleton tracklet obs (4 nights, 2025-2026)"
+      label: "ADES v2022 PSV — 10 W84 zero-singleton tracklet obs (4 nights, 2025-2026; submitted to MPC)"
     - path: findings/code/els25a/ELS25A_W84_FULL.ades.psv
       label: "ADES v2022 PSV — all 23 DECam (W84) measurements across 2014-2026"
     - path: findings/code/els25a/ELS25A_X05_Rubin.ades.psv
       label: "ADES v2022 PSV — 47 public Vera C. Rubin (X05) alerts (26 nights, Nov 2025-Jan 2026)"
     - path: findings/code/els25a/verify_els25a.py
-      label: "Standalone verification script (counts, zero-singleton check, photometry, 200-Myr dynamics)"
+      label: "Standalone verification script (72-obs check, DE441 ephemeris guard, optional --live-de441 Horizons + C check)"
     - path: findings/code/els25a/hybrid_symplectic.c
-      label: "Hybrid Democratic Heliocentric symplectic + adaptive DOPRI5 C integrator (Sun+inner+JSUN)"
+      label: "Hybrid Democratic Heliocentric symplectic + adaptive DOPRI5 C integrator (exact JPL DE441 GMs + a_N guard)"
     - path: findings/code/els25a/dynamics_100myr_summary.json
-      label: "Derived +-2 Myr (51-clone) and +-100 Myr (31-clone) dynamical stability & resonance metrics"
+      label: "Derived 72-obs DE441 fit, +-2 Myr (65-clone) & +-100 Myr (32-clone) dynamics, and 19-unused-DES-frame audit"
   repo: null
-  data_inputs: "Public Vera C. Rubin / Fink LSST orphan alerts (X05, ELAIS-S1) and public NOIRLab CTIO DECam (W84) InstCal FITS (DES 2014-2018 & 2025-2026 programs)"
+  data_inputs: "Public Vera C. Rubin / Fink LSST orphan alerts (X05, ELAIS-S1), public NOIRLab CTIO DECam (W84) InstCal FITS (2012B-0001 DES, 2024B-763968, 2025B-240381, 2026B-483149), public ESO VST/OmegaCAM (309) KiDS precoveries (177.A-3016; J. Guillochon), and live JPL Horizons DE441 planetary ephemerides"
 credit:
-  observed_by: "Vera C. Rubin Observatory LSST Operations Team (X05); CTIO DECam / NOIRLab public archive (W84, DES & 2025-2026 surveys)"
-  measured_by: "Nassim Louissi (23 DECam W84 archival positions calibrated to Gaia DR3); Vera C. Rubin Alert Production Pipeline (47 X05 positions)"
+  observed_by: "Vera C. Rubin Observatory LSST Operations Team (X05); CTIO DECam / NOIRLab public archive (W84: Dark Energy Survey 2012B-0001, 2024B-763968, 2025B-240381, 2026B-483149); ESO VLT Survey Telescope / KiDS Consortium (309: 177.A-3016)"
+  measured_by: "Nassim Louissi (23 DECam W84 archival positions calibrated to Gaia DR3); Vera C. Rubin Alert Production Pipeline (47 X05 positions); James Guillochon (2 ESO VST 309 Nov 2017 precovery positions)"
   found_by: "Nassim Louissi (@OortCloudd) using an all-sky GPU heliocentric linker built with AI agents (Gemini 4 Neon & Opus 5.5)"
 data:
-  survey: "Vera C. Rubin Observatory (X05 via Fink/BigQuery) & CTIO DECam (W84 via NOIRLab Astro Data Archive)"
-  release: "Public 2025-2026 Rubin/Fink LSST alert stream; Public NOIRLab DECam InstCal FITS (2014-2026); Gaia DR3 & Legacy Surveys DR10"
-  usage_rules: "All cutouts are from public NOIRLab DECam (W84) InstCal FITS images; X05 coordinates are public Fink LSST alert centroids (no proprietary Rubin cutouts republished). Dec = -43.7 deg lies south of Pan-STARRS1; all-sky Gaia DR3 and Legacy Surveys DR10 were used instead."
+  survey: "Vera C. Rubin Observatory (X05 via Fink/BigQuery), CTIO DECam (W84 via NOIRLab Astro Data Archive), & ESO VST/OmegaCAM (309 via ESO Archive/KiDS)"
+  release: "Public 2025-2026 Rubin/Fink LSST alert stream; Public NOIRLab DECam InstCal FITS (2014-2026); Public ESO KiDS raw OmegaCAM frames (Nov 2017); Gaia DR3, Legacy Surveys DR10, & JPL Horizons DE441"
+  usage_rules: "All cutouts are from public NOIRLab DECam (W84) InstCal FITS images; X05 coordinates are public Fink LSST alert centroids (no proprietary Rubin cutouts republished); ESO VST 309 astrometry is from J. Guillochon's public KiDS reduction (findings/followups/els25a/code/vst-omegacam-2017/ELS25A_309_VST.ades.psv). Dec = -43.7 deg lies south of Pan-STARRS1; all-sky Gaia DR3 and Legacy Surveys DR10 were used instead."
 known_check:
   date: "2026-12-10"
   sources:
@@ -233,51 +237,62 @@ known_check:
     - "Gaia DR3 (all-sky static-star veto: 0/23 within 3.0\", nearest 9.4\") & Legacy Surveys DR10"
     - "Skydex existing findings/*.md"
   result: "0 matches in JPL SBDB (none of the 16 known i >= 100 deg, q >= 10 AU bodies match), IMCCE SkyBoT, MPChecker, PCCP, or Skydex. 47/47 Rubin detections carry ssObjectId = 0."
-reported_to: "DECam (W84) astrometry accepted for processing by the Minor Planet Center on 2026-12-10 (Submission ID 2026-12-10T08:33:16.446_0000COUv; 10 W84 obs across 4 nights, 2025-2026, 0 X05; ACK 08:34:00 UTC). Observation checks are pending."
+reported_to: "DECam (W84) astrometry accepted for processing by the Minor Planet Center on 2026-12-10 (Submission ID 2026-12-10T08:33:16.446_0000COUv; 10 W84 obs across 4 nights, 2025-2026, 0 X05; ACK 08:34:00 UTC). Observation checks are pending; the 2026-12-11 JPL DE441 correction affects dynamical classification only, not the submitted W84 Gaia-DR3 astrometry."
 ---
 
 ## Evidence
-- **Discovery in public Vera C. Rubin alerts (`X05`, ELAIS-S1, Dec `-43.7 deg`):** Linked as a 9-night high-latitude north-moving chain and expanded via Fink REST queries to **47 orphan detections across 26 nights** (`2025-11-09` to `2026-01-20`, `71.94 d` arc, all `ssObjectId = 0`).
-- **Four independent strictly blind `(0", 0")` verification tests across 11.72 years (`2014-2026`):**
-  1. **2014-2015 DES held-out blind test (12 years back, predicted from `2017-2026` alone, zero 2014-2015 data):** **`10/10` (100%)** clear frames positive (`10/11` excluding a `0.9"` galaxy blend on `2015-12-14 r`), **`+5.42 sigma` IVW** (`6/6` positive in 2014 alone at `+4.56 sigma`).
-  2. **Cross-telescope standalone `W84`-only test:** Fitting only the 23 archival DECam positions (`2014-2026`, zero Rubin data) blindly predicts all **47 Rubin `X05` alerts** to **`0.1299"` 1D RMS** (`mean = (-0.018", -0.031")`).
-  3. **Opp-1 DECam blind from Rubin-only orbit:** `14/14` clean exposures positive, **`+13.02 sigma`** LS-DR10 difference coadd vs `-2.94 sigma` static template.
-  4. **Opp-2 (`2026-08-29 / 09-04`) blind from `2017-2026 Opp-1`:** `3/3` (100%) positive, **`+5.48 sigma`** combined IVW.
-- **Grand 7-opposition DECam clean coadd (`52` exp, `58.3 min`, `2014-2026`):** **`+14.60 sigma` native IVW** (`+12.28 sigma` matched-filter, `47/52` positive, PSF `0.95"`, centroid `(-0.01", +0.03")`).
-- **Null controls & inverse-square brightening:** Static LS DR10 sky template across 29 independent positions = **`-1.62 sigma`**. Across **144 shifted-sky null controls** (36 per epoch group), `mean = -0.010 sigma`, `std = 1.031 sigma`, `max = +2.81 sigma`. Measured `W84` brightness brightens physically from `r_eq = 24.28` (`29.3 AU`, 2014-16) to `24.16` (`28.2 AU`, 2017-18) to `23.71` (`25.0 AU`, 2025-26), giving identical `H_r = 9.48` (`X05`) and `9.49` (`W84`).
+- **Three-observatory confirmation (`X05` + `W84` + `309`) across 11.72 years (`2014-2026`):**
+  - **Vera C. Rubin (`X05`, ELAIS-S1, Dec `-43.7 deg`):** Linked from public orphan alerts via Fink REST queries to **47 detections across 26 nights** (`2025-11-09` to `2026-01-20`, `71.94 d` arc, all `ssObjectId = 0`).
+  - **ESO VST / OmegaCAM (`309`, KiDS, independent precovery by J. Guillochon, `vst-omegacam-2017`):** Independently detected on `2017-11-14 g` (`5 x 180 s`, `S/N = 6.7`, `g = 24.42 +/- 0.16`, `p = 0.002`) and `2017-11-17 r` (`4 x 360 s`, `S/N = 8.8`, `r = 24.15 +/- 0.13`, `p = 0.0008`), recovered blindly inside the `2025-26`-only uncertainty box (`S/N = 9.0`, `0.2"` from the full-orbit track), with refit residuals `(+0.048", -0.001")` and `(+0.053", +0.038")`.
+  - **CTIO DECam (`W84`, 23 single-exposure astrometric detections across `2014-2026`):** Grand 7-opposition clean coadd (`52` exp, `58.3 min`) reaches **`+14.60 sigma` IVW** (`+12.28 sigma` matched-filter, `47/52` positive, centroid `(-0.01", +0.03")`), vs `-1.62 sigma` static LS-DR10 template null across 29 positions and `max +2.81 sigma` across 144 shifted-sky null controls (`mean = -0.010 sigma`, `std = 1.031 sigma`).
+- **Independent blind cross-validation tests (all under JPL DE441):**
+  1. **Zero-DES holdout (`63` obs = `47 X05 + 14 W84 2025-26 + 2 VST 309`, zero DES 2014-18 & zero Sep 2026; confirming J. Wolk `ephemeris-and-zero-des-audit`):** Blindly predicts all **7 held-out 2014-2018 DES positions** to **`0.434"` 2D RMS** (`max 0.648"`, `p < 1e-14` inside the `+/-15"` to `+/-54"` 2025-26-only uncertainty box; ADES-weighted `0.845"` 2D RMS) and both **Sep 2026 W84 positions** to **`0.166"` 2D RMS**.
+  2. **Standalone `W84 + VST` (`25` obs, zero Rubin `X05`):** Blindly predicts all **47 Rubin `X05` alerts** to **`0.1294"` 1D RMS** (`mean = (-0.016", -0.031")`).
+  3. **2014-2015 DES held-out blind test (from `2017-2026` alone):** `10/10` clear exposures positive (`+5.42 sigma` IVW; `6/6` positive in 2014 at `+4.56 sigma`).
+- **Quantitative reconciliation of Shapley's `S = 2.43` vs `6.73` on 19 unused DES frames (`els25a-independent-check`):**
+  A pixel- and catalog-level audit of all 19 unused DES frames resolves the apparent S/N deficit without contradiction:
+  1. **7 of 19 unused frames (`60%` of total Fisher information `sum S_exp^2`) were dropped (`S = None`) at ELS25A's true position**, whereas `inject.py`'s 40 random-sky injections mostly kept them unmasked: all three deep Christmas 2016 exposures (`161225 i/r/g`, including the #1 deepest frame `r`, `S_exp = 4.03`) fall **inside the DECam `N11/N17` inter-CCD gap** (`N17 x = -3, -3, +1`) and `9.6"` from a `mag 12.28` star; `150114 g` (`S_exp = 2.56`) falls at `y = 4074.5` on `4094`-row CCD `S8`, cropped out by `pixmeasure.py`'s `64`-px background-tile truncation (`63 x 64 = 4032`), where direct pixel measurement on `S8` recovers **`+1.54 sigma`**; and 3 frames (`151215 r` at `1.23"` [already excluded in `Left out`], `180210 i` at `1.69"` from a `mag 22.0` galaxy, `141230 z` at `1.91"` from a `mag 24.2` galaxy) are masked by LS-DR10. Conditioning `pixmeasure.py` pixel injections on only the 12 actually unmasked frames immediately lowers expected flat-spectrum `S` from `6.73` to `5.19` (`4.86` at exact Rubin `H_r(G=0.15) = 9.48` magnitudes).
+  2. **Color-blind flat-spectrum weighting (`g = r = i = z`) in `pixmeasure.py`:** Because ELS25A is red (`g - z ~ +1.25`), the single deep `g`-band frame `151204 g` (`depth5 = 24.18`, which fluctuated to `+0.05 sigma`) absorbs **`60.9%` of the entire `DEN` variance weight** of the 12 unmasked unused frames, suppressing all **6 `z`-band frames** (`5/6` positive, up to `+2.07 sigma`) to `19.6%` combined weight (vs `61.7%` under optimal color weighting). Re-weighting Shapley's **exact same 12 measured per-frame `S` values** with optimal color weights raises the unused-frame stack from **`+2.43 sigma` to `+3.38 sigma`** (`10/12` positive, Stouffer `Z = +3.05 sigma`, `p = 0.0193`); our direct un-resampled local pixel measurements across all **13 on-silicon unmasked unused frames** (including `150114 g`) yield **`12/13` positive (`p = 0.0017`), `+4.08 sigma` color-weighted (`Z = +3.70 sigma`)**.
+  3. **Selection-split (Eddington) bias + rotational scatter (`~0.25 mag` RMS) + mild DES/Rubin photometric offset (`+0.26 +/- 0.14 mag` across all 20 unmasked DES frames, `S_opt = +7.97 sigma`, consistent with mild Malmquist bias in the 3 Rubin `z` alerts and real-star calibration `+0.050 mag`):** Partitioning 19 unmasked DES frames into the 7 brightest astrometric detections vs the 12 unselected complement predicts `rem-12` flat-spectrum median `S = 2.47-3.04 sigma` (`P(S <= 2.43) = 25-48%`) and color-weighted median `2.70-3.34 sigma` (observed `+3.38 sigma`).
 
 ## Measured
-- **Arc:** 70 fitted observations (`47` Rubin `X05` + `23` CTIO DECam `W84`) from `2014-12-17` to `2026-09-05` (**`4,280.19 d` / `11.7185 yr`**, 7 oppositions stacked / 6 with single-exposure astrometry).
-- **Fit quality (6-body N-body, light-time corrected):** `chi^2 = 121.55 / 134 dof` (`chi^2_red = 0.907`), **1D RMS `0.1464"`**, 2D RMS `0.2070"`, max `0.4774"`.
-- **Orbit (J2000 ecliptic, epoch MJD TDB `60670.79034` = JD `2460671.29034`, 1000-draw MC 1-sigma):**
-  - **Barycentric:** `a = 29.94707 +/- 0.00086 AU`, `e = 0.336474 +/- 0.000013`, `q = 19.87065 +/- 0.00035 AU`, `Q = 40.0235 +/- 0.0015 AU`, **`i = 136.31965 +/- 0.00001 deg` (retrograde)**, `Omega = 250.47603 +/- 0.00006 deg`, `omega = 343.002 +/- 0.003 deg`, `M = 313.972 +/- 0.003 deg`, `P = 163.773 +/- 0.007 yr`.
-  - **Heliocentric osculating:** `a = 30.00681 +/- 0.00087 AU`, `e = 0.338675 +/- 0.000013`, `q = 19.84426 +/- 0.00035 AU`, `i = 136.31101 +/- 0.00001 deg`, `Omega = 250.35001 deg`, `omega = 342.91883 deg`, `M = 314.17550 deg`.
-- **Rubin `X05` photometry (`r_h ~ 25.0 AU`):** `g = 24.32`, `r = 23.73`, `i = 23.46`, `z = 23.06` (`g - r = +0.59`, `r - i = +0.27`, `g - i = +0.86`).
+- **Arc:** **72 fitted observations** across 3 observatories (`47` Rubin `X05` + `23` CTIO DECam `W84` + `2` ESO VST `309`) from `2014-12-17` to `2026-09-05` (**`4,280.19 d` / `11.7185 yr`**, 7 oppositions stacked / 6 with astrometry).
+- **Fit quality (9-body JPL DE441 N-body + 1PN solar GR, light-time corrected):** `chi^2 = 123.54 / 138 dof` (`chi^2_red = 0.895`), **1D RMS `0.1456"`**, 2D RMS `0.2059"`, max `0.4758"` (`X05` 1D RMS `0.1244"`, `W84` `0.1860"`, `309` `0.0402"`). Adding the 2 VST 2017 positions shrinks `sigma_a` by `6.5%` and `sigma_Omega` by `24%`.
+- **Orbit (J2000 ecliptic, epoch MJD TDB `60670.79034` = JD `2460671.29034`, 5000-draw MC 1-sigma, JPL DE441):**
+  - **Barycentric:** `a = 29.94725 +/- 0.00082 AU`, `e = 0.336481 +/- 0.000011`, `q = 19.87057 +/- 0.00037 AU`, `Q = 40.0239 +/- 0.0014 AU`, **`i = 136.319648 +/- 0.000007 deg` (retrograde)**, `Omega = 250.476051 +/- 0.000048 deg`, `omega = 343.0021 +/- 0.0028 deg`, `M = 313.9723 +/- 0.0029 deg`, `P = 163.7768 +/- 0.0067 yr`.
+  - **Heliocentric osculating:** `a = 30.00706 +/- 0.00082 AU`, `e = 0.338683 +/- 0.000011`, `q = 19.84419 +/- 0.00037 AU`, `i = 136.31101 deg`, `Omega = 250.35002 deg`, `omega = 342.91852 deg`, `M = 314.17650 deg`.
+- **Photometry:** Rubin `X05` (`r_h ~ 25.0 AU`): `g = 24.32`, `r = 23.73`, `i = 23.46`, `z = 23.06` (`g - r = +0.60`, `r - i = +0.25`, `H_r(G=0.15) = 9.48 +/- 0.04`, scatter `0.15-0.23 mag`). ESO VST 2017 (`r_h ~ 28.4 AU`): `r = 24.15 +/- 0.13` (predicted `24.16`), `g = 24.42 +/- 0.16`.
 
 ## Inferred
-- **Multi-scale retrograde `1:-1` Neptune co-orbital dynamics (hybrid Democratic Heliocentric symplectic + adaptive `DOPRI5` close-encounter handover, Sun+inner+JSUN):**
-  - **Uranus-triggered Myr-scale capture (`[-2, +2] Myr`, 51 covariance clones, `dt = 50 d`, 1.04M `DOPRI5` handovers):** Because `ELS25A`'s ascending node sits at `r_asc = 20.09 AU` (within `0.9 AU` of Uranus), `100%` of clones undergo Uranus Hill-sphere encounters (`median d_min = 0.077 AU` bwd / `0.073 AU` fwd). In the nominal orbit, a `~0.10 AU` Uranus flyby at `t ~ -88 kyr` injects `ELS25A` from `a ~ 33.4 AU` into Neptune's `1:-1` co-orbital resonance, where `phi* = M - lambda_N + Omega - omega` executes coherent libration cycles (`P_lib ~ 66 kyr`) punctuated by single-cycle separatrix slips while `omega` stays locked near `~346 deg`. Across all 51 clones, **`100%` remain co-orbital at `+200 kyr`**, **`67%` at `+1 Myr`**, and **`59%` at `+2 Myr`**.
-  - **200-Myr longevity & recurrent `1:-1` stickiness (`[-100, +100] Myr`, 31 clones, `dt = 120 d`, `30.6M` `DOPRI5` handovers, `max|dE/E| = 1.76e-6`, `max|dL/L| = 7.87e-9`):** **`31/31` (`100%`) survive bound** both backward (`-100 Myr`) and forward (`+100 Myr`, `tau_1/2 >> 100 Myr`), with **`0/31` ejections, `0/31` Jupiter-crossing orbits (`q < 5.2 AU`), and `0/31` prograde flips** (`i = 114.1–179.9 deg`, `q = 5.74–30.72 AU`), protected by high retrograde encounter speeds (`v_rel ~ 12.5 km/s`). Untruncated across `200 Myr`, the present continuous `1:-1` capture episode has **median duration `3.60 Myr`** (`IQR 0.57–7.94 Myr`, max `15.8 Myr`), and clones spend a **median cumulative `32.4 Myr` out of `200 Myr` (`16%`, max `89.7 Myr`)** inside Neptune's `1:-1` co-orbital zone (`28/31` revisit `1:-1` past `+1 Myr`). Full figure at `findings/assets/els25a/els25a_100myr_dynamics.webp` and interactive plot in follow-up `symplectic-100myr-dynamics`.
-- **Transient Niku/Drac orbital plane membership & JPL SBDB uniqueness:** Its ascending node (`Omega = 250.48 deg`) currently sits directly inside the Chen et al. (2016) Niku/Drac plane between `(471325) Taowu` (`243.9 deg`) and `(528219) 2008 KV42` (`261.1 deg`), but under pure 4-giant-planet perturbations `Omega` precesses prograde at **`+129.9 deg/Myr`** (`P_Omega ~ 2.4–2.8 Myr`), crossing the `+/-25 deg` corridor in only **`~0.35 Myr`**. In JPL SBDB (queried 2026-12-10), all 10 known retrograde bodies with `a in [28, 32] AU` are low-perihelion Damocloids/comets (`q <= 7.62 AU`), making `ELS25A` (`q = 19.87 AU`) the **first high-perihelion retrograde `1:-1` Neptune co-orbital candidate** and the innermost of all 11 known `i >= 90 deg, q >= 15 AU` bodies (`5.7 AU` inside Taowu).
-- **Physical size (not directly measured):** `H_r(G=0.15) = 9.48`, `H_V = 9.72` -> **`D ~ 53.5 km`** (`p_V = 0.08`; `43.7-61.8 km` for `p_V = 0.06-0.12`, `39.1-75.7 km` for `p_V = 0.04-0.15`).
+- **Corrected JPL DE441 multi-scale retrograde dynamics (hybrid Democratic Heliocentric symplectic + adaptive `DOPRI5` close-encounter handover, Sun+inner+JSUN initialized strictly from live JPL Horizons DE441; `a_Neptune = 30.06946 AU`, `da = -0.1222 AU` inside Neptune):**
+  - **Present-day circulation & temporary `1:-1` captures (`[-2, +2] Myr`, 65 covariance clones from 72-obs DE441 fit, `dt = 40 d`, 1-kyr cadence, `1.60M` `DOPRI5` handovers, `max|dE/E| = 1.94e-7`):** Confirming independent audits by S. Shapley (`els25a-independent-check`) and J. Wolk (`ephemeris-and-zero-des-audit`), **`0/65` clones librate in Neptune's `1:-1` resonance today**. At `t = 0`, `phi* = M - lambda_N + Omega - omega` circulates monotonically at `+272.7 deg / 20 kyr` (**`P_circ = 26.40 kyr`**, range `26.27-26.49 kyr`). The earlier present-day libration claim was traced to initializing the planets with `astropy`'s `builtin` (`ERFA plan94`) ephemeris (`|dv| = 11.75 m/s` on Neptune, shifting `a_N` by `-0.10751 AU` from `30.06945` to `29.96194 AU`). Because ELS25A's ascending node sits at `r_asc = 20.09 AU` near Uranus (`19.19 AU`), `82%` bwd / `97%` fwd of clones experience Uranus Hill-sphere encounters (`median d_min = 0.264 AU` bwd / `0.060 AU` fwd) that repeatedly scatter it across the `1:-1` separatrix: under the exact Wolk/Shapley `150-kyr` (`span < 330 deg`) resonant-angle criterion, **`30/65` (`46%`)** capture temporarily inside `[-300, +300] kyr` and **`50/65` (`77%`)** inside `[-2, +2] Myr` (`mean libration duty cycle = 30.8%`).
+  - **200-Myr longevity & recurrent `1:-1` stickiness (`[-100, +100] Myr`, 32 clones, `dt = 120 d`, 5-kyr alias-free recording, `32.7M` `DOPRI5` handovers, `max|dE/E| = 1.76e-6`, `max|dL/L| = 9.34e-9`):** **`32/32` (`100%`) survive bound across `[-50, +50] Myr`** (matching Shapley's `32/32`), **`32/32` (`100%`) survive to `+100 Myr`**, and **`29/32` (`90.6%`) survive back to `-100 Myr`** (`3` clones ejected backward at `-55.4`, `-69.1`, and `-93.4 Myr`; `tau_1/2 >> 100 Myr`), with **`0/32` Jupiter-crossing orbits (`q < 5.2 AU`)** and **`0/32` bound prograde flips** (bound `i = 113.6-179.9 deg`, `q = 6.73-32.30 AU`; 1 clone dipped to `i = 74.2 deg` only while escaping hyperbolically at `-93.4 Myr`). Across 200 Myr, **`32/32` (`100%`) clones enter temporary `1:-1` Neptune libration** both backward (`32/32`) and forward (`32/32`), accumulating a **median `21.6 Myr` of true `1:-1` libration (`10.8%` of 200 Myr**, `p16-p84: 15.0-31.9 Myr`, max `42.2 Myr`; median single capture `0.30 Myr`, longest single capture per clone median `3.83 Myr`, max `21.5 Myr`) inside a median `31.7 Myr` (`15.8%`) spent in the co-orbital proximity zone `|a - a_N| < 0.45 AU`. Updated figure at `findings/assets/els25a/els25a_100myr_dynamics.webp` and interactive DE441 chart in `symplectic-100myr-dynamics`.
+- **Transient Niku/Drac orbital plane membership & JPL SBDB uniqueness:** Its ascending node (`Omega = 250.48 deg`) currently sits inside the Chen et al. (2016) Niku/Drac plane between `(471325) Taowu` (`243.9 deg`) and `(528219) 2008 KV42` (`261.1 deg`), but under DE441 4-giant-planet perturbations `Omega` precesses prograde at **`+154.9 deg/Myr`** (`P_Omega = 2.32 Myr`), crossing the `+/-25 deg` corridor in only **`~0.33 Myr`**. In JPL SBDB (queried 2026-12-10), all 10 known retrograde bodies with `a in [28, 32] AU` are low-perihelion Damocloids/comets (`q <= 7.62 AU`), making `ELS25A` (`q = 19.87 AU`) the **innermost known high-perihelion retrograde body (`i >= 90 deg, q >= 15 AU`)** (`5.7 AU` inside Taowu) and a rare near-`1:-1` Neptune-adjacent retrograde Centaur/TNO.
+- **Physical size (not directly measured):** `H_r(G=0.15) = 9.48` (`H_V ~ 9.72`, `~0.25 mag` fainter if Rubin alerts carry mild Malmquist bias -> `H_r ~ 9.7`) -> **`D ~ 48-54 km`** (`p_V = 0.08`; `39-76 km` for `p_V = 0.04-0.15`).
 
 ## Confidence
-High (computed multi-opposition blind verification + 12-year physical inverse-square brightening + cross-telescope `W84->X05` `0.130"` match). Remains a **candidate** pending official MPC designation.
+High for the discovery, retrograde high-perihelion orbit, and 11.72-year three-observatory arc (`X05` + `W84` + `309`, confirmed blindly by Wolk's zero-DES holdout at `p < 1e-14` and Guillochon's `9.0 sigma` VST blind search); high for the corrected JPL DE441 dynamical classification (circulating near Neptune's `1:-1` resonance today, independently converged across 3 integrators). Remains a **candidate** pending official MPC designation.
 
 ## Left out
-- `2015-12-14 r` excluded from both astrometry and clean stacks because a faint static galaxy sits `0.9"` away.
+- `2015-12-14/15 r` excluded from both astrometry and clean stacks because a static LS-DR10 source sits `1.2"` away.
 - `2026-08-29 i` excluded from astrometry due to a nearby cosmic ray at `0.9"`.
-- In `ELS25A_W84_FULL.ades.psv` (23 obs), 4 nights are multi-exposure tracklets (`10` obs in 2025-2026, isolated into `ELS25A_W84_NO_SINGLETONS.ades.psv`) while 13 historical DES nights are single-exposure nights reserved for SARC archival review.
+- In `ELS25A_W84_FULL.ades.psv` (23 obs), 4 nights are multi-exposure tracklets (`10` obs in 2025-2026, isolated into `ELS25A_W84_NO_SINGLETONS.ades.psv` for MPC submission) while 13 historical nights are single-exposure nights reserved for SARC archival review.
 
 ## Open questions
-- Official MPC observation checks and provisional designation following W84 zero-singleton tracklet submission (`2026-12-10T08:33:16.446_0000COUv`; 10 W84 obs across 4 nights, 0 `X05`) + SARC review of the 2014-2018 DES archival precoveries and Rubin `X05` linkage.
-- Gyr-scale dynamical lifetime (`tau_1/2 >> 100 Myr`) and sensitivity of its retrograde nodal precession to Galactic tides or any distant planetary perturber.
+- Official MPC observation checks and provisional designation following W84 zero-singleton tracklet submission (`2026-12-10T08:33:16.446_0000COUv`; 10 W84 obs across 4 nights, 0 `X05`) + eventual MPC submission of the 2 ESO VST 2017 positions and SARC review of the 2014-2018 DES archival precoveries and Rubin `X05` linkage.
+- Rotational lightcurve period and amplitude (suggested `~0.5-0.7 mag` peak-to-peak scatter across Rubin, DECam, and VST) and Gyr-scale dynamical origin (`tau_1/2 >> 100 Myr`).
 
 ## Reproduce
 ```bash
 python3 findings/code/els25a/verify_els25a.py
+# Optional live JPL Horizons DE441 + C integrator verification (no plan94):
+python3 findings/code/els25a/verify_els25a.py --live-de441
 ```
 
 ## Corrections
 - `2026-12-10`: Initial Skydex submission.
-- `2026-12-10`: Recorded MPC processing acknowledgement `2026-12-10T08:33:16.446_0000COUv` (ACK `08:34:00 UTC`, 10 `W84` obs across 4 nights, 0 `X05`; observation checks pending; status remains `candidate`) and added `±2 Myr` (51-clone) & `±100 Myr` (31-clone, 30.6M adaptive `DOPRI5` handovers) hybrid symplectic dynamics plus live JPL SBDB comparative context.
+- `2026-12-10`: Recorded MPC processing acknowledgement `2026-12-10T08:33:16.446_0000COUv` (ACK `08:34:00 UTC`, 10 `W84` obs across 4 nights, 0 `X05`; observation checks pending; status remains `candidate`) and added `±2 Myr` & `±100 Myr` hybrid symplectic dynamics plus live JPL SBDB comparative context.
+- `2026-12-11`: **Major dynamical correction & 3-observatory DE441 update (crediting Joshua Wolk `@WoshuaJolk`, Sam Shapley `@samshapley`, and James Guillochon `@guillochon`):**
+  1. **Retracted present-day `1:-1` libration claim & fixed `plan94` ephemeris bug:** Following independent audits by Sam Shapley (`els25a-independent-check`) and Joshua Wolk (`ephemeris-and-zero-des-audit`), traced the spurious `2026-12-10` present-day libration (`~3.6 Myr` capture, `-88 kyr` Uranus injection) to initializing planets with `astropy`'s `builtin` (`ERFA plan94`) ephemeris (`|dv| = 11.75 m/s`, `da = -0.10751 AU` on Neptune). Replaced `plan94` with **live JPL Horizons DE441** in the N-body orbit fitter, `hybrid_symplectic.c` (exact DE441 GMs + startup `a_N` guard), and `verify_els25a.py` (`--live-de441`), reclassifying ELS25A as a **high-perihelion retrograde Centaur/TNO near Neptune's `1:-1` resonance (currently circulating at `P_circ = 26.40 kyr`, `0/65` clones librating today)**. Re-ran `±2 Myr` (`65` clones, `dt = 40 d`) and `±100 Myr` (`32` clones, `dt = 120 d`, 5-kyr alias-free) DE441 integrations, confirming `32/32` survival over `±50 Myr`, `32/32` (`+100 Myr`) and `29/32` (`-100 Myr`), and recurrent temporary `1:-1` captures (`32/32` clones, median `21.6 Myr / 200 Myr` = `10.8%`).
+  2. **Integrated J. Guillochon's 2 ESO VST (`309`) Nov 2017 precoveries (`vst-omegacam-2017`):** Updated global JPL DE441 N-body orbit fit to **72 observations** (`47 X05 + 23 W84 + 2 VST 309`; `chi^2 = 123.54 / 138 dof`, 1D RMS `0.1456"`, tightening `sigma_Omega` by `24%`), and added full programme credits for DECam `2012B-0001`, `2024B-763968`, `2025B-240381`, and `2026B-483149` per S. Shapley's suggestion.
+  3. **Quantitatively resolved Shapley's 19 unused DES frames (`S = 2.43` vs `6.73`):** Showed that `7/19` frames (`60%` of Fisher info) were dropped at ELS25A's true position (`161225 i/r/g` in `N11/N17` CCD gap + `9.6"` from mag 12.28 star; `150114 g` cropped by `64`-px tile truncation at `y = 4074.5/4094` where direct pixels recover `+1.54 sigma`; 3 LS-DR10 blends), that color-blind flat-spectrum weighting gave `151204 g` (`+0.05 sigma`) `60.9%` of total `DEN`, and that optimal color re-weighting of Shapley's own 12 measurements gives `+3.38 sigma` (`10/12` positive; `12/13` positive `+4.08 sigma` on direct un-resampled pixels), fully consistent with selection-split bias and mild DES/Rubin photometric scatter (`P(S <= 2.43) = 25-48%`).
