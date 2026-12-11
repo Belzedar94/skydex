@@ -329,16 +329,25 @@ Put attached files under **`findings/code/<id>/`** (each file `<= 500 KB`, no ra
 
 ### 4b. After posting to Skydex: optional clearing-house follow-up
 
-**Only after** the Skydex PR is open, if `reported_to` is still `"not yet"` and the finding fits an official authority, ask the user a brief follow-up: *"Now that this is live/open on Skydex, would you also like help preparing a submission to the official clearing house?"*
+**Only after** the Skydex PR is open, if `reported_to` is still `"not yet"` and the finding genuinely fits an official authority (see Section 4c on when stopping at Skydex is better), ask the user a brief follow-up: *"Now that this is live/open on Skydex, would you also like help preparing a submission to the official clearing house?"*
 
 - **Solar System objects (asteroids, comets, TNOs, dwarf planets -> Minor Planet Center):**
   - Offer to build a valid **ADES PSV/XML** file (`https://minorplanetcenter.net/iau/info/ADES.html`) with exact unrounded astrometry, observatory codes, catalogue code (`Gaia3` / `Gaia2`), and RMS uncertainties, checked against MPChecker and the MPC ITF.
-  - Submit in small clean batches first (a handful to a dozen objects, not hundreds at once; MPC expects ~1e-4 mislinkage rates) via `https://minorplanetcenter.net/submit_psv` or `https://minorplanetcenter.net/submit_xml`.
+  - Submit in small clean batches first (a handful to a dozen multi-night/multi-opposition objects, not hundreds at once; MPC expects ~1e-4 mislinkage rates) via `https://minorplanetcenter.net/submit_psv` or `https://minorplanetcenter.net/submit_xml`.
   - If the link uses Rubin (`X05`) observations, mention that Rubin-only links can be pre-checked with `https://lsst-ssp.github.io/sarc-guidance/` (`https://github.com/lsst-ssp/sarc-guidance`), while keeping expectations realistic that SARC review can be slow.
-- **Transients / supernovae -> Transient Name Server (TNS)** (`https://www.wis-tns.org/`).
+- **Transients / supernovae -> Transient Name Server (TNS)** (`https://www.wis-tns.org/`), checking TNS first so you do not create duplicate AT names.
 - **Variable stars / dippers / eclipsers -> AAVSO VSX** (`https://www.aavso.org/vsx/`).
 - **TESS exoplanet candidates -> ExoFOP-TESS** (`https://exofop.ipac.caltech.edu/tess/`).
 - Always get the user's explicit go-ahead before sending anything to an external authority, and if submitted, update `reported_to:` on their Skydex entry with the date and submission receipt.
+
+### 4c. Collegiality & astronomy etiquette (what to do next without breaking norms)
+
+Agents should proactively reassure newcomers on standard astronomy norms and keep them from accidentally creating friction with clearing houses or mission teams:
+
+- **Public archive data is open to everyone:** Non-embargoed public releases (MAST public Roman/JWST/TESS/HST data, Gaia DR4, NOIRLab DECam, Euclid DR1, ZTF, SPHEREx DR1, etc.) are published specifically for open community science. You do **not** need permission from a survey team or PI to analyze public data, and you do not need to email them offering to defer your work. Be collegial by crediting the observing program, PI, telescope, and archive accurately in `credit.observed_by` and `data.release` (and ADES `# observers`), and never use proprietary/embargoed data.
+- **Stopping at Skydex is often the right call:** Not every finding belongs in an external clearing house. Single-night or few-hour moving-object tracklets (e.g. faint asteroids tracked for hours in one stare), null results, archival audits/refutations, and early candidates awaiting community eyes are ideal on Skydex alone—do not dump unlinked single-night tracklets or huge unvetted batches onto the MPC. For brand-new spacecraft or commissioning datasets (Roman, JWST, TESS), check MPC documentation online first to verify whether third-party spacecraft-vector ADES submissions are accepted for that observatory code.
+- **Do not spam mission help desks or PIs:** Help desks are small teams supporting thousands of users. Agents must **not** suggest emailing a mission help desk, MPC staff, or survey PIs for questions answerable from public docs, or to ask whether a team plans to run the same analysis. Only reach out for a genuine undocumented technical blocker or a time-critical live transient needing urgent follow-up—and keep any human-reviewed email concise (~5 lines, data-first, zero AI hype).
+- **Handle independent overlaps generously:** If another researcher independently discovered or reported the same object earlier (e.g. an unprocessed MPC submission or preprint), acknowledge their earlier priority cleanly in a follow-up or `## Corrections`—independent confirmation strengthens the science.
 
 ### 5. Updating or withdrawing your own finding
 
