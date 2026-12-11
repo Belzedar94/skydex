@@ -95,13 +95,41 @@ viewer_data:
       - - 0.9364969444444444
         - -4.846613710726384
 images:
-  fov_arcsec: 36
-  survey: auto
+  fov_arcsec: 9
+  scale_label: "9″ · north up, east left"
+  cutout_label: "JWST NIRCam difference images · 2024-01-06 UTC"
+  cutouts:
+  - src: findings/assets/jwst-cosmos-web-75-moving-object/epoch-01.webp
+    label: "JWST F277W · 19:43:23 UTC"
+    crosshair: [0.228928, 0.286303]
+  - src: findings/assets/jwst-cosmos-web-75-moving-object/epoch-02.webp
+    label: "JWST F277W · 19:49:18 UTC"
+    crosshair: [0.287679, 0.332426]
+  - src: findings/assets/jwst-cosmos-web-75-moving-object/epoch-03.webp
+    label: "JWST F277W · 19:58:47 UTC"
+    crosshair: [0.379991, 0.401823]
+  - src: findings/assets/jwst-cosmos-web-75-moving-object/epoch-04.webp
+    label: "JWST F277W · 20:04:41 UTC"
+    crosshair: [0.438661, 0.457895]
+  - src: findings/assets/jwst-cosmos-web-75-moving-object/epoch-05.webp
+    label: "JWST F444W · 20:18:17 UTC"
+    crosshair: [0.563731, 0.551860]
+  - src: findings/assets/jwst-cosmos-web-75-moving-object/epoch-06.webp
+    label: "JWST F444W · 20:24:00 UTC"
+    crosshair: [0.620645, 0.594984]
+  - src: findings/assets/jwst-cosmos-web-75-moving-object/epoch-07.webp
+    label: "JWST F444W · 20:33:40 UTC"
+    crosshair: [0.712924, 0.664369]
+  - src: findings/assets/jwst-cosmos-web-75-moving-object/epoch-08.webp
+    label: "JWST F444W · 20:39:35 UTC"
+    crosshair: [0.767441, 0.710339]
 ---
 
 ## Evidence
 
 **Private research draft, 11 December 2026.** A repeatable source moves by 6.17 arcsec in eight calibrated NIRCam exposures acquired on 6 January 2024. The estimated trajectory from the four F277W discovery exposures predicts the motion in the independently acquired F444W sequence. The documented catalog and literature searches returned no identification. The short arc supports a previously unreported moving-object candidate, with orbital class and distance still open.
+
+The viewer cycles the eight measured JWST exposures in chronological order across a fixed 9″ field. Follow the marked trail from upper left to lower right. Each frame subtracts the median of the other exposures in the same filter to suppress the stationary sky. The marker gives the measured position, and the exposures are shown at an even pace.
 
 ## Measurements
 
