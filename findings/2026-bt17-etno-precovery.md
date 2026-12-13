@@ -1,7 +1,7 @@
 ---
 id: 2026-bt17-etno-precovery
 name: "2026 BT17 (Extreme TNO Precovery)"
-short_description: "11.17-year, 6-opposition, 3-telescope archival DECam + CFHT precovery of Rubin ETNO 2026 BT17 (a = 236.36 AU, q = 42.24 AU)"
+short_description: "11.17-yr, 6-opp, 3-telescope DECam + CFHT precovery of Rubin ETNO 2026 BT17 (a = 236.36 AU, q = 42.24 AU)"
 subtitle: "Extreme TNO upgrade · a = 236.36 AU · q = 42.24 AU · i = 24.35° · 12 DECam W84 + 3 CFHT T14 + 21 Rubin X05 obs"
 claim: "Archival precovery of the 1-opposition Vera C. Rubin (X05) Extreme Trans-Neptunian Object 2026 BT17 across 12 CTIO 4m DECam (W84) exposures (2015 Feb g+r, 2018 Feb g+z, 2020 Feb i, 2021 Mar i) and 3 consecutive CFHT 3.6m MegaPrime (T14) r-band exposures (2018 Dec 9) extends its 94-day arc (condition_code = 6) to 6 oppositions and 3 independent observatories over 11.17 years (36 observations, 8-planet N-body global RMS = 0.105 arcsec). The locked barycentric orbit collapses semi-major axis uncertainty by 81x to a = 236.360 +/- 0.076 AU and perihelion uncertainty by 274x to q = 42.2403 +/- 0.0004 AU (e = 0.82129 +/- 0.00006, i = 24.3522 deg, Omega = 204.0257 deg, omega = 288.3974 deg, varpi = 132.4231 deg, Q = 430.5 AU, P = 3,634 yr). All 15 archival single-exposure detections pass DQ = 0, PSF roundness, and same-filter OFF-epoch blank-sky controls (-1.9 to +0.9 sigma), and all 5 archival oppositions pass Leave-One-Opposition-Out (LOOO) blind prediction within 0.13-0.40 arcsec median."
 claim_type: link
@@ -51,6 +51,7 @@ summary_rows:
     dim: "r = 23.48-23.97, g = 23.67-24.14, i = 23.16-23.76 (moderately red g-r ~ +0.4)"
 viewer_data:
   export_pill: "2026 BT17 · Extreme TNO · a = 236.36 AU · q = 42.24 AU · 11.17 yr · 6 opp"
+  obs_jd: 2461151.60
   el:
     a: 236.359752
     e: 0.821288
