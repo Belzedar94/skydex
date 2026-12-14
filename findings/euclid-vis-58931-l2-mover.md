@@ -17,7 +17,10 @@ coords:
   epoch_mjd: 60636.998117
 identifiers:
   - "EUC-VIS-58931"
+reproduce:
+  repo: "https://github.com/Belzedar94/euclid-vis-58931-l2-mover"
 images:
+  figure: findings/assets/euclid-vis-58931-l2-mover/euclid_58931_vis_long_cutouts.webp
   crosshair: false
   fov_arcsec: 5.3
   scale_label: "ESA Euclid VIS 560.5s long-exposure cutouts (0.10 arcsec/px, 1.85 arcsec motion trail)"
