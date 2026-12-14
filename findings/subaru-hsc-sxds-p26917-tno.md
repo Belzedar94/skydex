@@ -1,7 +1,9 @@
 ---
 id: subaru-hsc-sxds-p26917-tno
 name: "HSC-SXDS-26917 (Uncatalogued 2-Opposition TNO)"
-short_description: "Uncatalogued 2-opposition Subaru HSC SXDS TNO (30 obs, 2014-2015, a = 47.07 AU, q = 37.86 AU, RMS = 0.041")"
+short_description: "Uncatalogued 2-opposition Subaru HSC SXDS TNO (30 obs, 2014-2015, a = 47.07 AU, q = 37.86 AU, RMS = 0.041″)"
+reproduce:
+  repo: "https://github.com/Belzedar94/subaru-hsc-sxds-p26917-tno"
 subtitle: "Uncatalogued Trans-Neptunian Object · a = 47.07 AU · q = 37.86 AU · i = 17.45° · 30 Subaru HSC T09 obs (2014-2015)"
 claim: "Discovery and two-opposition orbital linkage of a previously uncatalogued faint Trans-Neptunian Object (HSC-SXDS-26917, r ~ 24.3 mag) across 30 calibrated Subaru 8.2m Hyper Suprime-Cam (MPC T09, HSC-SSP PDR3 SXDS) exposures spanning 6 nights and 480.88 days (2014-09-18 to 2016-01-12). A 16,384-clone barycentric N-body orbit fit (ESS = 14,709) achieves global RMS = 0.0412 arcsec (max residual 0.118 arcsec, chi2 = 16.10) with a = 47.071 +/- 0.047 AU, q = 37.861 +/- 0.065 AU, e = 0.1957, i = 17.4471 deg, and r = 39.022 AU. Leave-one-night-out blind prediction achieves 0.010-0.039 arcsec on 5 nights and 0.1304 arcsec worst-case, and full-season blind cross-prediction recovers 2014 from 2015 within 6.87 arcsec and 2015 from 2014 within 12.30 arcsec. Live MPC MPChecker (at both 2014 and 2015 epochs, r = 5 arcmin, V <= 27) and IMCCE SkyBoT (r = 9 arcmin) return 0 matching objects."
 claim_type: discovery
