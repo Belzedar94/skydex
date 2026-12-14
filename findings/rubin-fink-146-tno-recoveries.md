@@ -70,3 +70,4 @@ We release a live-verified catalog of **`146` designated Trans-Neptunian Objects
 
 - **GitHub Verification Repo (`v1.0.0`, full 146-object catalog + live MPC audit JSON):** https://github.com/Belzedar94/rubin-fink-146-tno-recoveries
 - **Zenodo Permanent Archive (DOI):** https://doi.org/10.5281/zenodo.25183887
+
