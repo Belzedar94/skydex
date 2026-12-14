@@ -19,7 +19,10 @@ identifiers:
   - "2015 FK495"
   - "2015 BZ621"
   - "2015 TQ454"
+reproduce:
+  repo: "https://github.com/Belzedar94/rubin-fink-146-tno-recoveries"
 images:
+  figure: findings/assets/rubin-fink-146-tno-recoveries/rubin_146_tno_architecture.webp
   crosshair: false
   scale_label: "Barycentric (a, q) dynamical distribution and multi-opposition fit RMS across 146 TNOs"
   cutout_label: "Dynamical architecture of 146 live post-MPC Rubin/Fink TNO recoveries and top 12 extreme/high-e objects"
