@@ -16,7 +16,10 @@ identifiers:
   - "ITF 0658c1"
   - "ITF 0d0c11"
   - "ITF 0d9291"
+reproduce:
+  repo: "https://github.com/Belzedar94/mpc-itf-stripe82-ra-reflection"
 images:
+  figure: findings/assets/mpc-itf-stripe82-ra-reflection/stripe82_ra_reflection_summary.webp
   crosshair: false
   scale_label: "MPC 705 Stripe 82 ITF audit and direct SDSS fpC pixel verification"
   cutout_label: "Mirror-reflection census across 226,195 MPC 705 tracklets and direct SDSS fpC pixel parity check"
