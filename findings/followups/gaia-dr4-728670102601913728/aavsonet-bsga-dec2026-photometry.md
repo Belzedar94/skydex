@@ -5,7 +5,16 @@ title: "First AAVSOnet B, V, and Sloan i' baseline photometry ahead of the Janua
 kind: follow-up
 author: David Jiménez Alba (@Belzedar94) & Bradley Scheve (AAVSO observer code BSGA)
 date: '2026-12-30'
-summary: "Six AAVSOnet MPO 61cm CCD exposures acquired by Bradley Scheve (BSGA) on 2026-12-26 UTC measure Gaia DR4 728670102601913728 at B = 15.602 +/- 0.019, V = 14.932 +/- 0.018, and untransformed Sloan i' (SI) = 14.551 +/- 0.013. Observed 8.33 days (phase -0.0765) before the predicted 2027-01-03 T0 center under the P = 108.82 d ephemeris, the star sits within 0.02 mag of its archival quiescent baseline (ASAS-SN V = 14.950, PS1 V = 14.951, Gaia DR4 V = 14.961), establishing an exact same-instrument multi-band zero-point for any dip caught during the upcoming window."
+summary: "AAVSOnet MPO 61cm photometry by Bradley Scheve (BSGA) on 2026-12-26 UTC measures B = 15.602, V = 14.932, SI = 14.551 (phase -0.0765, 8.3 d before Jan 3 T0): fully quiescent within 0.02 mag of ASAS-SN, PS1, and Gaia DR4."
+evidence:
+  - label: AAVSOnet MPO 61cm B (BSGA, 2026-12-26 UTC)
+    value: "15.602 +/- 0.019 mag (mean MJD 61400.2665, phase -0.0766; 2 untransformed exposures)"
+  - label: AAVSOnet MPO 61cm V (BSGA, 2026-12-26 UTC)
+    value: "14.932 +/- 0.018 mag (Delta V = -0.018 vs ASAS-SN V3 14.950, -0.019 vs PS1 14.951, -0.029 vs Gaia DR4 14.961)"
+  - label: AAVSOnet MPO 61cm Sloan i' / SI (BSGA, 2026-12-26 UTC)
+    value: "14.551 +/- 0.013 mag (Delta i' = +0.013 vs Gaia DR4 14.539; colors B-V = +0.670, V-SI = +0.381)"
+  - label: Historical dip rate at phase [-0.10, -0.05]
+    value: "45/76 nights (59.2%) in 2005-2025 showed dips >= 0.30 mag; Dec 26 quiescence anchors same-telescope B/V/SI zero-point ahead of Jan 3 window"
 reproduce:
   command: cd findings/followups/gaia-dr4-728670102601913728/code/aavsonet-bsga-dec2026-photometry && python reproduce_bsga_followup.py
   files:
