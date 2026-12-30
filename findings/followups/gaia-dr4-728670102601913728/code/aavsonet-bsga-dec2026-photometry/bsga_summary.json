@@ -1,0 +1,139 @@
+{
+  "target": "Gaia DR4 728670102601913728",
+  "observer": "Bradley Scheve (AAVSO observer code BSGA)",
+  "observatory": "AAVSOnet MPO 61cm (OBSERVAT=MPO, PROJNAME=AAVSO_P756_BSGA_AUTO)",
+  "utc_date": "2026-12-26",
+  "transformed": false,
+  "ephemeris_ref": {
+    "P_days": 108.82,
+    "T0_mjd": 61408.6,
+    "source": "Tim Lehmann (@TiLe08) phase-drift-ir-and-twin-search"
+  },
+  "bsga_bands": {
+    "B": {
+      "n": 2,
+      "jds": [
+        2461400.76464,
+        2461400.76834
+      ],
+      "mjds": [
+        61400.26464,
+        61400.26834
+      ],
+      "mags": [
+        15.597,
+        15.608
+      ],
+      "errs": [
+        0.026,
+        0.027
+      ],
+      "wmean": 15.6023,
+      "werr": 0.0187,
+      "mjd_mean": 61400.26649,
+      "phase": -0.07658,
+      "days_before_T0": 8.334
+    },
+    "V": {
+      "n": 2,
+      "jds": [
+        2461400.77217,
+        2461400.77581
+      ],
+      "mjds": [
+        61400.27217,
+        61400.27581
+      ],
+      "mags": [
+        14.927,
+        14.938
+      ],
+      "errs": [
+        0.024,
+        0.026
+      ],
+      "wmean": 14.9321,
+      "werr": 0.0176,
+      "mjd_mean": 61400.27399,
+      "phase": -0.07651,
+      "days_before_T0": 8.326
+    },
+    "SI": {
+      "n": 2,
+      "jds": [
+        2461400.77955,
+        2461400.78318
+      ],
+      "mjds": [
+        61400.27955,
+        61400.28318
+      ],
+      "mags": [
+        14.536,
+        14.554
+      ],
+      "errs": [
+        0.034,
+        0.014
+      ],
+      "wmean": 14.5514,
+      "werr": 0.0129,
+      "mjd_mean": 61400.28136,
+      "phase": -0.07644,
+      "days_before_T0": 8.319
+    }
+  },
+  "bsga_colors": {
+    "B_minus_V": 0.6702,
+    "B_minus_V_err": 0.0257,
+    "V_minus_SI": 0.3807,
+    "V_minus_SI_err": 0.0218,
+    "B_minus_SI": 1.0509,
+    "B_minus_SI_err": 0.0227
+  },
+  "baselines": {
+    "ASASSN_V3_direct_V": {
+      "med": 14.9501,
+      "mad": 0.0476,
+      "n_q": 330,
+      "delta_bsga_minus_ref": -0.018
+    },
+    "PS1_Tonry2012_V": {
+      "val": 14.9506,
+      "delta_bsga_minus_ref": -0.0185
+    },
+    "PS1_Tonry2012_B": {
+      "val": 15.6942,
+      "delta_bsga_minus_ref": -0.0919
+    },
+    "PS1_Tonry2012_i_sdss": {
+      "val": 14.5896,
+      "delta_bsga_minus_ref": -0.0382
+    },
+    "GaiaDR4_Riello2021_V": {
+      "val": 14.9609,
+      "delta_bsga_minus_ref": -0.0288
+    },
+    "GaiaDR4_Lupton2005_B": {
+      "val": 15.682,
+      "delta_bsga_minus_ref": -0.0797
+    },
+    "GaiaDR4_Riello2021_i": {
+      "val": 14.5385,
+      "delta_bsga_minus_ref": 0.0129
+    }
+  },
+  "historical_phase_dip_rate": {
+    "phase_minus0p10_to_minus0p05": {
+      "dips_0p30": 45,
+      "total_nights": 76,
+      "fraction": 0.5921
+    },
+    "phase_minus0p15_to_plus0p15": {
+      "dips_0p30": 274,
+      "total_nights": 501,
+      "fraction": 0.5469
+    }
+  },
+  "verdict": "QUIESCENT_MULTIBAND_ANCHOR_8P3D_PRE_T0"
+}
